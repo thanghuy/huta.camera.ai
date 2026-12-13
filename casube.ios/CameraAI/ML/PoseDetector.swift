@@ -4,6 +4,7 @@ import CoreGraphics
 
 /// Vision glue: runs VNDetectHumanBodyPoseRequest on camera frames (throttled)
 /// and converts the result into the pure PoseSnapshot the matcher consumes.
+/// Not thread-safe: used only from the camera's video queue (via FramePipeline).
 final class PoseDetector {
     /// Detection cadence — full frame rate is wasted on a UI that animates at 300ms.
     private let minInterval: TimeInterval = 0.12
@@ -29,13 +30,31 @@ final class PoseDetector {
 
         let handler = VNImageRequestHandler(cvPixelBuffer: pixelBuffer, orientation: orientation)
         guard (try? handler.perform([request])) != nil,
-              let observation = request.results?.first,
-              let recognized = try? observation.recognizedPoints(.all) else {
+              let observations = request.results, !observations.isEmpty else {
             return PoseSnapshot()
         }
 
+        // Several people may be detected; follow the most confidently detected
+        // body (sum of joint confidences ≈ biggest / most complete person).
+        var best = PoseSnapshot()
+        var bestScore = 0.0
+        for observation in observations {
+            let snapshot = Self.snapshot(from: observation)
+            let score = snapshot.confidences.values.reduce(0, +)
+            if score > bestScore {
+                best = snapshot
+                bestScore = score
+            }
+        }
+        return best
+    }
+
+    /// Joints in coordinates normalized to the ORIENTED buffer (0…1, origin
+    /// top-left, y down). FramePipeline maps them into viewfinder coords.
+    private static func snapshot(from observation: VNHumanBodyPoseObservation) -> PoseSnapshot {
+        guard let recognized = try? observation.recognizedPoints(.all) else { return PoseSnapshot() }
         var snapshot = PoseSnapshot()
-        for (visionJoint, joint) in Self.jointMap {
+        for (visionJoint, joint) in jointMap {
             guard let point = recognized[visionJoint], point.confidence > 0 else { continue }
             // Vision is normalized with origin bottom-left; flip to top-left y-down.
             snapshot.points[joint] = CGPoint(x: point.location.x, y: 1 - point.location.y)

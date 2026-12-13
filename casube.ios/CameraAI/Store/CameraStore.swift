@@ -20,15 +20,17 @@ final class CameraStore {
     var isPoseLibraryOpen = false
     var isPhotoLibraryOpen = false
     var isAspectMenuOpen = false
-    var showSavedToast = false
 
-    /// Live match state. M1: set by the DEBUG dev switch. M4: written by
-    /// PoseDetector (the dev switch then acts as a manual override).
+    /// Live match state (= `matchResult?.state`), written by FramePipeline on
+    /// main. The DEBUG dev switch acts as a manual override.
     var matchState: MatchState = .none
     /// Latest (smoothed) matcher output; nil when nothing has been scored.
     var matchResult: PoseMatchResult? = nil
     /// Latest live skeleton, in VIEWFINDER-normalized coords (0…1 of the
-    /// visible preview box, y down) — already mapped by the pipeline.
+    /// visible preview box, origin top-left, y down) — already mapped by the
+    /// pipeline: aspect-fill center crop applied, joints outside the box
+    /// dropped, and mirrored like the preview for the front camera (i.e. draw
+    /// it as-is over the preview). nil when nobody is detected.
     var livePose: PoseSnapshot? = nil
 
     // Camera controls
@@ -39,6 +41,9 @@ final class CameraStore {
     }
     /// 0…1 progress of the "hold the pose" auto-capture timer (drives shutter ring).
     var autoCaptureProgress: Double = 0
+    /// Incremented by the frame pipeline when the hold timer completes;
+    /// CameraScreen observes it and runs the normal shutter path.
+    var autoCaptureRequest = 0
     #if DEBUG
     /// When set, overrides the AI-driven match state (dev switch).
     var manualMatchState: MatchState? = nil
