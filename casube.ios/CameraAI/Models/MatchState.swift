@@ -43,6 +43,15 @@ enum MatchState: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Badge label with the REAL match percent, e.g. "82% khớp".
+    /// `.none` always reads "Không nhận diện"; a nil percent falls back to the
+    /// mockup's static `config.label`.
+    func label(percent: Int?) -> String {
+        if case .none = self { return config.label }
+        guard let percent else { return config.label }
+        return "\(min(max(percent, 0), 100))% khớp"
+    }
+
     /// Vietnamese label for the DEBUG dev switch.
     var devLabel: String {
         switch self {
