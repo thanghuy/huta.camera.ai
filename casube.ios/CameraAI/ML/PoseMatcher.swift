@@ -34,6 +34,13 @@ struct PoseMatchResult: Equatable {
     /// Live-person height relative to the reference (1 = fills frame like reference).
     let sizeRatio: Double
     let state: MatchState
+    /// Per-joint error (0 = exact, 1+ = far off) for visible reference joints.
+    var jointErrors: [PoseJoint: Double] = [:]
+    /// Actionable next step for the user.
+    var guidance: PoseGuidance = .none
+
+    /// 0…100 percent shown in the badge.
+    var percent: Int { Int((score * 100).rounded()) }
 }
 
 /// Translation- and scale-invariant pose similarity.

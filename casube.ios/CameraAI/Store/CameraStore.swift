@@ -6,6 +6,7 @@ import Observation
 @Observable
 final class CameraStore {
     private static let aspectRatioKey = "cameraai.aspectRatio"
+    private static let autoCaptureKey = "cameraai.autoCapture"
 
     var mode: CameraMode = .nguoi
     var zoom: Zoom = .x1
@@ -24,6 +25,20 @@ final class CameraStore {
     /// Live match state. M1: set by the DEBUG dev switch. M4: written by
     /// PoseDetector (the dev switch then acts as a manual override).
     var matchState: MatchState = .none
+    /// Latest (smoothed) matcher output; nil when nothing has been scored.
+    var matchResult: PoseMatchResult? = nil
+    /// Latest live skeleton, in VIEWFINDER-normalized coords (0…1 of the
+    /// visible preview box, y down) — already mapped by the pipeline.
+    var livePose: PoseSnapshot? = nil
+
+    // Camera controls
+    var isGridVisible = true
+    var flashMode: FlashMode = .off
+    var autoCaptureEnabled: Bool {
+        didSet { UserDefaults.standard.set(autoCaptureEnabled, forKey: Self.autoCaptureKey) }
+    }
+    /// 0…1 progress of the "hold the pose" auto-capture timer (drives shutter ring).
+    var autoCaptureProgress: Double = 0
     #if DEBUG
     /// When set, overrides the AI-driven match state (dev switch).
     var manualMatchState: MatchState? = nil
@@ -45,6 +60,7 @@ final class CameraStore {
     }
 
     init() {
+        autoCaptureEnabled = UserDefaults.standard.object(forKey: Self.autoCaptureKey) as? Bool ?? true
         if let raw = UserDefaults.standard.string(forKey: Self.aspectRatioKey),
            let saved = AspectRatio(rawValue: raw) {
             aspectRatio = saved
@@ -57,4 +73,8 @@ final class CameraStore {
         selectedPoseID = pose.id
         isPoseLibraryOpen = false
     }
+}
+
+enum FlashMode: String, CaseIterable {
+    case off, on, auto
 }
