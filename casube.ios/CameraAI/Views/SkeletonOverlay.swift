@@ -1,18 +1,5 @@
 import SwiftUI
 
-/// Bones drawn by the overlay. Kept private to this file so it can't clash with
-/// the engine's `PoseSkeleton.bones` (ML/PoseSkeleton.swift) — dedupe on merge.
-private let overlayBones: [(PoseJoint, PoseJoint)] = [
-    (.nose, .neck),
-    (.neck, .leftShoulder), (.neck, .rightShoulder),
-    (.leftShoulder, .leftElbow), (.leftElbow, .leftWrist),
-    (.rightShoulder, .rightElbow), (.rightElbow, .rightWrist),
-    (.leftShoulder, .leftHip), (.rightShoulder, .rightHip),
-    (.leftHip, .rightHip),
-    (.leftHip, .leftKnee), (.leftKnee, .leftAnkle),
-    (.rightHip, .rightKnee), (.rightKnee, .rightAnkle),
-]
-
 /// How a skeleton's normalized keypoints are placed inside the view.
 enum SkeletonPlacement: Equatable {
     /// True frame coords: (x, y) in 0…1 scaled straight to the view size.
@@ -63,7 +50,7 @@ struct SkeletonOverlay: View {
         // Bones, batched into an "ok" and an "error" path.
         var okBones = Path()
         var badBones = Path()
-        for (a, b) in overlayBones {
+        for (a, b) in PoseSkeleton.bones {
             guard var p = points[a], var q = points[b] else { continue }
             // Stop the neck bone at the head circle instead of crossing it.
             if let r = headRadius {

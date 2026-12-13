@@ -81,7 +81,7 @@ xcrun simctl io $SIM screenshot /path/to/shot.png
 
 Then **Read the screenshot** and check it against the design
 (`design-reference/Camera.AI - standalone.html`, or the casube-camera-ai-overview
-skill's spec). Launch without `--camera` for the onboarding screen. Relaunch
+skill's spec). Onboarding now shows only until "Bắt đầu" is tapped once (`@AppStorage("cameraai.hasOnboarded")`); launch with the DEBUG arg `--onboarding` to reset it and see onboarding again. Relaunch
 between screens with `xcrun simctl terminate $SIM com.casube.cameraai` first.
 
 Expected simulator quirks (not bugs):
