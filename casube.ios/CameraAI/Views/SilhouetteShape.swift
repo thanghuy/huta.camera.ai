@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// The brand stick-figure silhouette, transcribed from the mockup's SVG paths
-/// (native coordinate space 200×360). Used on onboarding, in the viewfinder
-/// overlay, and on pose cards. `viewBox` crops the figure like an SVG viewBox
+/// (native coordinate space 200×360). Used on onboarding and as the group-mode
+/// (CHỤP NHÓM) viewfinder guide; single-person modes and pose cards draw the
+/// reference pose itself via `SkeletonOverlay`. `viewBox` crops the figure like an SVG viewBox
 /// (e.g. the face crop in CHỤP CẬN mode) — clip at the call site.
 struct SilhouetteShape: Shape {
     var viewBox: CGRect = CGRect(x: 0, y: 0, width: 200, height: 360)

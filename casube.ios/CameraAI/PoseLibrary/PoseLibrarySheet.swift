@@ -88,3 +88,8 @@ struct CategoryChips: View {
         .buttonStyle(.plain)
     }
 }
+
+#Preview("Thư viện dáng") {
+    PoseLibrarySheet()
+        .environment(CameraStore())
+}

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// One pose card: yellow-gradient thumb + silhouette, name, "category · difficulty".
+/// One pose card: yellow-gradient thumb + the pose's own stick figure, name, "category · difficulty".
 struct PoseCard: View {
     var pose: ReferencePose
     var isSelected: Bool
@@ -19,8 +19,15 @@ struct PoseCard: View {
                         startPoint: .top,
                         endPoint: .bottom
                     )
-                    SilhouetteFigure(color: Tokens.ink, lineWidth: 10)
-                        .frame(width: 48, height: 86)
+                    // This pose's own reference skeleton, its bounding box fitted
+                    // to the thumb (keypoints authored in a 3:4 portrait frame).
+                    SkeletonOverlay(
+                        snapshot: pose.keypoints,
+                        color: Tokens.ink,
+                        lineWidth: 4,
+                        jointRadius: 0,
+                        placement: .fit(padding: 12, sourceAspect: 3.0 / 4.0)
+                    )
                 }
                 .frame(height: 100)
                 .clipShape(RoundedRectangle(cornerRadius: 12))
@@ -47,4 +54,14 @@ struct PoseCard: View {
         }
         .buttonStyle(.plain)
     }
+}
+
+#Preview("Thẻ dáng") {
+    LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible())], spacing: 12) {
+        ForEach(ReferencePose.all) { pose in
+            PoseCard(pose: pose, isSelected: pose.id == 3) {}
+        }
+    }
+    .padding(20)
+    .background(Color.white)
 }
