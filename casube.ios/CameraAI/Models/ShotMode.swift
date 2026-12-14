@@ -52,4 +52,21 @@ enum ShotMode: String, CaseIterable, Identifiable, Codable {
         case (.group, .r1_1): GuideFrame(percentLeft: 6, top: 22, width: 88, height: 56)
         }
     }
+
+    /// Guide frame in the preview box, upright or held sideways.
+    ///
+    /// The design draws one landscape frame (group 16:9, design 20). The others are derived
+    /// from the square (1:1) frame of the portrait table — same height and top, same shape
+    /// on screen, centered: in a box `A` times as wide as it is tall, the width shrinks to
+    /// `width / A`. A 1:1 box therefore gets the 1:1 frame unchanged.
+    func guideFrame(for ratio: AspectRatio, isLandscape: Bool) -> GuideFrame {
+        // A square box looks the same either way.
+        guard isLandscape, ratio != .r1_1 else { return guideFrame(for: ratio) }
+        if self == .group, ratio == .r16_9 {
+            return GuideFrame(percentLeft: 12, top: 16, width: 76, height: 64)
+        }
+        let square = guideFrame(for: .r1_1).rect
+        let width = square.width / ratio.longOverShort
+        return GuideFrame(rect: CGRect(x: (1 - width) / 2, y: square.minY, width: width, height: square.height))
+    }
 }

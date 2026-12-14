@@ -30,4 +30,11 @@ final class AspectRatioCropTests: XCTestCase {
         XCTAssertEqual(AspectRatio.r16_9.previewRatio, 0.5625, accuracy: 0.0001)
         XCTAssertEqual(AspectRatio.r1_1.previewRatio, 1, accuracy: 0.0001)
     }
+
+    func testBoxRatioTurnsWithThePhone() {
+        XCTAssertEqual(AspectRatio.r4_3.boxRatio(isLandscape: false), 3.0 / 4.0, accuracy: 0.0001)
+        XCTAssertEqual(AspectRatio.r4_3.boxRatio(isLandscape: true), 4.0 / 3.0, accuracy: 0.0001)
+        XCTAssertEqual(AspectRatio.r16_9.boxRatio(isLandscape: true), 16.0 / 9.0, accuracy: 0.0001)
+        XCTAssertEqual(AspectRatio.r1_1.boxRatio(isLandscape: true), 1, accuracy: 0.0001)
+    }
 }

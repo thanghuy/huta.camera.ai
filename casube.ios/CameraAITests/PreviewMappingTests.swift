@@ -44,4 +44,31 @@ final class PreviewMappingTests: XCTestCase {
         XCTAssertEqual(mapped[0].confidences, pose.confidences)
         assertPoint(mapped[0].points[.nose]!, PreviewMapping(ratio: .r16_9).map(pose.points[.nose]!))
     }
+
+    // MARK: Landscape (GĐ 7)
+
+    func testLandscapeFourThreeIsIdentity() {
+        let mapping = PreviewMapping(ratio: .r4_3, isLandscape: true)
+        XCTAssertEqual(mapping.visibleWidth, 1, accuracy: 0.0001)
+        XCTAssertEqual(mapping.visibleHeight, 1, accuracy: 0.0001)
+    }
+
+    func testLandscapeSixteenNineCropsTopAndBottom() {
+        let mapping = PreviewMapping(ratio: .r16_9, isLandscape: true)
+        XCTAssertEqual(mapping.visibleWidth, 1, accuracy: 0.0001)
+        XCTAssertEqual(mapping.visibleHeight, 0.75, accuracy: 0.0001)
+        assertPoint(mapping.map(CGPoint(x: 0.3, y: 0.125)), CGPoint(x: 0.3, y: 0))
+    }
+
+    func testLandscapeSquareCropsTheSides() {
+        let mapping = PreviewMapping(ratio: .r1_1, isLandscape: true)
+        XCTAssertEqual(mapping.visibleWidth, 0.75, accuracy: 0.0001)
+        XCTAssertEqual(mapping.visibleHeight, 1, accuracy: 0.0001)
+    }
+
+    func testPortraitFlagMatchesTheDefault() {
+        for ratio in AspectRatio.allCases {
+            XCTAssertEqual(PreviewMapping(ratio: ratio, isLandscape: false), PreviewMapping(ratio: ratio))
+        }
+    }
 }

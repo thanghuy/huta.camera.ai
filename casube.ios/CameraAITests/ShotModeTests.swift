@@ -53,4 +53,47 @@ final class ShotModeTests: XCTestCase {
     func testLateralDirections() {
         XCTAssertEqual(MoveDirection.allCases.filter(\.isLateral), [.up, .down, .left, .right])
     }
+
+    // MARK: Landscape (GĐ 7)
+
+    func testPortraitIsTheDesignTable() {
+        for mode in ShotMode.allCases {
+            for ratio in AspectRatio.allCases {
+                XCTAssertEqual(mode.guideFrame(for: ratio, isLandscape: false), mode.guideFrame(for: ratio))
+            }
+        }
+    }
+
+    func testLandscapeGroupSixteenNineIsTheDesignFrame() {
+        XCTAssertEqual(
+            ShotMode.group.guideFrame(for: .r16_9, isLandscape: true),
+            GuideFrame(percentLeft: 12, top: 16, width: 76, height: 64)
+        )
+    }
+
+    func testLandscapeFramesKeepTheSquareFramesShape() {
+        for mode in ShotMode.allCases {
+            let square = mode.guideFrame(for: .r1_1).rect
+            // A square box looks the same either way.
+            XCTAssertEqual(mode.guideFrame(for: .r1_1, isLandscape: true), mode.guideFrame(for: .r1_1))
+            for ratio in [AspectRatio.r4_3, .r16_9] where !(mode == .group && ratio == .r16_9) {
+                let frame = mode.guideFrame(for: ratio, isLandscape: true).rect
+                XCTAssertEqual(frame.minY, square.minY, accuracy: 0.0001)
+                XCTAssertEqual(frame.height, square.height, accuracy: 0.0001)
+                XCTAssertEqual(frame.midX, 0.5, accuracy: 0.0001, "\(mode) \(ratio) centered")
+                // Same shape on screen: width × box width ÷ (height × box height) is unchanged.
+                let onScreen = frame.width * ratio.longOverShort / frame.height
+                XCTAssertEqual(onScreen, square.width / square.height, accuracy: 0.0001, "\(mode) \(ratio)")
+            }
+        }
+    }
+
+    func testLandscapeFramesFitInThePreview() {
+        for mode in ShotMode.allCases {
+            for ratio in AspectRatio.allCases {
+                let frame = mode.guideFrame(for: ratio, isLandscape: true).rect
+                XCTAssertTrue(CGRect(x: 0, y: 0, width: 1, height: 1).contains(frame), "\(mode) \(ratio)")
+            }
+        }
+    }
 }
