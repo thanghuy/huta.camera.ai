@@ -1,8 +1,8 @@
 import SwiftUI
 import UIKit
 
-/// The camera. Upright: top bar, preview box with the guide frame, shot-mode strip,
-/// shutter row. Held sideways: `CameraLandscapeLayout`, turned upright on the screen,
+/// The camera. Upright: top bar, preview with the guide frame, shot-mode strip,
+/// shutter row, the preview running edge to edge. Held sideways: `CameraLandscapeLayout`, turned upright on the screen,
 /// which stays portrait (D10). `RootView` shows it only with camera access.
 ///
 /// The store's `CaptureFlow` decides when to capture (shutter, timer, AUTO countdown);
@@ -16,6 +16,8 @@ struct CameraScreen: View {
     @State private var pipeline: CameraPipeline?
     /// The one preview layer, handed between the portrait and landscape boxes.
     @State private var previewLayerView = CameraPreview.LayerView()
+    /// Height of the bottom controls, which may lie over the preview.
+    @State private var controlsHeight: CGFloat = 0
 
     var body: some View {
         @Bindable var store = store
@@ -81,17 +83,38 @@ struct CameraScreen: View {
 
     // MARK: - Layouts
 
+    /// The preview reaches both screen edges (`CameraLayout`); the top bar and the bottom
+    /// controls sit around it, or over it when the ratio is taller than the room left.
     private var portrait: some View {
         @Bindable var store = store
-        return VStack(spacing: 0) {
-            CameraTopBar()
+        return GeometryReader { proxy in
+            let container = proxy.size
+            let box = CameraLayout.previewFrame(in: container, topBar: Sizes.topBar, ratio: store.aspectRatio)
+            let covered = CameraLayout.bottomOverlap(preview: box, container: container, controlsHeight: controlsHeight)
+            ZStack(alignment: .top) {
+                preview(topCovered: max(0, Sizes.topBar - box.minY), bottomCovered: covered)
+                    .frame(width: box.width, height: box.height)
+                    .background(AppColor.Surface.preview)
+                    .clipped()
+                    .offset(y: box.minY)
+                    .frame(width: container.width, height: container.height, alignment: .top)
 
-            Viewfinder(aspectRatio: store.aspectRatio) {
-                preview
+                CameraTopBar()
+
+                bottomControls
+                    .background(covered > 0 ? AppColor.Overlay.controls : Color.clear)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { controlsHeight = $0 }
+                    .frame(width: container.width, height: container.height, alignment: .bottom)
             }
             .animation(frameAnimation, value: store.aspectRatio)
+        }
+        .background(AppColor.Surface.viewfinder.ignoresSafeArea())
+    }
 
-            ModeCarousel(selection: $store.shotMode)
+    private var bottomControls: some View {
+        @Bindable var store = store
+        return VStack(spacing: 0) {
+            ModeStrip(selection: $store.shotMode)
                 .padding(.horizontal, AppLayout.Camera.modeStripHorizontal)
                 .padding(.top, AppLayout.Camera.modeStripTop)
                 .padding(.bottom, AppLayout.Camera.modeStripBottom)
@@ -106,11 +129,12 @@ struct CameraScreen: View {
             )
 
             #if DEBUG
-            MatchStateDevSwitch(manualState: $store.manualMatchState)
-                .padding(.bottom, Spacing.s4)
+            if store.manualMatchState != nil {
+                MatchStateDevSwitch(manualState: $store.manualMatchState)
+                    .padding(.bottom, Spacing.s4)
+            }
             #endif
         }
-        .overlay { lostSheet() }
     }
 
     /// The landscape layout drawn at the screen's height × width and turned upright. It
@@ -120,10 +144,9 @@ struct CameraScreen: View {
             let orientation = store.orientation
             let insets = Self.landscapeInsets(from: proxy.safeAreaInsets, for: orientation)
             CameraLandscapeLayout(insets: insets, onFlip: flipCamera) {
-                preview
+                preview()
             }
             .overlay { moreSheet }
-            .overlay { lostSheet(maxWidth: AppLayout.CameraLandscape.sheetMaxWidth) }
             .frame(width: proxy.size.height, height: proxy.size.width)
             .ignoresSafeArea()
             .rotationEffect(.degrees(orientation.layoutRotationDegrees))
@@ -154,24 +177,35 @@ struct CameraScreen: View {
         Motion.resolve(Motion.frame, reduceMotion: reduceMotion)
     }
 
-    private var preview: some View {
+    /// The picture and everything drawn on it. `topCovered` / `bottomCovered`: how much of
+    /// its edges lies under the controls, so the pills stay in the clear.
+    private func preview(topCovered: CGFloat = 0, bottomCovered: CGFloat = 0) -> some View {
         @Bindable var store = store
         let match = store.displayMatch
+        let isGuided = store.shotMode.isGuided
         let guide = store.shotMode.guideFrame(for: store.aspectRatio, isLandscape: store.isLandscape).rect
         return ZStack {
             CameraPreview(
                 layerView: previewLayerView,
-                rotationAngle: store.orientation.captureRotationAngle,
+                rotationAngle: store.previewRotationAngle,
                 cameraRevision: store.cameraRevision
             )
-            GuideMask(frame: guide)
+            // Dim only once someone is there: with nobody the screen is a plain camera.
+            if isGuided, match.personCount > 0 {
+                GuideMask(frame: guide)
+                    .transition(.opacity)
+            }
             if store.preferences.grid {
                 GridOverlay()
             }
-            GuideFrameOverlay(frame: guide, state: match.state, direction: match.direction)
+            if isGuided {
+                PeopleOutline(people: match.people)
+                GuideFrameOverlay(frame: guide, state: match.state, direction: match.direction)
+            }
         }
         .animation(frameAnimation, value: guide)
         .animation(Motion.fade, value: match.state)
+        .animation(Motion.fade, value: match.personCount > 0)
         .overlay {
             if let countdown = store.countdown {
                 CountdownOverlay(
@@ -183,38 +217,41 @@ struct CameraScreen: View {
             }
         }
         .animation(Motion.fade, value: store.isCountingDown)
-        .overlay(alignment: .bottom) {
-            if let personCount = store.suggestedGroupCount {
-                SuggestGroupToast(
-                    personCount: personCount,
-                    onAccept: { store.acceptGroupSuggestion() },
-                    onDismiss: { store.dismissGroupSuggestion() }
+        .overlay(alignment: .top) {
+            if store.showsStatus {
+                StatusPill(
+                    state: match.state,
+                    percent: match.percent,
+                    direction: match.direction,
+                    hint: store.hint.text
                 )
-                .padding(.horizontal, AppLayout.Camera.zoomInset)
-                .padding(.bottom, AppLayout.Camera.toastBottom)
+                .padding(.top, AppLayout.Camera.statusPillTop + topCovered)
                 .transition(.opacity)
             }
         }
+        .animation(Motion.fade, value: store.showsStatus)
+        .overlay(alignment: .bottom) {
+            VStack(spacing: Spacing.s8) {
+                if let personCount = store.suggestedGroupCount {
+                    SuggestGroupToast(
+                        personCount: personCount,
+                        onAccept: { store.acceptGroupSuggestion() },
+                        onDismiss: { store.dismissGroupSuggestion() }
+                    )
+                    .transition(.opacity)
+                }
+                ZoomPill(options: store.zoomOptions, selection: $store.zoom)
+            }
+            .padding(.horizontal, AppLayout.Camera.zoomInset)
+            .padding(.bottom, AppLayout.Camera.zoomInset + bottomCovered)
+        }
         .animation(Motion.fade, value: store.suggestedGroupCount)
-        .overlay(alignment: .top) {
-            StatusPill(
-                state: match.state,
-                percent: match.percent,
-                direction: match.direction,
-                hint: store.hint.text
-            )
-            .padding(.top, AppLayout.Camera.statusPillTop)
-            .animation(Motion.fade, value: match.state)
-        }
-        .overlay(alignment: .bottomLeading) {
-            ZoomPill(options: store.zoomOptions, selection: $store.zoom)
-                .padding(AppLayout.Camera.zoomInset)
-        }
         #if DEBUG
         .overlay(alignment: .topLeading) {
             if store.showsPerf {
                 PerfOverlay(stats: store.perfStats)
                     .padding(AppLayout.Camera.zoomInset)
+                    .padding(.top, topCovered)
             }
         }
         #endif
@@ -238,26 +275,6 @@ struct CameraScreen: View {
             }
         }
         .animation(frameAnimation, value: store.isMoreSheetOpen)
-    }
-
-    /// "Chưa thấy ai trong khung": scrim + bottom sheet over the whole camera. Sideways
-    /// the sheet keeps to `maxWidth`, centered.
-    private func lostSheet(maxWidth: CGFloat = .infinity) -> some View {
-        ZStack(alignment: .bottom) {
-            if store.isLostShown {
-                AppColor.Overlay.scrim
-                    .ignoresSafeArea()
-                    .accessibilityHidden(true)
-                    .transition(.opacity)
-                LostSheet(
-                    onManual: { store.lostManual() },
-                    onRetry: { store.lostRetry() }
-                )
-                .frame(maxWidth: maxWidth)
-                .transition(reduceMotion ? .opacity : .move(edge: .bottom))
-            }
-        }
-        .animation(frameAnimation, value: store.isLostShown)
     }
 
     // MARK: - Camera
@@ -304,6 +321,7 @@ struct CameraScreen: View {
         previewLayerView.previewLayer.session = pipeline.controller.session
         pipeline.setOrientation(store.orientation)
         pipeline.onOutput = { store.apply($0) }
+        pipeline.controller.previewLayer = previewLayerView.previewLayer
         pipeline.controller.onCapabilitiesChange = { store.apply($0) }
         pipeline.controller.setZoom(store.zoom)
         pipeline.controller.setFlash(store.preferences.flash)

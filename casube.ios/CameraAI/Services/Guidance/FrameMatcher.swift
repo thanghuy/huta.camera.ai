@@ -44,14 +44,18 @@ enum FrameMatcher {
         var personCount = 0
         var boxes: [CGRect] = []
         boxes.reserveCapacity(persons.count)
+        var people: [CGRect] = []
         for person in persons {
             let visible = visibleJoints(of: person)
-            if visible.count >= Tuning.minJointsPerPerson { personCount += 1 }
+            if visible.count >= Tuning.minJointsPerPerson {
+                personCount += 1
+                people.append(boundingBox(of: visible.values))
+            }
             if let box = subjectBox(visible: visible, coverage: mode.coverage) { boxes.append(box) }
         }
 
-        guard boxes.count >= mode.requiredPeople else {
-            return MatchResult(state: .none, percent: 0, direction: nil, personCount: personCount)
+        guard mode.isGuided, boxes.count >= mode.requiredPeople else {
+            return MatchResult(state: .none, percent: 0, direction: nil, personCount: personCount, people: people)
         }
         if !mode.scoresEveryone, boxes.count > mode.requiredPeople {
             boxes.sort { $0.area > $1.area }
@@ -59,7 +63,9 @@ enum FrameMatcher {
         }
         let subject = boxes.dropFirst().reduce(boxes[0]) { $0.union($1) }
 
-        return score(subject: subject, frame: frame.rect, personCount: personCount)
+        var result = score(subject: subject, frame: frame.rect, personCount: personCount)
+        result.people = people
+        return result
     }
 
     /// Compares the subject's box with the guide frame.
@@ -139,6 +145,10 @@ enum FrameMatcher {
 
         let padding = Tuning.sidePadding * shoulderWidth
         return CGRect(x: minX - padding, y: top, width: maxX - minX + 2 * padding, height: max(bottom - top, 0))
+    }
+
+    private static func boundingBox(of points: Dictionary<PoseJoint, CGPoint>.Values) -> CGRect {
+        points.reduce(CGRect.null) { $0.union(CGRect(origin: $1, size: .zero)) }
     }
 
     /// Confident joints inside the preview (± a small margin).

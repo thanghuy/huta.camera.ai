@@ -11,7 +11,7 @@ final class ShotModeTests: XCTestCase {
 
     func testEveryGuideFrameFitsInThePreview() {
         let preview = CGRect(x: 0, y: 0, width: 1, height: 1)
-        for mode in ShotMode.allCases {
+        for mode in ShotMode.allCases where mode.isGuided {
             for ratio in AspectRatio.allCases {
                 let rect = mode.guideFrame(for: ratio).rect
                 XCTAssertTrue(preview.contains(rect), "\(mode) \(ratio.rawValue)")
@@ -21,8 +21,8 @@ final class ShotModeTests: XCTestCase {
     }
 
     func testRequiredPeopleAndCoverage() {
-        XCTAssertEqual(ShotMode.allCases.map(\.requiredPeople), [1, 1, 1, 2, 3])
-        XCTAssertEqual(ShotMode.allCases.map(\.coverage), [.fullBody, .halfBody, .headAndShoulders, .halfBody, .halfBody])
+        XCTAssertEqual(ShotMode.allCases.map(\.requiredPeople), [0, 1, 1, 1, 2, 3])
+        XCTAssertEqual(ShotMode.allCases.map(\.coverage), [.halfBody, .fullBody, .halfBody, .headAndShoulders, .halfBody, .halfBody])
         XCTAssertEqual(ShotMode.allCases.filter(\.scoresEveryone), [.group])
     }
 
@@ -57,7 +57,7 @@ final class ShotModeTests: XCTestCase {
     // MARK: Landscape (GĐ 7)
 
     func testPortraitIsTheDesignTable() {
-        for mode in ShotMode.allCases {
+        for mode in ShotMode.allCases where mode.isGuided {
             for ratio in AspectRatio.allCases {
                 XCTAssertEqual(mode.guideFrame(for: ratio, isLandscape: false), mode.guideFrame(for: ratio))
             }
@@ -72,7 +72,7 @@ final class ShotModeTests: XCTestCase {
     }
 
     func testLandscapeFramesKeepTheSquareFramesShape() {
-        for mode in ShotMode.allCases {
+        for mode in ShotMode.allCases where mode.isGuided {
             let square = mode.guideFrame(for: .r1_1).rect
             // A square box looks the same either way.
             XCTAssertEqual(mode.guideFrame(for: .r1_1, isLandscape: true), mode.guideFrame(for: .r1_1))
@@ -89,7 +89,7 @@ final class ShotModeTests: XCTestCase {
     }
 
     func testLandscapeFramesFitInThePreview() {
-        for mode in ShotMode.allCases {
+        for mode in ShotMode.allCases where mode.isGuided {
             for ratio in AspectRatio.allCases {
                 let frame = mode.guideFrame(for: ratio, isLandscape: true).rect
                 XCTAssertTrue(CGRect(x: 0, y: 0, width: 1, height: 1).contains(frame), "\(mode) \(ratio)")

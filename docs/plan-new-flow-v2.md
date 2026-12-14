@@ -8,6 +8,11 @@
 - Lần build-verify gần nhất: 2026-12-14, commit `7840a97`, simulator iPhone 17 Pro (iOS 26.5): 123 unit test + benchmark
   pass, 2 benchmark Vision bị bỏ qua (chưa có ảnh trong `Fixtures/`). ✔️ **không** gồm kiểm giao diện (screenshot) và test máy thật.
 
+> **2026-12-14 — sửa sau lần thử máy thật đầu tiên** (thắng các mục bên dưới nếu khác nhau): preview tràn hai mép;
+> thêm kiểu Tự do (6 kiểu); bỏ sheet "mất người"; ngoài khung tối 40% không blur, chỉ khi có người; viền bám người;
+> dải kiểu chụp cố định; lưới bật mặc định; góc xoay camera theo `RotationCoordinator`; khung 16:9 nâng lên trên
+> cụm nút.
+
 ## 0. Quyết định đã chốt (theo đề xuất, người dùng duyệt 2026-12-14)
 
 | # | Chủ đề | Quyết định |

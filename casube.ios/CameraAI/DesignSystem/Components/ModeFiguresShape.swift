@@ -23,6 +23,7 @@ struct ModeFiguresShape: Shape {
 
     private var arrangement: Arrangement {
         switch mode {
+        case .free: Arrangement(crop: Self.wholeBody, count: 0, height: 0, bottomGap: 0)
         case .fullBody: Arrangement(crop: Self.wholeBody, count: 1, height: 0.84, bottomGap: 0.06)
         case .halfBody: Arrangement(crop: Self.toWaist, count: 1, height: 0.86, bottomGap: 0)
         case .closeUp: Arrangement(crop: Self.headAndShoulders, count: 1, height: 0.9, bottomGap: 0)
@@ -41,7 +42,7 @@ struct ModeFiguresShape: Shape {
         let figure = SilhouetteShape(viewBox: layout.crop)
 
         var path = Path()
-        for index in 0..<layout.count {
+        for index in 0..<layout.count where layout.height > 0 {
             let cell = CGRect(
                 x: rect.midX - groupWidth / 2 + stride * CGFloat(index),
                 y: originY,

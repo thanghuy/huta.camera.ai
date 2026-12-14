@@ -11,7 +11,7 @@ struct CameraTopBar: View {
             CameraTool(.timer)
             CameraTool(.more)
             Spacer(minLength: 0)
-            CameraTool(.autoCapture)
+            if store.shotMode.isGuided { CameraTool(.autoCapture) }
             AspectRatioMenu()
         }
         .padding(.horizontal, AppLayout.Camera.topBarHorizontal)

@@ -25,7 +25,15 @@ final class CameraController: NSObject {
     private struct Lens {
         var isFront = false
         var orientation: DeviceOrientation = .portrait
+        var portraitAngle = CameraRotation.defaultPortraitAngle
+
+        var rotationAngle: CGFloat {
+            CameraRotation.angle(orientation: orientation, isFront: isFront, portraitAngle: portraitAngle)
+        }
     }
+
+    /// The layer showing the session: the system needs it to say which way is upright.
+    var previewLayer: AVCaptureVideoPreviewLayer?
 
     /// Called on the video queue with every frame.
     var onFrame: ((CameraFrame) -> Void)?
@@ -81,12 +89,20 @@ final class CameraController: NSObject {
 
     private func publishCapabilities() {
         let device = currentDevice
-        let capabilities = CameraCapabilities(
+        var capabilities = CameraCapabilities(
             isFrontCamera: device?.position == .front,
             hasFlash: (device?.hasFlash ?? false) && photoOutput.supportedFlashModes.contains(.on),
             hasUltraWide: device?.constituentDevices.contains { $0.deviceType == .builtInUltraWideCamera } ?? false
         )
-        DispatchQueue.main.async { self.onCapabilitiesChange?(capabilities) }
+        DispatchQueue.main.async {
+            // The app is portrait-locked, so the preview angle is the portrait one.
+            if let device {
+                let coordinator = AVCaptureDevice.RotationCoordinator(device: device, previewLayer: self.previewLayer)
+                capabilities.portraitAngle = coordinator.videoRotationAngleForHorizonLevelPreview
+            }
+            self.lens.withLock { $0.portraitAngle = capabilities.portraitAngle }
+            self.onCapabilitiesChange?(capabilities)
+        }
     }
 
     // MARK: Controls
@@ -147,7 +163,7 @@ final class CameraController: NSObject {
                 return
             }
             self.photoCompletion = completion
-            let angle = self.lens.withLock { $0.orientation }.captureRotationAngle
+            let angle = self.lens.withLock { $0.rotationAngle }
             if connection.isVideoRotationAngleSupported(angle) {
                 connection.videoRotationAngle = angle
             }
@@ -159,16 +175,12 @@ final class CameraController: NSObject {
         }
     }
 
-    /// Vision orientation of the (sensor-native, landscape) frames, so detected bodies
-    /// come out upright as the user sees them. The front camera's mirrored orientations
-    /// already mirror the buffer like the preview.
+    /// Vision orientation of the (sensor-native) frames, so detected bodies come out
+    /// upright as the user sees them; the front camera's are mirrored like the preview.
     private var frameOrientation: CGImagePropertyOrientation {
         let lens = self.lens.withLock { $0 }
-        switch lens.orientation {
-        case .portrait: return lens.isFront ? .leftMirrored : .right
-        case .landscapeLeft: return lens.isFront ? .downMirrored : .up
-        case .landscapeRight: return lens.isFront ? .upMirrored : .down
-        }
+        let raw = CameraRotation.exifOrientation(angle: lens.rotationAngle, isFront: lens.isFront)
+        return CGImagePropertyOrientation(rawValue: raw) ?? .right
     }
 
     private static func brightness(of sampleBuffer: CMSampleBuffer) -> Double? {

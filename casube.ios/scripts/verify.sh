@@ -84,7 +84,8 @@ shoot "$APP" after-countdown --countdown auto
 shoot "$APP" after-review-unsaved --review unsaved
 shoot "$APP" after-review-saved --review saved
 shoot "$APP" after-save-error-storage --save-error storage
-shoot "$APP" after-lost --lost
+shoot "$APP" after-free --camera --mode free
+shoot "$APP" after-full-16x9 --camera --mode fullBody --ratio 16:9 --match-state far
 shoot "$APP" after-suggest-group --people 3 --mode halfBody
 shoot "$APP" after-landscape --landscape --mode group --ratio 16:9 --match-state close
 shoot "$APP" after-landscape-right --landscape right --match-state far

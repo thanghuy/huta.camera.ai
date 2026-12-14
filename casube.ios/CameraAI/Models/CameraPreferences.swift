@@ -2,13 +2,13 @@ import Foundation
 
 // PURE — no UIKit / SwiftUI / AVFoundation / Vision imports (unit-tested).
 
-/// Camera toggles remembered across launches (decision D9): AUTO on; timer, flash,
-/// grid and voice off by default. Stored as JSON in UserDefaults by `CameraStore`.
+/// Camera toggles remembered across launches (decision D9): AUTO and the grid on; timer,
+/// flash and voice off by default. Stored as JSON in UserDefaults by `CameraStore`.
 struct CameraPreferences: Codable, Equatable {
     var autoCapture = true
     var timer: TimerOption = .off
     var flash = false
-    var grid = false
+    var grid = true
     var voice = false
 
     static let defaults = CameraPreferences()

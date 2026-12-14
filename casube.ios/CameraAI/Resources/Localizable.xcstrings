@@ -366,16 +366,6 @@
         }
       }
     },
-    "Chọn kiểu chụp hợp với số người": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pick a shot type that fits the number of people"
-          }
-        }
-      }
-    },
     "Chọn kiểu chụp, đứng vào khung gợi ý. App tự bấm máy khi bạn đã khớp.": {
       "localizations": {
         "en": {
@@ -1000,16 +990,6 @@
         }
       }
     },
-    "Đã tìm 10 giây. Thử vài cách sau nhé:": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Searched for 10 seconds. Try these:"
-          }
-        }
-      }
-    },
     "Đèn flash": {
       "localizations": {
         "en": {
@@ -1060,26 +1040,6 @@
         }
       }
     },
-    "Đứng chỗ đủ sáng, tránh ngược sáng": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stand in good light, not against the light"
-          }
-        }
-      }
-    },
-    "Đứng cách máy khoảng 2–3 m, thấy đủ người": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stand about 2–3 m from the phone, fully in view"
-          }
-        }
-      }
-    },
     "Ảnh chỉ được lưu khi bạn bấm Lưu ảnh": {
       "localizations": {
         "en": {
@@ -1106,6 +1066,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "The photo is in your Photos library"
+          }
+        }
+      }
+    },
+    "TỰ DO": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FREE"
+          }
+        }
+      }
+    },
+    "Đồ vật, phong cảnh, không khung căn": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objects and scenery, no guide"
           }
         }
       }

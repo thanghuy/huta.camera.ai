@@ -20,11 +20,11 @@ struct CameraLandscapeLayout<Preview: View>: View {
                 if store.capabilities.hasFlash { CameraTool(.flash) }
                 CameraTool(.timer)
                 CameraTool(.more)
-                CameraTool(.autoCapture)
+                if store.shotMode.isGuided { CameraTool(.autoCapture) }
             }
             .frame(width: AppLayout.CameraLandscape.toolColumn)
 
-            Viewfinder(aspectRatio: store.aspectRatio, isLandscape: true) {
+            Viewfinder(aspectRatio: store.aspectRatio) {
                 preview
             }
 

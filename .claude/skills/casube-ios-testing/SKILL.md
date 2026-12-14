@@ -49,7 +49,7 @@ for comparison. Output (screenshots + build logs) lands in `casube.ios/build/ver
 
 `verify.sh` shoots the v2 screen list of section 3 of `docs/plan-new-flow-v2.md` (`after-*.png`): onboarding
 1/2/3, permission, denied, camera × five match states, AUTO off + perfect, timer 10s, group 16:9,
-countdown, review unsaved/saved, storage-full dialog, lost sheet, group suggestion, landscape left/right, English
+countdown, review unsaved/saved, storage-full dialog, free mode, full body 16:9, group suggestion, landscape left/right, English
 (onboarding, camera, review) and Increase Contrast (via `simctl ui … increase_contrast`; skipped if that simctl
 lacks it). Each shot reinstalls the app, so persisted settings from one launch never leak into the next.
 
@@ -64,19 +64,19 @@ builds the screen — check `RootView` for what exists right now.
 | `--phase onboarding\|permission\|denied\|camera` | Force the root phase | 3 |
 | `--onboarding-page 1\|2\|3` | Open onboarding on that page | 3 |
 | `--match-state none\|far\|close\|perfect\|lowlight` | Override the displayed match state | v1 (+lowlight in 2) |
-| `--mode fullBody\|halfBody\|closeUp\|couple\|group`, `--ratio 4:3\|16:9\|1:1` | Shot mode / aspect ratio | 4 |
+| `--mode free\|fullBody\|halfBody\|closeUp\|couple\|group`, `--ratio 4:3\|16:9\|1:1` | Shot mode / aspect ratio | 4 |
 | `--more-sheet`, `--grid` | Open the landscape "…" sheet (with `--landscape`) / show the grid | 4 |
 | `--auto on\|off`, `--timer 0\|3\|10` | AUTO pill / self-timer (persisted, like tapping them) | 8 |
 | `--countdown auto\|timer` | Countdown overlay, held on its first number (never captures) | 5 |
 | `--review unsaved\|saved`, `--save-error storage\|auth` | Open Review with a placeholder photo / error dialog | 5 |
-| `--lost`, `--people <n>` | Lost-subject sheet / fake person count (group suggestion) | 6 |
+| `--people <n>` | Fake person count (group suggestion) | 6 |
 | `--landscape [left\|right]` | Pin the landscape camera layout (`left` = top of the phone on the left, design 20) | 7 |
 | `--perf` | Pipeline performance overlay: avg / p95 ms, detections/s, dropped frames (device) | 4 |
 
 `--grid` writes the grid preference (it persists, like toggling it in the "…" menu); so does
-`--countdown` for AUTO / timer. `--countdown`, `--review`, `--save-error`, `--lost`, `--people` and `--landscape`
+`--countdown` for AUTO / timer. `--countdown`, `--review`, `--save-error`, `--people` and `--landscape`
 open the camera on their own. A simulator does not rotate the layout for `--landscape` screenshots: the
-screenshot is portrait-shaped with the layout turned (as on a phone held sideways). `--lost` shows the sheet at once (the flow is told 10 s have passed); `--people 3` shows the
+screenshot is portrait-shaped with the layout turned (as on a phone held sideways). `--people 3` shows the
 group toast after 1.5 s in any non-group mode. Simulator
 screenshots of the v2 camera: e.g. `--camera --match-state close --mode halfBody --ratio 16:9 --grid`.
 
@@ -185,8 +185,8 @@ between screens with `xcrun simctl terminate $SIM com.casube.cameraai` first.
 Expected simulator quirks (not bugs):
 - No camera hardware → preview is dark and match state stays `none` ("Chưa thấy bạn")
   unless forced with `--match-state`.
-- The DEBUG-only dev switch strip (bottom) lets states be eyeballed on device;
-  simctl can't tap, so on the simulator pass `--match-state <state>` at launch instead.
+- The DEBUG-only dev switch strip (bottom) appears only when a state is forced;
+  pass `--match-state <state>` at launch instead.
 
 ## What can only be verified on a real device
 
@@ -204,7 +204,7 @@ trim it to what changed. Core items:
 4. Review: "Lưu ảnh" → photo in Photos, cropped to the ratio; share sheet works; "Chụp lại" saves nothing.
 5. Couple (2 people) / group (≥ 3) score; 3 people in another mode → group suggestion.
 6. Dark room → low-light state; flash works on the back camera; front camera hides flash and 0.5.
-7. Nobody in frame for 10s → lost sheet. Voice guidance speaks in the selected language.
+7. Nobody in frame → no nagging. Voice guidance speaks in the selected language.
 8. Rotate left and right → landscape layout turns with the phone (status bar hidden, notch side padded); lying the
    phone flat keeps the layout. Preview upright on back and front camera (front mirrored), guide frame and % still
    work sideways, arrows point the right way; photo saved upright, landscape, cropped to the ratio; "…" opens the

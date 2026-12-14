@@ -69,7 +69,7 @@ DEBUG `--perf`: `PerfStats` (thuần) → `PerfOverlay` (avg / p95 ms, lần ph�
 Store (`CameraStore`, @Observable, main): `shotMode`, `aspectRatio`, `preferences: CameraPreferences` (đều lưu
 UserDefaults), `zoom` + `capabilities` (camera trước / flash / ultra-wide → `zoomOptions`), `matchResult`,
 `isLowLight`, `isMoreSheetOpen` (sheet "…" khi ngang), `isSettingsOpen`, `isGuideReplayOpen`; phần chụp: `flow: CaptureFlow` (ẩn khỏi
-Observation), `countdown` + `countdownSecondsLeft`, `isLostShown` (→ `LostSheet`) / `suggestedGroupCount` (→ `SuggestGroupToast`), `lastCapture:
+Observation), `countdown` + `countdownSecondsLeft`, `suggestedGroupCount` (→ `SuggestGroupToast`), `lastCapture:
 CapturedPhoto?`, `isReviewOpen`, `onCapture` (CameraScreen gán); DEBUG `manualMatchState`, `showsPerf`, `perfStats`,
 `holdsCountdown`, `debugSaveFailure`. View đọc `displayMatch` / `displayMatchState` / `hint`, không đọc `matchResult` trực tiếp.
 Hành động: `shutterTapped`, `cancelCountdown`, `openGallery`, `captured`, `captureFailed`, `reviewClosed`,
@@ -130,9 +130,8 @@ nằm trong style — lấy từ `MatchResult.percent` thật. Hint của perfec
 - Người dùng huỷ (HUỶ, bấm nút chụp lúc đang đếm, tắt AUTO) hoặc vừa đóng màn Xem lại / chụp lỗi → chặn AUTO tới khi
   rời perfect rồi khớp lại (D7, không chụp lại ngay). Đổi kiểu chụp chỉ dừng, không chặn.
 - Hẹn giờ + bấm chụp → đếm 3/10s, không huỷ theo state. Không hẹn giờ → chụp ngay. Bấm chụp ẩn sheet/toast.
-- **Không thấy ai** (`personCount == 0`, không phải state none — đôi thiếu 1 người không tính là mất người)
-  liên tục 10s khi đang ngắm → sheet; tự ẩn khi thấy người. "THỬ LẠI" đếm lại 10s; "CHỤP THỦ CÔNG" tắt AUTO
-  và im tới khi thấy người. Sheet đang hiện thì AUTO không đếm.
+- Không thấy ai: không có gì xảy ra (đã bỏ sheet "mất người"). Kiểu Tự do (`ShotMode.isGuided == false`) không bao giờ
+  AUTO hay gợi ý Nhóm.
 - ≥ 3 người liên tục 1.5s, mode ≠ nhóm, chưa bỏ qua → toast; chấp nhận → `setMode(.group)` (giữ tỉ lệ);
   bỏ qua có hiệu lực tới khi số người < 3. Countdown số hiển thị: `countdown.secondsLeft(at: now)`.
 
@@ -189,6 +188,16 @@ safe area được xoay tay. Công cụ dùng chung với thanh dọc qua `Camer
   `SpeechPacer` (thuần: cách nhau ≥ 2s, không lặp, dòng mới nhất thắng); số đếm ngược đọc ngay rồi `didSpeak`.
   `VoiceGuide` = `AVSpeechSynthesizer`, session `.ambient` (không cắt nhạc, công tắc im lặng tắt tiếng),
   ngôn ngữ `AppLanguage.saved()` → `languageCode` / `speechVoice` (`vi-VN`, `en-US`).
+
+## Sửa sau thử máy thật (2026-12-14) — thắng mọi mô tả cũ ở trên
+
+- Màn dọc: `CameraLayout.previewFrame` (thuần) đặt preview sát hai mép; `Viewfinder` chỉ còn dùng khi ngang.
+- `.free` là kiểu thứ 6. `MatchResult.people` = khung mỗi người → `PeopleOutline`. Mask đen 40%, chỉ khi có người.
+- `store.showsStatus`: ẩn pill (và im giọng nói) khi state none; Tự do chỉ báo thiếu sáng.
+- Góc xoay: `CameraRotation` (thuần) từ `capabilities.portraitAngle` (hỏi `RotationCoordinator`), dùng chung cho
+  preview, ảnh và Vision. Không gán cứng 90° cho mọi camera.
+- Menu "…" / tỉ lệ: mặt nút tự vẽ, `Menu` trong suốt đè lên (label của Menu bị hệ thống phóng to kính).
+- Khung 16:9 thấp hơn design để không nằm dưới cụm nút.
 
 ## Quyết định đã chốt (đừng đổi ngầm — hỏi trước)
 

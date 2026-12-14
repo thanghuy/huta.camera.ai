@@ -7,8 +7,23 @@ struct AspectRatioMenu: View {
     @Environment(CameraStore.self) private var store
 
     var body: some View {
+        // As in `MoreMenu`: our own face, a clear menu over it.
+        face
+            .accessibilityHidden(true)
+            .overlay { menu }
+    }
+
+    private var face: some View {
+        CameraPillFace(foreground: AppColor.Accent.base) {
+            Text(verbatim: store.aspectRatio.rawValue)
+            Image(systemName: Icon.chevronDown)
+                .iconStyle(.chevron)
+        }
+    }
+
+    private var menu: some View {
         @Bindable var store = store
-        Menu {
+        return Menu {
             Picker(L10n.Camera.Menu.aspectRatio, selection: $store.aspectRatio) {
                 ForEach(AspectRatio.allCases) { ratio in
                     Text(verbatim: ratio.rawValue).tag(ratio)
@@ -16,11 +31,8 @@ struct AspectRatioMenu: View {
             }
             .pickerStyle(.inline)
         } label: {
-            CameraPillFace(foreground: AppColor.Accent.base) {
-                Text(verbatim: store.aspectRatio.rawValue)
-                Image(systemName: Icon.chevronDown)
-                    .iconStyle(.chevron)
-            }
+            Color.clear
+                .contentShape(Rectangle())
         }
         .menuStyle(.button)
         .buttonStyle(.plain)

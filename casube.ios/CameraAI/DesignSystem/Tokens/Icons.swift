@@ -1,5 +1,7 @@
 /// SF Symbol names, by role. Views use `Image(systemName: Icon.flipCamera)`.
 enum Icon {
+    /// Thumbnail of the free (no guide) shot mode.
+    static let freeMode = "mountain.2.fill"
     // MARK: Camera top bar
     static let flashOn = "bolt.fill"
     static let flashOff = "bolt.slash"
@@ -43,6 +45,4 @@ enum Icon {
     static let checkmark = "checkmark"
     /// Save-error dialog, both storage full and no permission (D12: same look).
     static let saveError = "exclamationmark.triangle"
-    /// Lost-subject sheet: nobody found in the frame.
-    static let personMissing = "person.fill.questionmark"
 }

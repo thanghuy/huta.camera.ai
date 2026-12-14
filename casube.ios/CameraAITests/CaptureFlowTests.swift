@@ -147,47 +147,18 @@ final class CaptureFlowTests: XCTestCase {
         XCTAssertEqual(flow.phase, .aiming)
     }
 
-    // MARK: Lost
+    // MARK: Nobody / free mode
 
-    func testNobodyForTenSecondsShowsTheLostSheet() {
+    func testNobodyInViewNeverNags() {
         var flow = CaptureFlow(mode: .fullBody)
-        XCTAssertEqual(feed(&flow, nobody, from: 0, to: 9.9), [])
-        XCTAssertEqual(flow.handle(.match(nobody, now: 10)), [.showLost])
-        XCTAssertTrue(flow.isLostShown)
-        XCTAssertEqual(feed(&flow, nobody, from: 10.1, to: 30), [], "shown once")
-        XCTAssertEqual(flow.handle(.match(close, now: 30.1)), [.hideLost])
+        XCTAssertEqual(feed(&flow, nobody, from: 0, to: 60), [])
     }
 
-    func testRetryRestartsTheClock() {
-        var flow = CaptureFlow(mode: .fullBody)
-        feed(&flow, nobody, from: 0, to: 10)
-        XCTAssertEqual(flow.handle(.lostRetry(now: 10.5)), [.hideLost])
-        XCTAssertEqual(feed(&flow, nobody, from: 10.6, to: 20.4), [])
-        XCTAssertEqual(flow.handle(.match(nobody, now: 20.5)), [.showLost])
-    }
-
-    func testManualTurnsAutoOffAndStaysQuietUntilSomeoneIsSeen() {
-        var flow = CaptureFlow(mode: .fullBody)
-        feed(&flow, nobody, from: 0, to: 10)
-        XCTAssertEqual(flow.handle(.lostManual), [.hideLost, .setAutoCapture(false)])
-        XCTAssertFalse(flow.autoCapture)
-        XCTAssertEqual(feed(&flow, nobody, from: 10.1, to: 40), [])
-        feed(&flow, close, from: 40.1, to: 40.1)
-        XCTAssertEqual(feed(&flow, nobody, from: 40.2, to: 50.5), [.showLost])
-    }
-
-    func testSomeoneInViewKeepsTheSheetAway() {
-        var flow = CaptureFlow(mode: .couple)
-        // One person in couple mode: state none but somebody is there.
-        let alone = MatchResult(state: .none, percent: 0, direction: nil, personCount: 1)
-        XCTAssertEqual(feed(&flow, alone, from: 0, to: 20), [])
-    }
-
-    func testNoLostSheetDuringATimerCountdown() {
-        var flow = CaptureFlow(mode: .fullBody, autoCapture: false, timer: .tenSeconds)
-        feed(&flow, nobody, from: 0, to: 9)
-        _ = flow.handle(.shutterTapped(now: 9))
-        XCTAssertEqual(feed(&flow, nobody, from: 9.1, to: 18.9), [])
+    func testFreeModeNeverAutoCapturesOrSuggests() {
+        var flow = CaptureFlow(mode: .free)
+        XCTAssertEqual(feed(&flow, perfect, from: 0, to: 5), [])
+        XCTAssertEqual(feed(&flow, crowd(4), from: 5.1, to: 10), [])
+        XCTAssertEqual(flow.handle(.shutterTapped(now: 11)), [.capture])
     }
 
     // MARK: Group suggestion

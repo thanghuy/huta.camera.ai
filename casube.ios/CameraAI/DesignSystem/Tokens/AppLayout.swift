@@ -24,48 +24,26 @@ enum AppLayout {
     enum Camera {
         /// Horizontal padding of the top bar.
         static let topBarHorizontal = Spacing.s10
-        /// Viewfinder box margin: sides / top and bottom.
-        static let viewfinderHorizontal = Spacing.s12
-        static let viewfinderVertical = Spacing.s2
         /// Status pill below the top of the preview.
         static let statusPillTop = Spacing.s10
-        /// Zoom pill from the preview's bottom-left corner.
+        /// Zoom pill from the preview's bottom edge.
         static let zoomInset = Spacing.s6
         /// Arrows inside the guide frame, from its edges.
         static let arrowInset = Spacing.s8
         /// Shot-mode strip padding (top / bottom) and side margin.
         static let modeStripTop = Spacing.s8
         static let modeStripBottom = Spacing.s4
-        static let modeStripHorizontal = Spacing.s12
-        /// Shot-mode items visible across the strip; the selected one sits in the middle.
-        static let modeStripVisibleItems = 5
+        static let modeStripHorizontal = Spacing.s4
         /// Shutter row padding (top / bottom); sides use `Screen.wide`.
         static let shutterRowTop = Spacing.s4
         static let shutterRowBottom = Spacing.s16
         /// AUTO / ratio pills: label padding, and the extra hit margin around each pill.
         static let pillHorizontal = Spacing.s10
         static let pillHitMargin = Spacing.s2
-        /// Group-suggestion toast: above the zoom pill at the bottom of the preview.
-        static let toastBottom = Sizes.touchTarget + Spacing.s12
         /// Toast text inset from its leading edge (the trailing × carries its own margin).
         static let toastLeading = Spacing.s16
         /// Gap between the toast's text, button and ×.
         static let toastGap = Spacing.s4
-    }
-
-    /// "Chưa thấy ai trong khung" bottom sheet over the camera.
-    enum LostSheet {
-        /// Grabber from the top edge.
-        static let top = Spacing.s10
-        /// Bottom padding above the home indicator.
-        static let bottom = Spacing.s12
-        /// Gap between grabber, header, tips and buttons.
-        static let gap = Spacing.s16
-        /// Badge ↔ title block; title ↔ subtitle.
-        static let headerGap = Spacing.s12
-        static let titleGap = Spacing.s2
-        /// Between tips, and number ↔ tip text.
-        static let tipGap = Spacing.s10
     }
 
     /// Camera held sideways (design 20, 844×390): tool column · preview · mode list ·
@@ -90,8 +68,10 @@ enum AppLayout {
         static let viewfinderPadding = Spacing.s4
         /// Smallest margin at the screen ends when the safe area gives none.
         static let minimumInset = Spacing.s20
-        /// The "mất người" and "…" sheets stay as wide as the 16:9 preview box.
+        /// The "…" sheet stays as wide as the 16:9 preview box.
         static let sheetMaxWidth: CGFloat = 480
+        /// Under the last row of the "…" sheet.
+        static let sheetBottom = Spacing.s12
     }
 
     /// Countdown card in the middle of the preview.

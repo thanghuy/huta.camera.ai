@@ -48,7 +48,8 @@ struct MatchSmoother {
             state: shown,
             percent: shown == .none ? 0 : Int(percent.rounded()),
             direction: shown == .perfect ? nil : result.direction,
-            personCount: result.personCount
+            personCount: result.personCount,
+            people: result.people
         )
         return current
     }

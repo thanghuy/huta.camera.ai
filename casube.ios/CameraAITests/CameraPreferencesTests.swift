@@ -7,7 +7,7 @@ final class CameraPreferencesTests: XCTestCase {
         XCTAssertTrue(prefs.autoCapture)
         XCTAssertEqual(prefs.timer, .off)
         XCTAssertFalse(prefs.flash)
-        XCTAssertFalse(prefs.grid)
+        XCTAssertTrue(prefs.grid)
         XCTAssertFalse(prefs.voice)
     }
 
@@ -16,7 +16,7 @@ final class CameraPreferencesTests: XCTestCase {
         prefs.autoCapture = false
         prefs.timer = .tenSeconds
         prefs.flash = true
-        prefs.grid = true
+        prefs.grid = false
         prefs.voice = true
         XCTAssertEqual(CameraPreferences.decode(prefs.encoded()), prefs)
     }
@@ -27,7 +27,8 @@ final class CameraPreferencesTests: XCTestCase {
     }
 
     func testMissingKeysKeepTheirDefaults() {
-        let prefs = CameraPreferences.decode(Data(#"{"grid":true}"#.utf8))
+        let prefs = CameraPreferences.decode(Data(#"{"voice":true}"#.utf8))
+        XCTAssertTrue(prefs.voice)
         XCTAssertTrue(prefs.grid)
         XCTAssertTrue(prefs.autoCapture)
         XCTAssertEqual(prefs.timer, .off)

@@ -9,7 +9,7 @@ import Observation
 /// It also runs the capture state machine (`CaptureFlow`): every match and a 10 Hz
 /// heartbeat go in as events, and the effects come out as the countdown, the capture
 /// request (`onCapture`, performed by the screen that owns the camera), the review, the
-/// lost sheet and the group toast. With voice on, the same heartbeat speaks the hint
+/// group toast. With voice on, the same heartbeat speaks the hint
 /// (paced by `SpeechPacer`) and the countdown numbers.
 @Observable
 final class CameraStore {
@@ -17,7 +17,7 @@ final class CameraStore {
     private static let shotModeKey = "cameraai.shotMode"
     private static let preferencesKey = "cameraai.preferences"
     /// How often the capture flow is fed while the camera is live (AUTO arming,
-    /// countdown ticks, "nobody seen for 10 s").
+    /// countdown ticks).
     private static let heartbeatInterval: Duration = .milliseconds(100)
 
     // MARK: Persisted choices
@@ -67,6 +67,14 @@ final class CameraStore {
         return deviceOrientation
     }
     var isLandscape: Bool { orientation.isLandscape }
+    /// Turns the preview layer upright for the active camera and how the phone is held.
+    var previewRotationAngle: CGFloat {
+        CameraRotation.angle(
+            orientation: orientation,
+            isFront: capabilities.isFrontCamera,
+            portraitAngle: capabilities.portraitAngle
+        )
+    }
 
     // MARK: Guidance (written by `CameraPipeline`)
 
@@ -80,8 +88,6 @@ final class CameraStore {
     private(set) var countdown: CaptureFlow.Countdown?
     /// The number on the countdown overlay (total … 1).
     private(set) var countdownSecondsLeft = 0
-    /// "Chưa thấy ai trong khung" sheet.
-    private(set) var isLostShown = false
     /// People counted when the "switch to group" toast appeared; nil = no toast.
     private(set) var suggestedGroupCount: Int?
     /// The last photo of this session: gallery thumbnail, review screen (Q6).
@@ -115,7 +121,7 @@ final class CameraStore {
     var holdsCountdown = false
     /// `--save-error`: the review screen opens showing this dialog.
     var debugSaveFailure: SaveFailure?
-    /// `--people <n>`: the capture flow sees this many people (group suggestion, lost sheet).
+    /// `--people <n>`: the capture flow sees this many people (group suggestion).
     var debugPersonCount: Int?
     /// `--landscape [left|right]`: the camera stays in this orientation whatever the phone does.
     var forcedOrientation: DeviceOrientation?
@@ -136,6 +142,12 @@ final class CameraStore {
 
     /// The single state every match-driven visual reads.
     var displayMatchState: MatchState { displayMatch.state }
+
+    /// The status pill speaks only when there is something to act on: never while nobody
+    /// is in the picture, and in the free mode only about the light.
+    var showsStatus: Bool {
+        shotMode.isGuided ? displayMatchState != .none : displayMatchState == .lowlight
+    }
 
     /// Status-pill hint (and, from GĐ 6, the spoken hint).
     var hint: SpokenText {
@@ -238,15 +250,6 @@ final class CameraStore {
         send(.reviewClosed(now: Self.now()))
     }
 
-    /// Lost sheet: "THỬ LẠI" looks for another 10 s; "CHỤP THỦ CÔNG" turns AUTO off.
-    func lostRetry() {
-        send(.lostRetry(now: Self.now()))
-    }
-
-    func lostManual() {
-        send(.lostManual)
-    }
-
     /// Group toast: "CHUYỂN SANG NHÓM" (keeps the aspect ratio, D8) / ×.
     func acceptGroupSuggestion() {
         send(.suggestAccepted)
@@ -255,15 +258,6 @@ final class CameraStore {
     func dismissGroupSuggestion() {
         send(.suggestDismissed)
     }
-
-    #if DEBUG
-    /// `--lost`: tell the flow nobody has been seen for the full 10 s.
-    func debugShowLost() {
-        let now = Self.now()
-        send(.match(.empty, now: now - CaptureFlow.Tuning.lostAfter))
-        send(.match(.empty, now: now))
-    }
-    #endif
 
     // MARK: - Flow plumbing
 
@@ -309,16 +303,10 @@ final class CameraStore {
             } else {
                 send(.captureFailed)
             }
-        case .showLost:
-            isLostShown = true
-        case .hideLost:
-            isLostShown = false
         case .showSuggestGroup(let personCount):
             suggestedGroupCount = personCount
         case .hideSuggestGroup:
             suggestedGroupCount = nil
-        case .setAutoCapture(let isOn):
-            preferences.autoCapture = isOn
         case .setMode(let mode):
             shotMode = mode
         }
@@ -330,7 +318,8 @@ final class CameraStore {
     /// countdown (the numbers are spoken instead) and behind sheets.
     private func speakHint(now: TimeInterval) {
         guard preferences.voice else { return }
-        let isQuiet = countdown != nil || isLostShown || isSettingsOpen || isGuideReplayOpen || isReviewOpen
+        // Nothing to say while nobody is in the picture.
+        let isQuiet = !showsStatus || countdown != nil || isSettingsOpen || isGuideReplayOpen || isReviewOpen
         guard let key = pacer.next(isQuiet ? nil : hint.key, now: now) else { return }
         let language = AppLanguage.saved()
         voice.speak(L10n.resolve(key, languageCode: language.languageCode), voiceLanguage: language.speechVoice)

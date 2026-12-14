@@ -5,6 +5,7 @@ extension ShotMode {
     /// Uppercase name ("TOÀN THÂN").
     var label: LocalizedStringKey {
         switch self {
+        case .free: L10n.ShotMode.free
         case .fullBody: L10n.ShotMode.fullBody
         case .halfBody: L10n.ShotMode.halfBody
         case .closeUp: L10n.ShotMode.closeUp
@@ -16,6 +17,7 @@ extension ShotMode {
     /// One-line description ("Cả người, từ đầu tới chân").
     var detail: LocalizedStringKey {
         switch self {
+        case .free: L10n.ShotMode.Detail.free
         case .fullBody: L10n.ShotMode.Detail.fullBody
         case .halfBody: L10n.ShotMode.Detail.halfBody
         case .closeUp: L10n.ShotMode.Detail.closeUp

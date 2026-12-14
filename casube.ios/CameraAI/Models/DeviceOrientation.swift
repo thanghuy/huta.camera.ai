@@ -43,14 +43,4 @@ enum DeviceOrientation: Equatable {
         case .landscapeRight: -90
         }
     }
-
-    /// `AVCaptureConnection.videoRotationAngle` for an upright photo — and for the preview
-    /// layer inside the rotated layout, which must cancel the layout's rotation.
-    var captureRotationAngle: CGFloat {
-        switch self {
-        case .portrait: 90
-        case .landscapeLeft: 0
-        case .landscapeRight: 180
-        }
-    }
 }

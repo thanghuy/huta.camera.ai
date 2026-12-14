@@ -48,7 +48,7 @@ struct MoreSheet: View {
             .background(AppColor.Control.row, in: RoundedRectangle(cornerRadius: Radius.row, style: .continuous))
             .padding(.horizontal, AppLayout.Settings.groupHorizontal)
             .padding(.top, AppLayout.Settings.sectionTop)
-            .padding(.bottom, AppLayout.LostSheet.bottom)
+            .padding(.bottom, AppLayout.CameraLandscape.sheetBottom)
         }
         .background {
             UnevenRoundedRectangle(topLeadingRadius: Radius.sheet, topTrailingRadius: Radius.sheet, style: .continuous)

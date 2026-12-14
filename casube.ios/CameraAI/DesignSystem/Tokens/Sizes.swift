@@ -40,13 +40,11 @@ enum Sizes {
 
     enum Thumbnail {
         /// Shot-mode strip above the shutter.
-        static let mode: CGFloat = 58
+        static let mode: CGFloat = 48
         /// Shot-mode list in onboarding.
         static let list: CGFloat = 52
         /// Shot-mode list of the landscape camera.
         static let landscape: CGFloat = 32
-        /// Scale of unselected items in the shot-mode strip.
-        static let unselectedScale: CGFloat = 0.88
     }
 
     enum ProgressDot {
@@ -63,8 +61,6 @@ enum Sizes {
     static let countdownRing: CGFloat = 132
     /// Illustration circle on the permission screens.
     static let permissionBadge: CGFloat = 120
-    /// Icon circle beside a bottom-sheet title ("Chưa thấy ai trong khung").
-    static let sheetBadge: CGFloat = 44
     /// Illustration circle of the save-error dialog.
     static let dialogBadge: CGFloat = 64
     /// Review screen header (close · title · share).
@@ -90,6 +86,8 @@ enum Sizes {
     enum Viewfinder {
         /// How far the "move this way" arrow bobs.
         static let nudge: CGFloat = 5
+        /// Arm length of the corner brackets around a detected person.
+        static let bracket: CGFloat = 18
     }
 
     /// Drag handle at the top of bottom sheets.

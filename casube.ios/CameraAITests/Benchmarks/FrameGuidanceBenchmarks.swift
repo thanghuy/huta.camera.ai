@@ -38,7 +38,7 @@ final class FrameGuidanceBenchmarks: XCTestCase {
                 _ = flow.handle(.captured)
                 _ = flow.handle(.reviewClosed(now: now))
             }
-            if effects.contains(.showLost) { _ = flow.handle(.lostRetry(now: now)) }
+            if effects.contains(.capture) { _ = flow.handle(.captureFailed) }
             if effects.contains(where: { if case .showSuggestGroup = $0 { true } else { false } }) {
                 _ = flow.handle(.suggestDismissed)
             }

@@ -82,6 +82,7 @@ enum L10n {
 
     /// Shot types (strip above the shutter, onboarding list, review subtitle).
     enum ShotMode {
+        static let free: LocalizedStringKey = "TỰ DO"
         static let fullBody: LocalizedStringKey = "TOÀN THÂN"
         static let halfBody: LocalizedStringKey = "NỬA NGƯỜI"
         static let closeUp: LocalizedStringKey = "CẬN CẢNH"
@@ -89,6 +90,7 @@ enum L10n {
         static let group: LocalizedStringKey = "NHÓM"
 
         enum Detail {
+            static let free: LocalizedStringKey = "Đồ vật, phong cảnh, không khung căn"
             static let fullBody: LocalizedStringKey = "Cả người, từ đầu tới chân"
             static let halfBody: LocalizedStringKey = "Từ đầu tới eo"
             static let closeUp: LocalizedStringKey = "Mặt và vai"
@@ -200,16 +202,6 @@ enum L10n {
             static func peopleInFrame(_ count: Int) -> LocalizedStringKey { "Thấy \(count) người trong khung" }
             static let switchToGroup: LocalizedStringKey = "CHUYỂN SANG NHÓM"
             static let dismiss: LocalizedStringKey = "Bỏ qua gợi ý"
-        }
-
-        enum Lost {
-            static let title: LocalizedStringKey = "Chưa thấy ai trong khung"
-            static let body: LocalizedStringKey = "Đã tìm 10 giây. Thử vài cách sau nhé:"
-            static let tipDistance: LocalizedStringKey = "Đứng cách máy khoảng 2–3 m, thấy đủ người"
-            static let tipLight: LocalizedStringKey = "Đứng chỗ đủ sáng, tránh ngược sáng"
-            static let tipMode: LocalizedStringKey = "Chọn kiểu chụp hợp với số người"
-            static let manual: LocalizedStringKey = "CHỤP THỦ CÔNG"
-            static let retry = Common.retry
         }
 
         /// VoiceOver labels of icon-only controls.

@@ -64,7 +64,10 @@ final class FrameMatcherTests: XCTestCase {
 
     func testSubjectFillingTheFrameIsPerfect() throws {
         let result = FrameMatcher.match(persons: [person], mode: .fullBody, frame: PoseFixtures.frame(around: try boxOf(person)))
-        XCTAssertEqual(result, MatchResult(state: .perfect, percent: 100, direction: nil, personCount: 1))
+        XCTAssertEqual(result.people.count, 1)
+        var scores = result
+        scores.people = []
+        XCTAssertEqual(scores, MatchResult(state: .perfect, percent: 100, direction: nil, personCount: 1))
     }
 
     func testSmallErrorsStayPerfect() throws {
@@ -133,6 +136,13 @@ final class FrameMatcherTests: XCTestCase {
     }
 
     // MARK: Who counts
+
+    func testFreeModeScoresNothingButStillSeesPeople() {
+        let result = FrameMatcher.match(persons: [PoseFixtures.person()], mode: .free, frame: ShotMode.free.guideFrame(for: .r4_3))
+        XCTAssertEqual(result.state, .none)
+        XCTAssertEqual(result.personCount, 1)
+        XCTAssertEqual(result.people.count, 1)
+    }
 
     func testNobodyIsNone() {
         let result = FrameMatcher.match(persons: [], mode: .fullBody, frame: ShotMode.fullBody.guideFrame(for: .r4_3))

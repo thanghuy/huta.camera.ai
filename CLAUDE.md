@@ -1,8 +1,8 @@
 # Camera.AI — iOS app (SwiftUI)
 
 App camera cho thị trường Việt Nam, giúp người dùng **căn khung khi chụp ảnh**: chọn một
-**kiểu chụp** (Toàn thân / Nửa người / Cận cảnh / Đôi / Nhóm) → app vẽ **khung căn** lên khung
-ngắm, nhận diện người bằng Vision, chấm "% khớp" theo thời gian thực và tô màu khung / pill trạng
+**kiểu chụp** (Tự do / Toàn thân / Nửa người / Cận cảnh / Đôi / Nhóm) → app vẽ **khung căn** lên khung
+ngắm (Tự do: không khung, camera thường, cho đồ vật / phong cảnh), nhận diện người bằng Vision, chấm "% khớp" theo thời gian thực và tô màu khung / pill trạng
 thái / vòng nút chụp theo mức khớp. Khớp khung → app **tự đếm ngược và chụp** (AUTO) → màn
 **Xem lại** → người dùng bấm "Lưu ảnh" mới lưu vào Photos, có thể chia sẻ hoặc chụp lại.
 
@@ -41,16 +41,16 @@ Features/                 Mỗi màn/tính năng một thư mục: Screen + stat
   Onboarding/             OnboardingFlow (3 trang) + Components/
   Permission/             PermissionScreen, PermissionDeniedScreen + Components/
   Camera/                 CameraScreen, CameraLandscapeLayout, CameraStore (@Observable),
-                          CameraPipeline (nối services ↔ store), CaptureFlow (THUẦN)
+                          CameraPipeline (nối services ↔ store), CaptureFlow, CameraLayout (THUẦN)
     Components/           CameraTopBar, CameraTool, CameraPill, CameraPillFace, TimerBadge, MoreMenu (Menu chuẩn), MoreSheet (ngang), AspectRatioMenu (Menu + Picker),
-                          Viewfinder, GuideMask, GuideFrameOverlay, GridOverlay, MatchArrows, ZoomPill,
-                          ModeCarousel, ModeList (ngang), ShutterRow, ShutterButton, CameraSideButton, CountdownOverlay,
-                          LostSheet, SuggestGroupToast, CameraPreview, MatchStateDevSwitch + PerfOverlay (DEBUG), ...
+                          Viewfinder (ngang), GuideMask, PeopleOutline, GuideFrameOverlay, GridOverlay, MatchArrows, ZoomPill,
+                          ModeStrip, ModeList (ngang), ShutterRow, ShutterButton, CameraSideButton, CountdownOverlay,
+                          SuggestGroupToast, CameraPreview, MatchStateDevSwitch + PerfOverlay (DEBUG), ...
   Review/                 ReviewScreen (xem lại, lưu, chia sẻ, lỗi lưu), CapturedPhoto (+Transferable, +Sample DEBUG)
     Components/           ReviewHeader, ReviewMatchPill, SavedPill, ReviewActions, PhotoShareLink, SaveErrorDialog
   Settings/               SettingsSheet (chọn ngôn ngữ), AppLanguage
 Models/                   ShotMode, BodyCoverage, GuideFrame, AspectRatio, Zoom, MatchState, MatchResult,
-                          MoveDirection, TimerOption, PoseSnapshot (+ PoseJoint), CameraPreferences,
+                          MoveDirection, TimerOption, PoseSnapshot (+ PoseJoint), CameraPreferences, CameraRotation,
                           DeviceOrientation (đều THUẦN)
 Services/
   Camera/                 CameraController (session, zoom, flip, flash, chụp, độ sáng) + CameraFrame,
@@ -87,13 +87,17 @@ thì token là nguồn sự thật.
 ## Phạm vi (đã chốt theo design v2 — đừng tự mở rộng)
 
 - **Màn hình:** Onboarding (3 trang) → Xin quyền camera / Chưa có quyền → Camera → Xem lại ảnh.
-  Sheet/overlay: menu tỉ lệ, menu "…", sheet ngôn ngữ, sheet "mất người", toast gợi ý nhóm,
+  Sheet/overlay: menu tỉ lệ, menu "…", sheet ngôn ngữ, toast gợi ý nhóm,
   hộp thoại lỗi lưu.
-- **5 kiểu chụp**, mỗi kiểu một khung căn theo tỉ lệ 4:3 / 16:9 / 1:1. **Không có thư viện dáng mẫu**.
+- **6 kiểu chụp**: Tự do (không khung, không chấm điểm, không AUTO) + 5 kiểu người, mỗi kiểu một khung căn theo
+  tỉ lệ 4:3 / 16:9 / 1:1. **Không có thư viện dáng mẫu**.
+- Preview **tràn sát hai mép** màn hình; thanh công cụ và cụm nút dưới đè lên hình khi tỉ lệ cao. Lưới bật mặc định.
+- Không thấy ai: chỉ viền khung đứt, **không tối, không thông báo**. Thấy người: viền bám theo người + tối nhẹ
+  (đen 40%, không blur) ngoài khung.
 - Chụp: AUTO (mặc định bật) khớp khung → đếm ngược 3s → chụp; hẹn giờ 3s/10s; tắt AUTO thì tự bấm.
   Ảnh được crop theo tỉ lệ rồi mở màn Xem lại; **chỉ lưu khi bấm "Lưu ảnh"**; có chia sẻ, chụp lại.
 - Đôi / Nhóm chấm điểm thật nhưng đơn giản (đếm người + khung bao chung). Không chấm dáng chi tiết.
-- Trường hợp đặc biệt: thiếu sáng, không thấy ai 10s, thấy ≥ 3 người → gợi ý Nhóm, bộ nhớ đầy.
+- Trường hợp đặc biệt: thiếu sáng, thấy ≥ 3 người → gợi ý Nhóm, bộ nhớ đầy. (Sheet "không thấy ai 10s" đã bỏ.)
 - **Không** có: màn "AI đang xử lý", chỉnh sửa ảnh, thư viện ảnh riêng (nút thư viện chỉ mở lại ảnh
   vừa chụp trong phiên), tài khoản/đồng bộ.
 
@@ -110,8 +114,8 @@ thì token là nguồn sự thật.
    `store.displayMatchState` (đã gộp thiếu sáng + DEBUG override), không đọc kết quả AI trực tiếp.
 4. **File THUẦN không import UIKit/AVFoundation/Vision/SwiftUI** để test được không cần thiết bị:
    `Models/{PoseSnapshot, ShotMode, BodyCoverage, GuideFrame, MatchState, MatchResult, MoveDirection,
-   TimerOption, AspectRatio, Zoom, CameraPreferences, DeviceOrientation}`, `DesignSystem/Styles/GuideArrows`, `App/AppPhase`,
-   `Features/Camera/CaptureFlow`, `Services/Guidance/{FrameMatcher, PreviewMapping, MatchSmoother,
+   TimerOption, AspectRatio, Zoom, CameraPreferences, DeviceOrientation, CameraRotation}`, `DesignSystem/Styles/GuideArrows`, `App/AppPhase`,
+   `Features/Camera/{CaptureFlow, CameraLayout}`, `Services/Guidance/{FrameMatcher, PreviewMapping, MatchSmoother,
    LightMeter, SpeechPacer}`, `Services/Camera/SaveErrorClassifier`, `Services/Diagnostics/PerfStats`. Dòng đầu file ghi `// PURE …` (script Linux tìm
    theo dấu này). Thời gian truyền vào dưới dạng tham số (`now`), không gọi `Date()` bên trong.
    Mỗi file thuần phải có unit test.
@@ -137,6 +141,11 @@ thì token là nguồn sự thật.
 
 ## Việc đang dở
 
+- **Sửa sau lần thử máy thật đầu tiên (2026-12-14):** preview tràn mép, kiểu Tự do, bỏ sheet mất người, tối ngoài
+  khung 40%, viền bám người, dải 6 kiểu cố định, nút menu cùng cỡ, lưới bật mặc định, góc xoay camera lấy từ
+  `RotationCoordinator`. Build + 141 test pass, đã xem screenshot simulator. **Chưa thử máy thật** (quan trọng nhất:
+  camera trước dọc/ngang). Lưu ý: `project.pbxproj` đang có thay đổi chưa commit (`explicitFolders` cho thư mục test)
+  làm test target không biên dịch được.
 - **Làm lại app theo design v2** — `docs/plan-new-flow-v2.md` (trạng thái từng giai đoạn ghi trong file đó).
   Build-verify 2026-12-14 (commit `7840a97`, simulator iPhone 17 Pro iOS 26.5): build Xcode OK, 123 unit test +
   benchmark pass (2 benchmark Vision bị bỏ qua vì chưa có ảnh trong `Fixtures/`). **Chưa** kiểm giao diện bằng

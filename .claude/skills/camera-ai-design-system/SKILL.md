@@ -25,17 +25,10 @@ Nguồn giá trị:
 
 | Việc | Trạng thái |
 |---|---|
-<<<<<<< Updated upstream
-| v1: token dạng const + L10n + chuyển view (GĐ A–C cũ) | xong — chưa build-verify trên Mac |
-| v2: dựng token theo design mới (GĐ 1 của plan) | xong — chưa build-verify trên Mac |
-| v2: token màn ngang (`AppLayout.CameraLandscape`, `Sizes.Thumbnail.landscape`, `Radius.landscape*`, GĐ 7) | xong — chưa build-verify trên Mac |
-| v2: xoá token LEGACY, Inter, Gradients thừa (GĐ 8 của plan) | xong — chưa build-verify trên Mac |
-=======
 | v1: token dạng const + L10n + chuyển view (GĐ A–C cũ) | xong — build + test trên Mac OK, chưa kiểm screenshot |
 | v2: dựng token theo design mới (GĐ 1 của plan) | xong — build + test trên Mac OK, chưa kiểm screenshot |
 | v2: token màn ngang (`AppLayout.CameraLandscape`, `Sizes.Thumbnail.landscape`, `Radius.landscape*`, GĐ 7) | xong — build + test trên Mac OK, chưa kiểm screenshot |
-| v2: xoá token LEGACY, Inter, Gradients thừa (GĐ 8 của plan) | chưa làm |
->>>>>>> Stashed changes
+| v2: xoá token LEGACY, Inter, Gradients thừa (GĐ 8 của plan) | xong |
 
 Không còn token v1: mọi tên trong `DesignSystem/Tokens/` là tên v2. `Gradients` chỉ còn `shutterRing`.
 

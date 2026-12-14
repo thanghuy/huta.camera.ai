@@ -21,6 +21,15 @@ struct ModeThumbnail: View {
             .opacity(figureOpacity)
             .frame(width: size, height: size)
             .clipShape(shape)
+            .overlay {
+                // The free mode has nobody to draw.
+                if !mode.isGuided {
+                    Image(systemName: Icon.freeMode)
+                        .iconStyle(.sideButton)
+                        .foregroundStyle(AppColor.figure)
+                        .opacity(figureOpacity)
+                }
+            }
         Group {
             if isGlass {
                 figures.glassSurface(in: shape, tint: tint, fallback: AppColor.Surface.raised)

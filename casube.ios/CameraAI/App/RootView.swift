@@ -117,13 +117,13 @@ struct RootView: View {
     /// - `--phase onboarding|permission|denied|camera` (`--camera` = `--phase camera`)
     /// - `--onboarding-page 1|2|3`
     /// - `--match-state none|far|close|perfect|lowlight` (same as the dev switch)
-    /// - `--mode fullBody|halfBody|closeUp|couple|group`, `--ratio 4:3|16:9|1:1`
+    /// - `--mode free|fullBody|halfBody|closeUp|couple|group`, `--ratio 4:3|16:9|1:1`
     /// - `--more-sheet`: the "…" sheet (only drawn sideways, with `--landscape`), `--grid`, `--perf`
     /// - `--auto on|off`, `--timer 0|3|10`: the AUTO pill and self-timer (persisted, like tapping them)
     /// - `--countdown auto|timer`: the countdown card, held on its first number (no capture)
     /// - `--review unsaved|saved`, `--save-error storage|auth`: the review screen with a
     ///   placeholder photo (and the save-error dialog)
-    /// - `--lost`: the lost-subject sheet; `--people <n>`: the capture flow sees n people
+    /// - `--people <n>`: the capture flow sees n people
     ///   (3+ in a single-person mode → the group toast after 1.5 s)
     /// - `--landscape [left|right]`: the camera laid out sideways whatever the phone does
     ///   (`left` by default: top of the phone on the left, as design 20)
@@ -178,16 +178,14 @@ struct RootView: View {
         default: nil
         }
         let review = value(after: "--review")
-        let lost = args.contains("--lost")
         if let raw = value(after: "--people"), let count = Int(raw), count >= 0 {
             store.debugPersonCount = count
         }
-        if lost { store.debugShowLost() }
         if args.contains("--landscape") {
             store.forcedOrientation = value(after: "--landscape") == "right" ? .landscapeRight : .landscapeLeft
         }
         // These all live on the camera screen.
-        if countdown != nil || review != nil || saveFailure != nil || lost || store.debugPersonCount != nil
+        if countdown != nil || review != nil || saveFailure != nil || store.debugPersonCount != nil
             || store.forcedOrientation != nil {
             forcedPhase = forcedPhase ?? .camera
         }

@@ -8,8 +8,16 @@ struct MoreMenu: View {
     @Environment(CameraStore.self) private var store
 
     var body: some View {
+        // The system gives a `Menu` label its own, larger glass: draw the face ourselves so
+        // it matches the other tools, and lay a clear menu over it.
+        IconCircle(systemName: Icon.more, isGlass: true)
+            .frame(width: Sizes.touchTarget, height: Sizes.touchTarget)
+            .overlay { menu }
+    }
+
+    private var menu: some View {
         @Bindable var store = store
-        Menu {
+        return Menu {
             Section {
                 Toggle(isOn: $store.preferences.grid) {
                     Label(L10n.Camera.Menu.grid, systemImage: Icon.grid)
@@ -28,8 +36,7 @@ struct MoreMenu: View {
                 }
             }
         } label: {
-            IconCircle(systemName: Icon.more, isGlass: true)
-                .frame(width: Sizes.touchTarget, height: Sizes.touchTarget)
+            Color.clear
                 .contentShape(Rectangle())
         }
         .menuStyle(.button)

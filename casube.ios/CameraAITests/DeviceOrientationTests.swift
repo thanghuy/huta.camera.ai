@@ -23,10 +23,4 @@ final class DeviceOrientationTests: XCTestCase {
         XCTAssertTrue(DeviceOrientation.landscapeLeft.isLandscape)
         XCTAssertTrue(DeviceOrientation.landscapeRight.isLandscape)
     }
-
-    func testCaptureAngles() {
-        XCTAssertEqual(DeviceOrientation.portrait.captureRotationAngle, 90)
-        XCTAssertEqual(DeviceOrientation.landscapeLeft.captureRotationAngle, 0)
-        XCTAssertEqual(DeviceOrientation.landscapeRight.captureRotationAngle, 180)
-    }
 }
