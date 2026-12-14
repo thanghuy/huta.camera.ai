@@ -32,6 +32,15 @@ the shared Xcode cache — especially when multiple agents/build jobs may run:
 DD=/tmp/cameraai-dd-$$   # or a scratchpad path
 ```
 
+## One-shot verification script
+
+`casube.ios/scripts/verify.sh` does build + unit tests + simulator screenshots in one go
+(onboarding, and the camera in all four match states via the DEBUG launch argument
+`--match-state <none|far|close|perfect>`). Add `--before` to also build `origin/main` in a
+temporary worktree and capture "before" shots for comparison. Output (screenshots + build
+logs) lands in `casube.ios/build/verify/` (gitignored). Prefer this; the manual steps
+below are for one-off checks and troubleshooting.
+
 ## Build and unit tests
 
 ```bash
@@ -94,8 +103,8 @@ between screens with `xcrun simctl terminate $SIM com.casube.cameraai` first.
 
 Expected simulator quirks (not bugs):
 - No camera hardware → preview is dark and match state stays "Không nhận diện".
-- The DEBUG-only dev switch strip (bottom) lets states be eyeballed on device,
-  but simctl can't tap; force states in code only for throwaway verification.
+- The DEBUG-only dev switch strip (bottom) lets states be eyeballed on device;
+  simctl can't tap, so on the simulator pass `--match-state <state>` at launch instead.
 
 ## What can only be verified on a real device
 

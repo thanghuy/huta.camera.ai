@@ -23,9 +23,16 @@ struct RootView: View {
         .environment(store)
         #if DEBUG
         .onAppear {
+            let args = CommandLine.arguments
             // Dev shortcut: `--camera` launch argument jumps straight to the camera.
-            if CommandLine.arguments.contains("--camera") {
+            if args.contains("--camera") {
                 path = [.camera]
+            }
+            // Dev shortcut: `--match-state <none|far|close|perfect>` forces a match state
+            // (same as the dev switch) so simulator screenshots can show every state.
+            if let flag = args.firstIndex(of: "--match-state"), args.indices.contains(flag + 1),
+               let state = MatchState(rawValue: args[flag + 1]) {
+                store.manualMatchState = state
             }
         }
         #endif
