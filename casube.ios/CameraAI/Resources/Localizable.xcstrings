@@ -377,16 +377,6 @@
         }
       }
     },
-    "Đóng": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Close"
-          }
-        }
-      }
-    },
     "Đôi": {
       "localizations": {
         "en": {

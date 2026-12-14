@@ -8,9 +8,9 @@ enum CameraMode: String, CaseIterable, Identifiable {
 
     var label: LocalizedStringKey {
         switch self {
-        case .nguoi: "CHỤP NGƯỜI"
-        case .can: "CHỤP CẬN"
-        case .nhom: "CHỤP NHÓM"
+        case .nguoi: L10n.Mode.person
+        case .can: L10n.Mode.closeUp
+        case .nhom: L10n.Mode.group
         }
     }
 
@@ -24,12 +24,12 @@ enum CameraMode: String, CaseIterable, Identifiable {
 
     var figureSize: CGSize {
         switch self {
-        case .nguoi: CGSize(width: 165, height: 297)
-        case .can: CGSize(width: 168, height: 252)
-        case .nhom: CGSize(width: 62, height: 112)
+        case .nguoi: Sizes.Silhouette.person
+        case .can: Sizes.Silhouette.closeUp
+        case .nhom: Sizes.Silhouette.group
         }
     }
 
     var figureCount: Int { self == .nhom ? 3 : 1 }
-    var figureGap: CGFloat { self == .nhom ? 14 : 0 }
+    var figureGap: CGFloat { self == .nhom ? Sizes.Silhouette.groupGap : 0 }
 }
