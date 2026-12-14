@@ -1,99 +1,43 @@
 import SwiftUI
 
-/// Brand tokens ported verbatim from `design-reference/Camera.AI - standalone.html`.
-/// Every color/gradient in the app comes from here — do not hardcode brand colors elsewhere.
+/// TRANSITIONAL ALIASES — do not use in new code.
+///
+/// The design system now lives in `Palette` / `AppColor` / `Gradients` (and the other
+/// files in `Theme/`). These names only keep not-yet-migrated views compiling during
+/// phase C; each one forwards to the new token so there is a single source of truth.
+/// Delete this file once `grep -rn "Tokens\." --include=*.swift .` returns nothing.
 enum Tokens {
     // MARK: Core palette
-    static let yellow = Color(hex: 0xFFC72C)
-    static let ink = Color(hex: 0x1A1A16)
-    static let cream = Color(hex: 0xF4F1E8)
-    static let muted = Color(hex: 0x8A8372)
-    static let deepYellow = Color(hex: 0xF0AE00)
+    static let yellow = AppColor.Brand.primary
+    static let ink = AppColor.Brand.ink
+    static let cream = Palette.sand100
+    static let muted = AppColor.Foreground.secondary
+    static let deepYellow = AppColor.Brand.primaryDeep
 
     // MARK: Camera screen surfaces
-    static let cameraBackground = Color(hex: 0x0B0B0C)
-    static let viewfinderInner = Color(hex: 0x151513)
-    static let menuBackground = Color(hex: 0x1E1E1C)
-    static let chipIdle = Color(hex: 0xF1EEE4)
-    static let hairline = Color(hex: 0xE3DFD2)
+    static let cameraBackground = AppColor.Surface.camera
+    static let viewfinderInner = AppColor.Surface.viewfinder
+    static let menuBackground = AppColor.Surface.menu
+    static let chipIdle = AppColor.Surface.chip
+    static let hairline = AppColor.Border.hairline
 
-    // MARK: Match-state palette (grey / red / yellow / green + light variants)
-    static let matchNone = Color(hex: 0x9A9488)
-    static let matchNoneLight = Color(hex: 0xC9C3B6)
-    static let matchFar = Color(hex: 0xE2574C)
-    static let matchFarLight = Color(hex: 0xF4958C)
-    static let matchClose = Color(hex: 0xFFC72C)
-    static let matchCloseLight = Color(hex: 0xFFE59B)
-    static let matchPerfect = Color(hex: 0x3FB873)
-    static let matchPerfectLight = Color(hex: 0x8FE3AE)
+    // MARK: Match-state palette
+    static let matchNone = AppColor.Match.none
+    static let matchNoneLight = AppColor.Match.noneLight
+    static let matchFar = AppColor.Match.far
+    static let matchFarLight = AppColor.Match.farLight
+    static let matchClose = AppColor.Match.close
+    static let matchCloseLight = AppColor.Match.closeLight
+    static let matchPerfect = AppColor.Match.perfect
+    static let matchPerfectLight = AppColor.Match.perfectLight
 
     // MARK: Gradients
-    /// Onboarding hero: linear-gradient(160deg, #FFC72C, #F0AE00)
-    static let heroGradient = LinearGradient(
-        colors: [yellow, deepYellow],
-        startPoint: UnitPoint(x: 0.33, y: 0),
-        endPoint: UnitPoint(x: 0.67, y: 1)
-    )
-    /// Dark CTA: linear-gradient(135deg, #2A2A24, #0E0E0C)
-    static let ctaGradient = LinearGradient(
-        colors: [Color(hex: 0x2A2A24), Color(hex: 0x0E0E0C)],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
-    /// Translucent dark pill behind badges/hints.
-    static let pillGradient = LinearGradient(
-        colors: [Color(hex: 0x32302A).opacity(0.72), Color(hex: 0x0A0A08).opacity(0.6)],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
-    /// Pose card thumbnail: linear-gradient(155deg, #FFF3D0, #FFDA7A, #F0AE00)
-    static let cardThumbGradient = LinearGradient(
-        stops: [
-            .init(color: Color(hex: 0xFFF3D0), location: 0),
-            .init(color: Color(hex: 0xFFDA7A), location: 0.55),
-            .init(color: deepYellow, location: 1),
-        ],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
-    /// Idle pose card background.
-    static let cardIdleGradient = LinearGradient(
-        colors: [Color(hex: 0xF9F7F0), Color(hex: 0xF1EEE4)],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
-    /// Selected pose card background.
-    static let cardSelectedGradient = LinearGradient(
-        colors: [Color(hex: 0xFFF7DE), Color(hex: 0xFFE8AE)],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
-    /// Photo-library thumb button.
-    static let photoButtonGradient = LinearGradient(
-        stops: [
-            .init(color: Color(hex: 0x58544D), location: 0),
-            .init(color: Color(hex: 0x302E28), location: 0.6),
-            .init(color: Color(hex: 0x1A1916), location: 1),
-        ],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
-    /// Frosted light-on-dark button fill.
-    static let glassGradient = LinearGradient(
-        colors: [Color.white.opacity(0.22), Color.white.opacity(0.06)],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
-}
-
-extension Color {
-    /// Color from a 0xRRGGBB literal.
-    init(hex: UInt32) {
-        self.init(
-            .sRGB,
-            red: Double((hex >> 16) & 0xFF) / 255,
-            green: Double((hex >> 8) & 0xFF) / 255,
-            blue: Double(hex & 0xFF) / 255
-        )
-    }
+    static let heroGradient = Gradients.hero
+    static let ctaGradient = Gradients.cta
+    static let pillGradient = Gradients.pill
+    static let cardThumbGradient = Gradients.cardThumb
+    static let cardIdleGradient = Gradients.cardIdle
+    static let cardSelectedGradient = Gradients.cardSelected
+    static let photoButtonGradient = Gradients.photoButton
+    static let glassGradient = Gradients.glass
 }

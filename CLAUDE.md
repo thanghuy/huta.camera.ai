@@ -33,7 +33,8 @@ Camera/       CameraController (AVCaptureSession, zoom, flip, chụp), CameraPre
 ML/           PoseDetector (Vision → PoseSnapshot), PoseMatcher (THUẦN, có unit test)
 Models/       MatchState, CameraMode, AspectRatio, Zoom, ReferencePose
 Store/        CameraStore (@Observable, state UI toàn app)
-Theme/        Design system (token màu, font, ...) — xem skill camera-ai-design-system
+Theme/        Design system dạng const (màu, chữ, spacing, radius, size, motion, icon...)
+L10n/         Toàn bộ chuỗi tiếng Việt (enum L10n)
 Resources/    Fonts
 CameraAITests/  XCTest: PoseMatcherTests (matcher + crop math)
 ```
@@ -80,6 +81,6 @@ Thiết kế gốc: `design-reference/Camera.AI - standalone.html` (mockup HTML,
 
 - **Refactor design system dạng const** (kế hoạch: skill `camera-ai-design-system`):
   - Giai đoạn A — tài liệu/bộ nhớ: xong.
-  - Giai đoạn B — dựng các file token trong `Theme/` + `L10n`: chưa làm.
+  - Giai đoạn B — dựng các file token trong `Theme/` + `L10n/`: xong (chưa build-verify trên Mac).
   - Giai đoạn C — chuyển từng view sang dùng token, xoá literal: chưa làm.
   - Giai đoạn D — build, test, so screenshot trước/sau trên Mac: chưa làm.

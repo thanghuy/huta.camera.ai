@@ -23,45 +23,65 @@ và quy tắc — đừng chép giá trị vào đây, sẽ lệch.
 | Giai đoạn | Nội dung | Trạng thái |
 |---|---|---|
 | A | Tài liệu, `CLAUDE.md`, skill | xong |
-| B | Dựng file token + `L10n` (chưa đổi view) | chưa làm |
+| B | Dựng file token + `L10n` (chưa đổi view) | xong — **chưa build-verify trên Mac** |
 | C | Chuyển từng view sang token, xoá literal | chưa làm |
 | D | Build + test + so screenshot trước/sau trên Mac | chưa làm |
 
-Hiện tại chỉ có `Theme/Tokens.swift` (màu + gradient) và `Theme/Fonts.swift`
-(`AppFont.medium(size)`); view vẫn còn nhiều literal. Khi làm B/C, cập nhật bảng trên
-và mục "Việc đang dở" trong `CLAUDE.md`.
+Token mới đã có đủ; view vẫn dùng `Tokens.*` (alias) và literal. Khi làm C/D, cập nhật
+bảng trên và mục "Việc đang dở" trong `CLAUDE.md`.
 
 ## Quyết định đã chốt
 
-1. **Gom về thang chung.** Giá trị lệch thang (vd. cỡ chữ 13.5, padding 9/11/22) được làm
-   tròn về bước gần nhất. Chấp nhận lệch 1–2pt so với mockup HTML. Không tạo token chỉ để
-   giữ một con số lẻ.
-2. **Chuỗi dùng enum hằng số** (`L10n`), không dùng String Catalog (`.xcstrings`) ở giai
-   đoạn này.
+1. **Gom về thang chung.** Giá trị lệch thang được làm tròn về bậc gần nhất; **cách đều
+   thì lấy bậc lớn hơn**. Chấp nhận lệch 1–2pt so với mockup HTML. Không tạo token chỉ để
+   giữ một con số lẻ. Kích thước component (`Sizes`) và màu giữ chính xác, không làm tròn.
+2. **Chuỗi dùng enum hằng số** (`L10n`), không dùng String Catalog (`.xcstrings`).
 3. Một bộ màu duy nhất (màn camera ép `.preferredColorScheme(.dark)`), chưa làm light/dark
    theo hệ thống.
 
-## Cấu trúc file (kế hoạch giai đoạn B)
+## Cấu trúc file (`casube.ios/CameraAI/`)
 
 ```
 Theme/
-  Palette.swift      Lớp 1 — màu GỐC theo tên màu (yellow, ink, cream, red500…) + helper Color(hex:)
-  AppColor.swift     Lớp 2 — màu THEO NGỮ NGHĨA: Surface / Text / Border / Match / Overlay
-  Gradients.swift    Gradient có tên (hero, cta, pill, cardThumb, glass…), chỉ tham chiếu Palette
-  Typography.swift   Đăng ký font Inter + thang chữ TextStyle (cỡ, độ đậm, tracking)
-  Spacing.swift      Thang khoảng cách (dùng cho padding VÀ spacing của stack)
-  Radius.swift       Thang bo góc + bo góc theo ngữ nghĩa (chip, pill, card, sheet…)
-  Sizes.swift        Kích thước cố định: icon, nút, nút chụp, thumbnail, độ dày viền, silhouette
-  Opacity.swift      Các mức opacity có tên (hoặc gộp vào Palette nếu ít)
-  Motion.swift       Animation có tên (fast, standard, slow, scanline…) + thời gian toast
-  Icons.swift        Tên SF Symbols: enum Icon { static let flip = "arrow.triangle.2.circlepath" … }
-  Modifiers.swift    Style dùng chung: .textStyle(_:), .chipStyle(), .pillBackground()…
+  Palette.swift      Lớp 1 — màu GỐC theo sắc + bậc (yellow50…600, sand50…700, charcoal700…970,
+                     red/green, placeholderThumbs) + helper Color(hex:) (chỉ Theme/ được gọi)
+  AppColor.swift     Lớp 2 — màu THEO NGỮ NGHĨA: Brand / Surface / Foreground / Border / Overlay / Match
+  Opacity.swift      Mức opacity có tên (gridLine, controlFill, dimmed, matchedGuide…)
+  Gradients.swift    Gradient có tên (hero, cta, pill, glass, cardThumb, cardThumbShade, cardIdle,
+                     cardSelected, photoButton, scanline) + shutterRing(color:light:)
+  Typography.swift   AppFont (đăng ký Inter, Face) + FontSize + TextStyle; IconSize + IconStyle
+  Spacing.swift      Thang khoảng cách xxs…huge (padding VÀ spacing của stack/grid)
+  Radius.swift       Thang bo góc sm…xxl + bo góc ngữ nghĩa (control, button, viewfinder, menu,
+                     thumbnail, card, sheet). Pill → Capsule()
+  Sizes.swift        Kích thước cố định: nút, nút chụp, grabber, nét viền, brackets, silhouette
+  AppLayout.swift    Vị trí/inset theo màn hình (Onboarding, Camera, Viewfinder, Sheet)
+  Motion.swift       Animation có tên (menu, fade, state, pulse, scanline) + Timing + toastTransition
+  Elevation.swift    Đổ bóng có tên (menu)
+  Icons.swift        enum Icon — tên SF Symbols theo vai trò
+  Modifiers.swift    .textStyle(_:), .iconStyle(_:), .elevation(_:)
+  Tokens.swift       ALIAS TẠM cho view chưa chuyển — trỏ sang token mới; xoá cuối giai đoạn C
 L10n/
-  L10n.swift         enum L10n { enum Onboarding {…}; enum Camera {…}; enum PoseLibrary {…}; enum Match {…} }
+  L10n.swift         Onboarding / Camera / Mode / Match (+Hint, Dev) / PoseLibrary (+Category,
+                     Difficulty, PoseName) / PhotoLibrary
 ```
 
-`Tokens.swift` và `Fonts.swift` hiện tại được tách vào các file trên rồi **xoá ở cuối giai
-đoạn C** (giữ tạm làm alias trong lúc chuyển để build không gãy).
+Tên `AppLayout` / `Elevation` được chọn để tránh trùng `Layout` / `ShadowStyle` của SwiftUI.
+
+## Bảng làm tròn (dùng khi chuyển view ở giai đoạn C)
+
+| Loại | Thang | Giá trị cũ → bậc mới |
+|---|---|---|
+| Spacing | 2·4·6·8·12·16·20·24·32 (`xxs`…`huge`) | 5→6, 7→8, 9→8, 10→12, 11→12, 14→16, 18→20, 22→24, 28→32 |
+| Cỡ chữ | 11·12·13·15·16·18·30 | 13.5→13, 14→15 |
+| Cỡ icon | 10·12·14·16·18·28 | 9→10, 13→14, 15→16, 17→18, 20→18 |
+| Bo góc | 8·12·16·20·24 + Capsule | 10→12, 18 (card)→20; chip/pill/CTA/badge/toast/grabber (14, 18, 27, 2) → Capsule |
+| Thời gian | fast 0.2 · standard 0.3 · slow 0.5 | 0.15, 0.18 → fast |
+
+Ánh xạ style chữ: CTA 16 → `.headline`; tiêu đề sheet 18 → `.title`; tiêu đề onboarding 30 →
+`.display`; đoạn mô tả 15 → `.body`; tiêu đề màn xin quyền 14 → `.bodyEmphasis`; menu, chip
+danh mục, toast, tên card, nút "Mở Cài đặt" (13/13.5) → `.callout`; zoom, nút tỉ lệ, hint,
+layer chip (12) → `.label`; chip chế độ → `.labelCaps`; "CAMERA.AI" → `.eyebrow`; mô tả xin
+quyền 12 regular → `.footnote`; badge, phụ đề card, dev chip (11) → `.caption`.
 
 ## Quy tắc dùng
 
@@ -71,8 +91,8 @@ L10n/
   `.font / .padding / .frame / cornerRadius / spacing / .shadow / .animation`, chuỗi SF
   Symbol, chuỗi tiếng Việt. Ngoại lệ: `0`, `.infinity`, `1` (hairline) và hằng số hình
   học của path vẽ (`SilhouetteShape`) — những cái đó thuộc về hình vẽ, không phải theme.
-- **Icon** cũng là SF Symbol qua `Icon.*`; cỡ icon dùng token trong `Sizes`/`Typography`
-  thay cho `.font(.system(size:))` rải rác.
+- **Icon** là SF Symbol qua `Icon.*`, style qua `.iconStyle(.toolbar)` thay cho
+  `.font(.system(size:))` rải rác.
 - **Chữ** dùng `TextStyle` qua `.textStyle(.label)`; không gọi `.custom("Inter-…")` hay
   `.font(.system(...))` cho chữ.
 - **Chuỗi** có tham số → hàm tĩnh trong `L10n` (vd. `L10n.Match.percent(78)` → "78% khớp").
