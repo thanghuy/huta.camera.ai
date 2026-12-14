@@ -11,7 +11,7 @@ struct MatchStatusLine: View {
     var body: some View {
         HStack(spacing: Spacing.s6) {
             Text(state.label)
-                .foregroundStyle(state.color)
+                .foregroundStyle(state.labelColor)
             if let percent, state.showsPercent {
                 separator
                 Text(L10n.Match.percent(percent))

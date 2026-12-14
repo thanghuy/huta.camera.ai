@@ -25,6 +25,11 @@ extension MatchState {
         }
     }
 
+    /// Status-pill label color: the state color, except white while nobody is seen.
+    var labelColor: Color {
+        self == .none ? AppColor.Text.primary : color
+    }
+
     /// Status-pill label ("Gần rồi").
     var label: LocalizedStringKey {
         switch self {
@@ -117,44 +122,17 @@ extension MatchState {
         case .lowlight: L10n.Match.Dev.lowlight
         }
     }
-}
-#endif
 
-// MARK: - LEGACY (v1 camera components) – xoá ở GĐ 8
-
-extension MatchState {
-    enum Arrows {
-        case edges, side, none
-    }
-
-    struct Config {
-        let color: Color
-        let light: Color
-        let percent: Int
-        let label: LocalizedStringKey
-        let hint: LocalizedStringKey
-        let arrows: Arrows
-        let dashedBorder: Bool
-    }
-
-    /// v1 fixed-percent config read by `Viewfinder`, `MatchBadge`, `DirectionArrows`, `ShutterButton`.
-    var config: Config {
+    /// Sample result shown while the dev switch / `--match-state` forces this state
+    /// (the design's example numbers).
+    var devSample: MatchResult {
         switch self {
-        case .none:
-            Config(color: color, light: lightColor, percent: 0, label: label,
-                   hint: L10n.Match.Hint.none.text, arrows: .edges, dashedBorder: true)
-        case .far:
-            Config(color: color, light: lightColor, percent: 35, label: L10n.Match.percent(35),
-                   hint: L10n.Match.Hint.far.text, arrows: .edges, dashedBorder: false)
-        case .close:
-            Config(color: color, light: lightColor, percent: 78, label: L10n.Match.percent(78),
-                   hint: L10n.Match.Hint.close.text, arrows: .side, dashedBorder: false)
-        case .perfect:
-            Config(color: color, light: lightColor, percent: 97, label: L10n.Match.percent(97),
-                   hint: L10n.Match.Hint.perfect.text, arrows: .none, dashedBorder: false)
-        case .lowlight:
-            Config(color: color, light: lightColor, percent: 0, label: label,
-                   hint: L10n.Match.Hint.lowlight.text, arrows: .none, dashedBorder: false)
+        case .none: MatchResult(state: .none, percent: 0, direction: nil, personCount: 0)
+        case .far: MatchResult(state: .far, percent: 35, direction: .closer, personCount: 1)
+        case .close: MatchResult(state: .close, percent: 78, direction: .right, personCount: 1)
+        case .perfect: MatchResult(state: .perfect, percent: 97, direction: nil, personCount: 1)
+        case .lowlight: MatchResult(state: .lowlight, percent: 0, direction: nil, personCount: 1)
         }
     }
 }
+#endif
