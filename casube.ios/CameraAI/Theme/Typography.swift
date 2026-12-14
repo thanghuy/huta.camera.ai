@@ -8,8 +8,6 @@ enum AppFont {
     enum Face: String, CaseIterable {
         case regular = "Inter-Regular"
         case medium = "Inter-Medium"
-        case semibold = "Inter-SemiBold"
-        case bold = "Inter-Bold"
     }
 
     private static var registered = false

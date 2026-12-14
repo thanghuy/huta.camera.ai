@@ -17,7 +17,6 @@ enum Palette {
 
     // MARK: Sand (warm light neutrals)
     static let sand50 = Color(hex: 0xF9F7F0)
-    static let sand100 = Color(hex: 0xF4F1E8)
     static let sand150 = Color(hex: 0xF1EEE4)
     static let sand200 = Color(hex: 0xE3DFD2)
     static let sand300 = Color(hex: 0xC9C3B6)

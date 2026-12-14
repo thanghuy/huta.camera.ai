@@ -5,7 +5,6 @@ import SwiftUI
 enum AppColor {
     enum Brand {
         static let primary = Palette.yellow500
-        static let primaryDeep = Palette.yellow600
         static let ink = Palette.charcoal900
     }
 
