@@ -1,13 +1,28 @@
 import SwiftUI
 import CoreText
 
-/// Inter is the design font (bundled as OTF resources, registered at launch —
-/// no UIAppFonts Info.plist entry needed). Falls back to the system font if
-/// registration ever fails.
+/// Design fonts: Barlow Condensed (display, buttons, labels) and Barlow (body copy),
+/// Regular 400 only, bundled as TTF resources (SIL OFL, see `Resources/Fonts/OFL.txt`)
+/// and registered at launch — no UIAppFonts Info.plist entry needed.
+/// Status pills and badges use the system font (SF). If registration ever fails,
+/// `Font.custom` falls back to the system font.
 enum AppFont {
-    enum Face: String, CaseIterable {
-        case regular = "Inter-Regular"
-        case medium = "Inter-Medium"
+    enum Face: CaseIterable {
+        /// Barlow Condensed — headings, buttons, eyebrows, controls, countdown.
+        case display
+        /// Barlow — paragraphs and captions.
+        case body
+        /// SF — text floating over the camera image (status pill, badges).
+        case system
+
+        /// PostScript name of the bundled font file; nil for the system font.
+        var postScriptName: String? {
+            switch self {
+            case .display: "BarlowCondensed-Regular"
+            case .body: "Barlow-Regular"
+            case .system: nil
+            }
+        }
     }
 
     private static var registered = false
@@ -16,10 +31,15 @@ enum AppFont {
         guard !registered else { return }
         registered = true
         for face in Face.allCases {
-            guard let url = Bundle.main.url(forResource: face.rawValue, withExtension: "otf") else { continue }
+            guard let name = face.postScriptName,
+                  let url = Bundle.main.url(forResource: name, withExtension: "ttf") else { continue }
             CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
         }
     }
 
-    static func font(_ face: Face, size: CGFloat) -> Font { .custom(face.rawValue, size: size) }
+    /// Font for a face at a design size, scaled with Dynamic Type relative to `textStyle`.
+    static func font(_ face: Face, size: CGFloat, relativeTo textStyle: Font.TextStyle) -> Font {
+        guard let name = face.postScriptName else { return .system(size: size) }
+        return .custom(name, size: size, relativeTo: textStyle)
+    }
 }
