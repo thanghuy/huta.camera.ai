@@ -22,7 +22,4 @@ extension Elevation {
     static let arrow = Elevation(color: AppColor.Overlay.arrowShadow, radius: 1.5)
     /// Onboarding illustration card.
     static let card = Elevation(color: AppColor.Overlay.shadowStrong, radius: 24, y: 24)
-
-    // LEGACY (v1 name) – xoá ở GĐ 8
-    static let menu = popover
 }

@@ -35,10 +35,4 @@ enum Radius {
     /// Bottom-sheet top corners; onboarding illustration card.
     static let sheet = xxxl
     static let card = xxxl
-
-    // MARK: - LEGACY (v1 names) – xoá ở GĐ 8
-    static let control = sm
-    static let button = lg
-    static let thumbnail = lg
-    static let group = xl
 }

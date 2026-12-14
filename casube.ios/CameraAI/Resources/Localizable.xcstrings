@@ -84,16 +84,6 @@
       },
       "extractionState": "manual"
     },
-    "Bước đi": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Walking"
-          }
-        }
-      }
-    },
     "Bấm nút để chụp": {
       "localizations": {
         "en": {
@@ -216,42 +206,12 @@
         }
       }
     },
-    "CHỤP CẬN": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "CLOSE-UP"
-          }
-        }
-      }
-    },
     "CHỤP LẠI": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "RETAKE"
-          }
-        }
-      }
-    },
-    "CHỤP NGƯỜI": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "PERSON"
-          }
-        }
-      }
-    },
-    "CHỤP NHÓM": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "GROUP"
           }
         }
       }
@@ -286,32 +246,12 @@
         }
       }
     },
-    "Camera.AI cần quyền truy cập camera": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Camera.AI needs camera access"
-          }
-        }
-      }
-    },
     "Chia sẻ": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Share"
-          }
-        }
-      }
-    },
-    "Chiến binh II": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Warrior II"
           }
         }
       }
@@ -352,16 +292,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Perfect"
-          }
-        }
-      }
-    },
-    "Chân dung": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Portrait"
           }
         }
       }
@@ -536,16 +466,6 @@
         }
       }
     },
-    "Dễ": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Easy"
-          }
-        }
-      }
-    },
     "Dịch theo mũi tên": {
       "localizations": {
         "en": {
@@ -664,16 +584,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "3s / 10s timer"
-          }
-        }
-      }
-    },
-    "Khó": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hard"
           }
         }
       }
@@ -829,16 +739,6 @@
         }
       }
     },
-    "Nghiêng nhẹ": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Slight tilt"
-          }
-        }
-      }
-    },
     "Ngôn ngữ": {
       "localizations": {
         "en": {
@@ -899,16 +799,6 @@
         }
       }
     },
-    "Tay chống cằm": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chin on hand"
-          }
-        }
-      }
-    },
     "Theo hệ thống": {
       "localizations": {
         "en": {
@@ -959,16 +849,6 @@
         }
       }
     },
-    "Thư viện dáng": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pose library"
-          }
-        }
-      }
-    },
     "Thư viện ảnh": {
       "localizations": {
         "en": {
@@ -999,26 +879,6 @@
         }
       },
       "extractionState": "manual"
-    },
-    "Toàn thân": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Full body"
-          }
-        }
-      }
-    },
-    "Tất cả": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "All"
-          }
-        }
-      }
     },
     "Tắt để tự bấm máy": {
       "localizations": {
@@ -1080,36 +940,6 @@
         }
       }
     },
-    "Tựa vai": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Shoulder lean"
-          }
-        }
-      }
-    },
-    "Vào Cài đặt để cấp quyền camera cho ứng dụng.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Go to Settings to allow camera access for the app."
-          }
-        }
-      }
-    },
-    "Vừa": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Medium"
-          }
-        }
-      }
-    },
     "Xem lại giới thiệu": {
       "localizations": {
         "en": {
@@ -1126,26 +956,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Show the guide again"
-          }
-        }
-      }
-    },
-    "Xoay người": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Body twist"
-          }
-        }
-      }
-    },
-    "Yoga": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yoga"
           }
         }
       }
@@ -1216,16 +1026,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Close, back to the camera"
-          }
-        }
-      }
-    },
-    "Đôi": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Couple"
           }
         }
       }

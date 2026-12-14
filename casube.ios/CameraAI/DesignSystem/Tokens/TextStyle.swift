@@ -61,14 +61,4 @@ extension TextStyle {
     static let caption = TextStyle(face: .body, size: 13, lineHeight: 1.4, relativeTo: .footnote)
     /// Smallest copy ("Bước tiếp theo sẽ xin quyền dùng camera").
     static let micro = TextStyle(face: .body, size: 12, lineHeight: 1.4, relativeTo: .caption)
-
-    // MARK: - LEGACY (v1 names) – xoá ở GĐ 8
-
-    static let display = displayL
-    static let headline = buttonL
-    static let bodyEmphasis = body
-    static let callout = bodyS
-    static let label = control
-    static let labelCaps = control
-    static let footnote = micro
 }

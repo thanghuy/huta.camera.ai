@@ -152,9 +152,6 @@ enum L10n {
             static let perfect = "Chuẩn rồi"
             static let lowlight = "Thiếu sáng"
         }
-
-        // LEGACY (v1 MatchState) – xoá ở GĐ 8
-        static let notDetected = Label.none
     }
 
     enum Camera {
@@ -223,7 +220,7 @@ enum L10n {
             /// e.g. "Thu phóng 0.5 lần".
             static func zoomLevel(_ factor: String) -> LocalizedStringKey { "Thu phóng \(factor) lần" }
             static let shotModes: LocalizedStringKey = "Chế độ chụp"
-            static let gallery = PhotoLibrary.title
+            static let gallery: LocalizedStringKey = "Thư viện ảnh"
             static let flip: LocalizedStringKey = "Đổi camera"
             static let shutter: LocalizedStringKey = "Chụp ảnh"
             static let shutterMatched: LocalizedStringKey = "Chụp ảnh, đã khớp khung"
@@ -236,14 +233,6 @@ enum L10n {
                 String(format: "avg %.1f ms · p95 %.1f ms\n%.0f det/s · %d dropped", average, p95, perSecond, dropped)
             }
         }
-
-        // LEGACY (v1 CameraScreen) – xoá ở GĐ 8
-        static let permissionTitle: LocalizedStringKey = "Camera.AI cần quyền truy cập camera"
-        static let permissionMessage: LocalizedStringKey = "Vào Cài đặt để cấp quyền camera cho ứng dụng."
-        static let openSettings = PermissionDenied.stepOpenSettings
-        static let saved: LocalizedStringKey = "Đã lưu"
-        static let settingsButton = Settings.title
-        static let layerCountPlaceholder = "4"
     }
 
     enum Review {
@@ -288,50 +277,5 @@ enum L10n {
         /// Language names are written in their own language and never translated.
         static let vietnamese = "Tiếng Việt"
         static let english = "English"
-    }
-
-    enum PhotoLibrary {
-        static let title: LocalizedStringKey = "Thư viện ảnh"
-    }
-
-    // MARK: - LEGACY (v1) – xoá ở GĐ 8
-
-    enum Mode {
-        static let person: LocalizedStringKey = "CHỤP NGƯỜI"
-        static let closeUp: LocalizedStringKey = "CHỤP CẬN"
-        static let group: LocalizedStringKey = "CHỤP NHÓM"
-    }
-
-    enum PoseLibrary {
-        static let title: LocalizedStringKey = "Thư viện dáng"
-        static let allCategories: LocalizedStringKey = "Tất cả"
-
-        /// Card subtitle, e.g. "Chân dung · Dễ" (catalog key "%@ · %@").
-        static func cardSubtitle(category: LocalizedStringKey, difficulty: LocalizedStringKey) -> LocalizedStringKey {
-            "\(Text(category)) · \(Text(difficulty))"
-        }
-
-        enum Category {
-            static let portrait: LocalizedStringKey = "Chân dung"
-            static let fullBody: LocalizedStringKey = "Toàn thân"
-            static let couple: LocalizedStringKey = "Đôi"
-            static let yoga: LocalizedStringKey = "Yoga"
-        }
-
-        enum Difficulty {
-            static let easy: LocalizedStringKey = "Dễ"
-            static let medium: LocalizedStringKey = "Vừa"
-            static let hard: LocalizedStringKey = "Khó"
-        }
-
-        /// Seed pose names (see `ReferencePose.all`).
-        enum PoseName {
-            static let slightTilt: LocalizedStringKey = "Nghiêng nhẹ"
-            static let handOnChin: LocalizedStringKey = "Tay chống cằm"
-            static let walking: LocalizedStringKey = "Bước đi"
-            static let turned: LocalizedStringKey = "Xoay người"
-            static let leaning: LocalizedStringKey = "Tựa vai"
-            static let warriorII: LocalizedStringKey = "Chiến binh II"
-        }
     }
 }

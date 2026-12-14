@@ -36,7 +36,6 @@ enum Icon {
     static let camera = "camera"
     static let cameraDenied = "video.slash"
     static let next = "arrow.right"
-    static let voiceGuide = "waveform"
 
     // MARK: Review & dialogs
     static let close = "xmark"
@@ -46,12 +45,4 @@ enum Icon {
     static let saveError = "exclamationmark.triangle"
     /// Lost-subject sheet: nobody found in the frame.
     static let personMissing = "person.fill.questionmark"
-
-    // MARK: - LEGACY (v1) – xoá ở GĐ 8
-    static let flash = "bolt"
-    static let gridToggle = "grid"
-    static let layers = "square.3.layers.3d"
-    static let poseLibrary = "square.grid.2x2"
-    static let settings = "gearshape"
-    static let photo = "photo"
 }

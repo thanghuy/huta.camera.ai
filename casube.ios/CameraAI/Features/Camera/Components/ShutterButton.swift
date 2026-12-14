@@ -26,13 +26,7 @@ struct ShutterButton: View {
         Button(action: action) {
             ZStack {
                 Circle()
-                    .fill(AngularGradient(
-                        colors: [state.color, state.lightColor, state.color],
-                        center: .center,
-                        // CSS `conic-gradient(from 180deg)`: starts at the bottom.
-                        startAngle: .degrees(90),
-                        endAngle: .degrees(450)
-                    ))
+                    .fill(Gradients.shutterRing(color: state.color, light: state.lightColor))
                 core
             }
             .frame(width: Sizes.Shutter.outer, height: Sizes.Shutter.outer)

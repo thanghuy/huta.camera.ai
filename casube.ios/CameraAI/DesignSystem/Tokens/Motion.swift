@@ -19,10 +19,6 @@ enum Motion {
         static let fade: Double = 0.2
         /// One step of the onboarding demo (far → close → perfect): half hold, half change.
         static let demoStep: Double = 1.2
-
-        // LEGACY (v1) – xoá ở GĐ 8
-        static let scanline: Double = 2.6
-        static let toastVisible: Duration = .milliseconds(1600)
     }
 
     /// Guide frame / preview box / mode strip: cubic-bezier(.2, .8, .2, 1).
@@ -46,11 +42,4 @@ enum Motion {
 
     /// Whether looping animations (arrow bob, onboarding mini viewfinder) may run.
     static func loops(reduceMotion: Bool) -> Bool { !reduceMotion }
-
-    // MARK: - LEGACY (v1) – xoá ở GĐ 8
-    static let menu = Animation.easeOut(duration: Timing.fade)
-    static let state = Animation.easeInOut(duration: Timing.mode)
-    static let pulse = Animation.easeInOut(duration: Timing.nudge / 2).repeatForever(autoreverses: true)
-    static let scanline = Animation.linear(duration: Timing.scanline).repeatForever(autoreverses: false)
-    static let toastTransition: AnyTransition = .opacity.combined(with: .scale(scale: 0.9))
 }

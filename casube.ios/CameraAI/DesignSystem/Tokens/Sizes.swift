@@ -34,8 +34,6 @@ enum Sizes {
         static let innerMatched: CGFloat = 50
         /// Rounded-square "stop" core during a countdown.
         static let innerStop: CGFloat = 30
-        /// Thickness of the conic match ring (outer − idle core, halved).
-        static let ring: CGFloat = 9
         /// Dark gap between the ring and the white core.
         static let coreGap: CGFloat = 3
     }
@@ -114,35 +112,5 @@ enum Sizes {
         static let ratioMinWidth: CGFloat = 120
         /// "…" menu.
         static let moreWidth: CGFloat = 236
-    }
-
-    // MARK: - LEGACY (v1) – xoá ở GĐ 8
-    static let actionButton: CGFloat = 44
-    static let libraryButton: CGFloat = 38
-    static let closeButton: CGFloat = 30
-    static let ctaHeight: CGFloat = 54
-    static let matchDot: CGFloat = 6
-    static let aspectMenuMinWidth: CGFloat = 76
-    static let poseCardThumbHeight: CGFloat = 100
-
-    enum Bracket {
-        static let inset: CGFloat = 10
-        static let length: CGFloat = 24
-        static let thickness: CGFloat = 3
-        static let cornerRadius: CGFloat = 6
-    }
-
-    enum LegacyViewfinder {
-        static let gridStep: CGFloat = 40
-    }
-
-    enum Silhouette {
-        static let card = CGSize(width: 48, height: 86)
-        static let cardLineWidth: CGFloat = 10
-        static let guideLineWidth: CGFloat = 4
-        static let person = CGSize(width: 165, height: 297)
-        static let closeUp = CGSize(width: 168, height: 252)
-        static let group = CGSize(width: 62, height: 112)
-        static let groupGap: CGFloat = 14
     }
 }

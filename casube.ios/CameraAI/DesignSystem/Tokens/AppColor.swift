@@ -20,14 +20,6 @@ enum AppColor {
         static let overlay = Color(Palette.graphite900.opacity(0.88), highContrast: Palette.black.opacity(0.92))
         /// Hint toast over the preview — reads more clearly than the status pill.
         static let overlayStrong = Color(Palette.graphite900.opacity(0.94), highContrast: Palette.black.opacity(0.94))
-
-        // LEGACY (v1) – xoá ở GĐ 8
-        static let light = Palette.white
-        static let camera = Palette.charcoal960
-        static let menu = Palette.charcoal850
-        static let chip = Palette.sand150
-        static let chipSelected = Palette.charcoal900
-        static let selected = Palette.yellow500
     }
 
     /// Fills of round icon buttons and chips on dark surfaces.
@@ -65,10 +57,6 @@ enum AppColor {
         static let strong = Color(Palette.white.opacity(0.32), highContrast: Palette.white.opacity(0.6))
         /// Thin ring around the onboarding illustration card.
         static let card = Palette.white.opacity(0.08)
-
-        // LEGACY (v1) – xoá ở GĐ 8
-        static let hairline = Palette.sand200
-        static let selected = Palette.yellow500
     }
 
     /// Brand accent. Only two meanings: the primary action, and "selected".
@@ -139,34 +127,8 @@ enum AppColor {
         static let shadow = Palette.black.opacity(0.4)
         /// Onboarding illustration card drop shadow.
         static let shadowStrong = Palette.black.opacity(0.45)
-
-        // LEGACY (v1) – xoá ở GĐ 8
-        static let gridLine = Palette.white.opacity(Opacity.gridLine)
-        static let thirdsLine = Palette.white.opacity(Opacity.dimmed)
-        static let controlFill = Palette.white.opacity(Opacity.controlFill)
-        static let thumbIcon = Palette.white.opacity(Opacity.thumbIcon)
-        static let cardShade = Palette.charcoal900.opacity(Opacity.cardShade)
     }
 
     /// Person silhouettes (onboarding illustrations, shot-mode thumbnails).
     static let figure = Palette.mist200
-
-    // MARK: - LEGACY (v1 light theme) – xoá ở GĐ 8
-
-    enum Brand {
-        static let primary = Palette.yellow500
-        static let ink = Palette.charcoal900
-    }
-
-    enum Foreground {
-        static let primary = Palette.charcoal900
-        static let secondary = Palette.sand500
-        static let onDark = Palette.white
-        static let onPrimary = Palette.charcoal900
-        static let onInk = Palette.yellow500
-        static let accent = Palette.yellow500
-        static let eyebrow = Palette.yellow600
-    }
-
-    static let photoPlaceholders = Palette.placeholderThumbs
 }

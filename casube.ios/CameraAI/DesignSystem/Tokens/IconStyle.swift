@@ -52,9 +52,4 @@ extension IconStyle {
     static let hero = IconStyle(size: IconSize.hero, weight: .semibold)
     /// Permission / denied illustration.
     static let badge = IconStyle(size: IconSize.badge, weight: .regular)
-
-    // MARK: - LEGACY (v1 names) – xoá ở GĐ 8
-    static let control = IconStyle(size: IconSize.sm, weight: .bold)
-    static let inline = IconStyle(size: IconSize.sm, weight: .medium)
-    static let toolbar = IconStyle(size: IconSize.lg, weight: .medium)
 }

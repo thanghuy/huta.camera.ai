@@ -27,15 +27,4 @@ enum Spacing {
     static let s28: CGFloat = 28
     /// Shutter-row margins; permission screen margins.
     static let s32: CGFloat = 32
-
-    // MARK: - LEGACY (v1 names) – xoá ở GĐ 8
-    static let xxs = s2
-    static let xs = s4
-    static let sm = s6
-    static let md = s8
-    static let lg = s12
-    static let xl = s16
-    static let xxl = s20
-    static let xxxl = s24
-    static let huge = s32
 }
