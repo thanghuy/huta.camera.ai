@@ -2,29 +2,8 @@ import CoreGraphics
 
 // PURE pose-matching logic. No UIKit / AVFoundation / Vision imports — this file
 // is the main automated-test surface (see CameraAITests/PoseMatcherTests.swift).
-// PoseDetector converts Vision output into these types before calling in.
-
-/// Body joints tracked by the matcher (subset shared by Vision's body-pose request).
-enum PoseJoint: String, CaseIterable {
-    case nose, neck
-    case leftShoulder, rightShoulder
-    case leftElbow, rightElbow
-    case leftWrist, rightWrist
-    case leftHip, rightHip
-    case leftKnee, rightKnee
-    case leftAnkle, rightAnkle
-}
-
-/// A detected or reference pose in normalized frame coordinates
-/// (x, y in 0…1, origin top-left, y pointing down).
-struct PoseSnapshot: Equatable {
-    var points: [PoseJoint: CGPoint] = [:]
-    var confidences: [PoseJoint: Double] = [:]
-
-    func confidence(of joint: PoseJoint) -> Double {
-        confidences[joint] ?? (points[joint] != nil ? 1 : 0)
-    }
-}
+// Pose types live in Models/PoseSnapshot.swift; PoseDetector converts Vision output
+// into PoseSnapshot before calling in.
 
 struct PoseMatchResult: Equatable {
     /// 0…1 similarity after normalization.

@@ -71,7 +71,7 @@ is normal noise.
   `@testable import CameraAI`. New `.swift` files there are picked up
   automatically (filesystem-synchronized groups — never edit the pbxproj).
 - The prime test surface is pure logic: `PoseMatcher`, `PoseSnapshot`,
-  `AspectRatio.cropRect`, `MatchState` config. Keep `ML/PoseMatcher.swift` free
+  `AspectRatio.cropRect`, `MatchState` config. Keep `Services/PoseDetection/PoseMatcher.swift` and `Models/PoseSnapshot.swift` free
   of UIKit/Vision imports so this stays device-independent.
 - Follow the existing style in `PoseMatcherTests.swift`: descriptive
   `testXxx` names, `XCTAssertEqual(_:accuracy:)` for floating point, small
@@ -97,7 +97,7 @@ xcrun simctl io $SIM screenshot /path/to/shot.png
 ```
 
 Then **Read the screenshot** and check it against the design (the tokens in
-`Theme/` and the camera-ai-design-system / camera-ai-overview skills; the HTML
+`DesignSystem/Tokens/` and the camera-ai-design-system / camera-ai-overview skills; the HTML
 mockup is no longer in the repo). Launch without `--camera` for the onboarding screen. Relaunch
 between screens with `xcrun simctl terminate $SIM com.casube.cameraai` first.
 

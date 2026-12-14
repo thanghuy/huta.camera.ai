@@ -33,14 +33,3 @@ struct SheetHeader: View {
         }
     }
 }
-
-extension View {
-    /// Shared bottom-sheet chrome: light surface, detent, corner radius.
-    func sheetChrome() -> some View {
-        padding(.bottom, AppLayout.Sheet.bottom)
-            .background(AppColor.Surface.light)
-            .presentationDetents([.fraction(AppLayout.Sheet.detent)])
-            .presentationDragIndicator(.hidden)
-            .presentationCornerRadius(Radius.sheet)
-    }
-}

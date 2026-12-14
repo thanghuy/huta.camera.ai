@@ -22,24 +22,38 @@ Design system → skill `camera-ai-design-system`. Build/test → skill `casube-
 - Repo này từng là app Expo/React Native — đã bị thay hoàn toàn. Không còn `src/`, zustand,
   expo-*; đừng tham chiếu hay khôi phục chúng.
 
-## Cấu trúc `casube.ios/CameraAI/`
+## Cấu trúc `casube.ios/CameraAI/` (feature-first)
 
 ```
-App/          CameraAIApp (entry, đăng ký font), RootView (NavigationStack, cờ DEBUG --camera)
-Screens/      OnboardingScreen, CameraScreen (màn chính: quyền, chrome, pipeline AI, chụp/lưu)
-Views/        Component của màn camera (Viewfinder, MatchBadge, ShutterButton, ZoomSelector, ...)
-PoseLibrary/  Sheet thư viện dáng, PoseCard, sheet thư viện ảnh (placeholder)
-Camera/       CameraController (AVCaptureSession, zoom, flip, chụp), CameraPreview, PhotoSaver
-ML/           PoseDetector (Vision → PoseSnapshot), PoseMatcher (THUẦN, có unit test)
-Models/       MatchState, CameraMode, AspectRatio, Zoom, ReferencePose
-Store/        CameraStore (@Observable, state UI toàn app)
-Theme/        Design system dạng const (màu, chữ, spacing, radius, size, motion, icon...)
-L10n/         Toàn bộ chuỗi tiếng Việt (enum L10n)
-Resources/    Fonts
-CameraAITests/  XCTest: PoseMatcherTests (matcher + crop math)
+App/                      CameraAIApp (entry, đăng ký font), RootView (NavigationStack, cờ DEBUG)
+Features/                 Mỗi màn/tính năng một thư mục: Screen + state + component riêng
+  Onboarding/             OnboardingScreen
+  Camera/                 CameraScreen, CameraStore (@Observable, state UI toàn app)
+    Components/           Viewfinder, MatchBadge, ShutterButton, ZoomSelector, ModeSelector,
+                          AspectRatioButton/Menu, CameraPreview, MatchStateDevSwitch (DEBUG), ...
+  PoseLibrary/            PoseLibrarySheet, PoseCard, CategoryChips
+  PhotoLibrary/           PhotoLibrarySheet (placeholder)
+Models/                   Kiểu dữ liệu thuần: MatchState, CameraMode, AspectRatio, Zoom,
+                          ReferencePose, PoseCategory, PoseDifficulty, PoseSnapshot (+ PoseJoint)
+Services/
+  Camera/                 CameraController (AVCaptureSession, zoom, flip, chụp), PhotoSaver
+  PoseDetection/          PoseDetector (Vision → PoseSnapshot), PoseMatcher (THUẦN, có unit test)
+DesignSystem/
+  Tokens/                 Hằng số thiết kế: Palette, AppColor, Gradients, AppFont, TextStyle,
+                          IconStyle, Spacing, Radius, Sizes, AppLayout, Opacity, Motion, Elevation, Icons
+  Modifiers/              View+DesignSystem (.textStyle, .iconStyle, .elevation, .sheetChrome)
+  Components/             Component dùng chung nhiều feature: SheetHeader, SilhouetteShape/Figure
+Core/
+  Localization/           L10n — toàn bộ chuỗi tiếng Việt
+  Extensions/             Color+Hex
+Resources/                Assets.xcassets, Fonts (Inter Regular/Medium + LICENSE)
+CameraAITests/            XCTest: PoseMatcherTests (matcher + crop math)
 ```
 
-Mockup HTML gốc đã bị xoá khỏi repo: **token trong `Theme/` là nguồn thiết kế duy nhất**.
+Đặt file mới: component chỉ một màn dùng → `Features/<Màn>/Components/`; dùng ≥ 2 feature →
+`DesignSystem/Components/`. Mỗi file một kiểu chính, tên file = tên kiểu (extension: `Kiểu+Việc.swift`).
+
+Mockup HTML gốc đã bị xoá khỏi repo: **token trong `DesignSystem/Tokens/` là nguồn thiết kế duy nhất**.
 
 ## Phạm vi (đã chốt — đừng tự mở rộng)
 
@@ -52,13 +66,13 @@ Mockup HTML gốc đã bị xoá khỏi repo: **token trong `Theme/` là nguồn
 
 1. **Không hardcode giá trị giao diện trong view.** Màu, font, cỡ chữ, spacing/padding,
    bo góc, kích thước, opacity, animation, tên SF Symbol — tất cả lấy từ hằng số trong
-   `Theme/`. Giá trị lệch được **gom về thang chung** (chấp nhận lệch 1–2pt so với mockup),
-   không thêm token chỉ để giữ một con số lẻ. Thiếu token → thêm vào `Theme/` trước rồi mới dùng.
+   `DesignSystem/Tokens/`. Giá trị lệch được **gom về thang chung** (chấp nhận lệch 1–2pt so với mockup),
+   không thêm token chỉ để giữ một con số lẻ. Thiếu token → thêm vào `DesignSystem/Tokens/` trước rồi mới dùng.
 2. **Chuỗi tiếng Việt nằm trong enum hằng số** (`L10n`), không viết literal trong view/model.
 3. **`MatchState` là nguồn duy nhất** cho mọi hiển thị theo độ khớp (viền, góc khung, badge,
    mũi tên, hint, vòng nút chụp). Đổi một chỗ → giữ đồng bộ tất cả. View đọc
    `store.displayMatchState`, không đọc `matchState` trực tiếp.
-4. **`ML/PoseMatcher.swift` phải thuần** — không import UIKit/AVFoundation/Vision — để test
+4. **`Services/PoseDetection/PoseMatcher.swift` và `Models/PoseSnapshot.swift` phải thuần** — không import UIKit/AVFoundation/Vision — để test
    được không cần thiết bị.
 5. Mỗi `#Preview` / code chỉ dành cho dev đặt trong `#if DEBUG`.
 
@@ -81,6 +95,6 @@ Mockup HTML gốc đã bị xoá khỏi repo: **token trong `Theme/` là nguồn
 
 - **Refactor design system dạng const** (kế hoạch: skill `camera-ai-design-system`):
   - Giai đoạn A — tài liệu/bộ nhớ: xong.
-  - Giai đoạn B — dựng các file token trong `Theme/` + `L10n/`: xong (chưa build-verify trên Mac).
+  - Giai đoạn B — dựng các file token + `L10n`: xong (chưa build-verify trên Mac).
   - Giai đoạn C — chuyển từng view sang dùng token, xoá literal: xong (chưa build-verify trên Mac).
   - Giai đoạn D — build, test, so screenshot trước/sau trên Mac: chưa làm.

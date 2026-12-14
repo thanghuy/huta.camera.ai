@@ -1,32 +1,5 @@
 import CoreGraphics
 
-enum PoseCategory: String, CaseIterable, Identifiable {
-    case chanDung, toanThan, doi, yoga
-
-    var id: String { rawValue }
-
-    var label: String {
-        switch self {
-        case .chanDung: L10n.PoseLibrary.Category.portrait
-        case .toanThan: L10n.PoseLibrary.Category.fullBody
-        case .doi: L10n.PoseLibrary.Category.couple
-        case .yoga: L10n.PoseLibrary.Category.yoga
-        }
-    }
-}
-
-enum PoseDifficulty: CaseIterable {
-    case easy, medium, hard
-
-    var label: String {
-        switch self {
-        case .easy: L10n.PoseLibrary.Difficulty.easy
-        case .medium: L10n.PoseLibrary.Difficulty.medium
-        case .hard: L10n.PoseLibrary.Difficulty.hard
-        }
-    }
-}
-
 struct ReferencePose: Identifiable {
     let id: Int
     let name: String

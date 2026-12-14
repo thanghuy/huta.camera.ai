@@ -1,7 +1,7 @@
 ---
 name: camera-ai-design-system
 description: >
-  Design system dạng hằng số (const) của app Camera.AI iOS (SwiftUI, casube.ios/CameraAI/Theme)
+  Design system dạng hằng số (const) của app Camera.AI iOS (SwiftUI, casube.ios/CameraAI/DesignSystem)
   và chuỗi tiếng Việt (L10n). Dùng skill này mỗi khi viết, sửa, style hay review bất kỳ
   view SwiftUI nào trong repo; khi đổi màu, font, cỡ chữ, padding, spacing, bo góc, kích
   thước, opacity, animation, icon SF Symbol hay text hiển thị; khi thêm token mới; hoặc
@@ -12,7 +12,8 @@ description: >
 # Camera.AI — Design system dạng const
 
 Mục tiêu: **sửa giao diện ở một chỗ.** Mọi giá trị thị giác là hằng số có tên trong
-`casube.ios/CameraAI/Theme/`; mọi chuỗi hiển thị là hằng số trong `L10n`. View chỉ
+`casube.ios/CameraAI/DesignSystem/Tokens/`; mọi chuỗi hiển thị là hằng số trong `L10n`
+(`Core/Localization/L10n.swift`). View chỉ
 ghép các tên đó lại — không chứa con số hay mã màu.
 
 Giá trị cụ thể **chỉ** nằm trong file Swift (nguồn sự thật). Tài liệu này mô tả cấu trúc
@@ -43,30 +44,36 @@ trong `CLAUDE.md` khi xong.
 ## Cấu trúc file (`casube.ios/CameraAI/`)
 
 ```
-Theme/
-  Palette.swift      Lớp 1 — màu GỐC theo sắc + bậc (yellow50…600, sand50…700, charcoal700…970,
-                     red/green, placeholderThumbs) + helper Color(hex:) (chỉ Theme/ được gọi)
-  AppColor.swift     Lớp 2 — màu THEO NGỮ NGHĨA: Brand / Surface / Foreground / Border / Overlay / Match
-  Opacity.swift      Mức opacity có tên (gridLine, controlFill, dimmed, matchedGuide…)
-  Gradients.swift    Gradient có tên (hero, cta, pill, glass, cardThumb, cardThumbShade, cardIdle,
-                     cardSelected, photoButton, scanline) + shutterRing(color:light:)
-  Typography.swift   AppFont (đăng ký Inter, Face) + FontSize + TextStyle; IconSize + IconStyle
-  Spacing.swift      Thang khoảng cách xxs…huge (padding VÀ spacing của stack/grid)
-  Radius.swift       Thang bo góc sm…xxl + bo góc ngữ nghĩa (control, button, viewfinder, menu,
-                     thumbnail, card, sheet). Pill → Capsule()
-  Sizes.swift        Kích thước cố định: nút, nút chụp, grabber, nét viền, brackets, silhouette
-  AppLayout.swift    Vị trí/inset theo màn hình (Onboarding, Camera, Viewfinder, Sheet)
-  Motion.swift       Animation có tên (menu, fade, state, pulse, scanline) + Timing + toastTransition
-  Elevation.swift    Đổ bóng có tên (menu)
-  Icons.swift        enum Icon — tên SF Symbols theo vai trò
-  Modifiers.swift    .textStyle(_:), .iconStyle(_:), .elevation(_:)
-L10n/
-  L10n.swift         Onboarding / Camera / Mode / Match (+Hint, Dev) / PoseLibrary (+Category,
-                     Difficulty, PoseName) / PhotoLibrary
+DesignSystem/
+  Tokens/
+    Palette.swift      Lớp 1 — màu GỐC theo sắc + bậc (yellow50…600, sand50…700, charcoal700…970,
+                       red/green, placeholderThumbs). Chỉ file này được gọi Color(hex:)
+    AppColor.swift     Lớp 2 — màu THEO NGỮ NGHĨA: Brand / Surface / Foreground / Border / Overlay / Match
+    Opacity.swift      Mức opacity có tên (gridLine, controlFill, dimmed, matchedGuide…)
+    Gradients.swift    Gradient có tên (hero, cta, pill, glass, cardThumb, cardThumbShade, cardIdle,
+                       cardSelected, photoButton, scanline) + shutterRing(color:light:)
+    AppFont.swift      Đăng ký font Inter + AppFont.Face
+    TextStyle.swift    FontSize (thang chữ) + TextStyle (kiểu chữ có tên)
+    IconStyle.swift    IconSize (thang icon) + IconStyle (kiểu icon có tên)
+    Spacing.swift      Thang khoảng cách xxs…huge (padding VÀ spacing của stack/grid)
+    Radius.swift       Thang bo góc sm…xxl + bo góc ngữ nghĩa. Pill → Capsule()
+    Sizes.swift        Kích thước cố định: nút, nút chụp, grabber, nét viền, brackets, silhouette
+    AppLayout.swift    Vị trí/inset theo màn hình (Onboarding, Camera, Viewfinder, Sheet)
+    Motion.swift       Animation có tên (menu, fade, state, pulse, scanline) + Timing + toastTransition
+    Elevation.swift    Đổ bóng có tên (menu)
+    Icons.swift        enum Icon — tên SF Symbols theo vai trò
+  Modifiers/
+    View+DesignSystem.swift   .textStyle(_:), .iconStyle(_:), .elevation(_:), .sheetChrome()
+  Components/
+    SheetHeader.swift         Grabber + tiêu đề + nút đóng cho mọi bottom sheet
+    SilhouetteShape.swift     Silhouette thương hiệu (Shape + SilhouetteFigure)
+Core/
+  Localization/L10n.swift     Onboarding / Camera / Mode / Match (+Hint, Dev) / PoseLibrary
+                              (+Category, Difficulty, PoseName) / PhotoLibrary
+  Extensions/Color+Hex.swift  Color(hex:) — chỉ Palette dùng
 ```
 
-Component dùng chung cho sheet: `PoseLibrary/SheetHeader.swift` (`SheetHeader` = grabber + tiêu đề
-+ nút đóng, và modifier `.sheetChrome()` = nền, detent, bo góc). Sheet mới phải dùng hai thứ này.
+Sheet mới phải dùng `SheetHeader` + `.sheetChrome()`.
 
 Tên `AppLayout` / `Elevation` được chọn để tránh trùng `Layout` / `ShadowStyle` của SwiftUI.
 
@@ -107,7 +114,7 @@ quyền 12 regular → `.footnote`; badge, phụ đề card, dev chip (11) → `
 ## Thêm token mới
 
 1. Kiểm tra token sẵn có gần nhất — ưu tiên dùng lại / làm tròn về thang (quyết định 1).
-2. Nếu thật sự cần: thêm vào đúng file `Theme/` với comment một dòng nêu nơi dùng.
+2. Nếu thật sự cần: thêm vào đúng file trong `DesignSystem/Tokens/` với comment một dòng nêu nơi dùng.
 3. Màu: thêm vào `Palette` trước, rồi ánh xạ ngữ nghĩa trong `AppColor`.
 4. Không thêm token "dự phòng" chưa có chỗ dùng.
 
@@ -121,18 +128,18 @@ quyền 12 regular → `.footnote`; badge, phụ đề card, dev chip (11) → `
 
 ## Lệnh rà soát literal
 
-Chạy ở `casube.ios/CameraAI`; kết quả ngoài `Theme/` và `L10n/` là chỗ cần chuyển:
+Chạy ở `casube.ios/CameraAI`; kết quả ngoài `DesignSystem/Tokens/` và `Core/` là chỗ cần chuyển:
 
 ```bash
-grep -rnE 'Color\(hex|Color\.(white|black)|\.opacity\([0-9.]+\)' --include=*.swift . | grep -vE '^\./(Theme|L10n)/'
+grep -rnE 'Color\(hex|Color\.(white|black)|\.opacity\([0-9.]+\)' --include=*.swift . | grep -vE '^\./(DesignSystem/Tokens|Core)/'
 ```
 
 ```bash
-grep -rnE '\.(padding|frame|font|shadow)\([^)]*[0-9]|cornerRadius: ?[0-9]|spacing: ?[1-9]|duration: ?[0-9]' --include=*.swift . | grep -vE '^\./(Theme|L10n)/'
+grep -rnE '\.(padding|frame|font|shadow)\([^)]*[0-9]|cornerRadius: ?[0-9]|spacing: ?[1-9]|duration: ?[0-9]' --include=*.swift . | grep -vE '^\./(DesignSystem/Tokens|Core)/'
 ```
 
 ```bash
-grep -rnE 'systemName: ?"|Text\("|"[^"]*[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđĐ]' --include=*.swift . | grep -vE '^\./(Theme|L10n)/'
+grep -rnE 'systemName: ?"|Text\("|"[^"]*[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđĐ]' --include=*.swift . | grep -vE '^\./(DesignSystem/Tokens|Core)/'
 ```
 
 Mốc trước giai đoạn C: **16 / 166 / 56** dòng. Sau giai đoạn C: **0 / 0 / 0** (lệnh 3 chỉ
@@ -140,5 +147,5 @@ còn trúng comment `///`). Code mới phải giữ nguyên mức này.
 
 ## Nguồn gốc giá trị
 
-Mọi token ban đầu lấy từ một mockup HTML (đã xoá khỏi repo). Giờ **token trong `Theme/` là
+Mọi token ban đầu lấy từ một mockup HTML (đã xoá khỏi repo). Giờ **token trong `DesignSystem/Tokens/` là
 nguồn thiết kế duy nhất**. Muốn đổi giao diện thì sửa token, không còn mockup để đối chiếu.
