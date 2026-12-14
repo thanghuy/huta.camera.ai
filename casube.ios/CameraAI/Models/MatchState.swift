@@ -17,4 +17,11 @@ enum MatchState: String, CaseIterable, Identifiable {
     case lowlight
 
     var id: String { rawValue }
+
+    /// The state to display given the light meter (decision D5): when it is too dark,
+    /// `lowlight` replaces none / far / close, but never hides a match.
+    func shown(isLowLight: Bool) -> MatchState {
+        guard isLowLight, self != .perfect else { return self }
+        return .lowlight
+    }
 }
