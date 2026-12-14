@@ -304,16 +304,32 @@ Ghi chú khi làm GĐ 5:
 - DEBUG: `--countdown auto|timer` giữ countdown ở số đầu, không chụp (auto = mẫu perfect + AUTO bật; timer = hẹn 10s + bấm chụp;
   cả hai ghi lại cài đặt AUTO/hẹn giờ). `--review`, `--save-error` mở Review với ảnh giả (`CapturedPhoto.sample`). Ba cờ này tự vào màn camera.
 
-### GĐ 6 — Trường hợp đặc biệt ⬜
+### GĐ 6 — Trường hợp đặc biệt ✅ (chưa build)
 
-1. [ ] Thiếu sáng: `LightMeter` → `store.isLowLight` → state `lowlight` (màu amber, icon mặt trời, hint) + icon flash amber.
-2. [ ] Mất người: `LostSheet` (bottom sheet `surface-raised`, góc radius-3xl, scrim): icon, "Chưa thấy ai trong khung", mô tả, 3 mẹo đánh số,
+1. [x] Thiếu sáng: `LightMeter` → `store.isLowLight` → state `lowlight` (màu amber, icon mặt trời, hint) + icon flash amber.
+2. [x] Mất người: `LostSheet` (bottom sheet `surface-raised`, góc radius-3xl, scrim): icon, "Chưa thấy ai trong khung", mô tả, 3 mẹo đánh số,
        "CHỤP THỦ CÔNG" (tắt AUTO) / "THỬ LẠI" (reset 10s).
-3. [ ] Gợi ý nhóm: `SuggestGroupToast` (`surface-overlay-strong`, `shadow-toast`): "Thấy 3 người trong khung" (số thật) + "CHUYỂN SANG NHÓM" (nút 36) + X "Bỏ qua gợi ý".
-4. [ ] `VoiceGuide`: `AVSpeechSynthesizer`, giọng `vi-VN`/`en-US` theo `AppLanguage`; đọc hint khi state đổi (tối thiểu 2s giữa 2 lần), đọc số đếm ngược;
+3. [x] Gợi ý nhóm: `SuggestGroupToast` (`surface-overlay-strong`, `shadow-toast`): "Thấy 3 người trong khung" (số thật) + "CHUYỂN SANG NHÓM" (nút 36) + X "Bỏ qua gợi ý".
+4. [x] `VoiceGuide`: `AVSpeechSynthesizer`, giọng `vi-VN`/`en-US` theo `AppLanguage`; đọc hint khi state đổi (tối thiểu 2s giữa 2 lần), đọc số đếm ngược;
        session audio `.ambient` (không cắt nhạc người dùng).
-5. [ ] DEBUG: `--lost`, `--people <n>`.
+5. [x] DEBUG: `--lost`, `--people <n>`.
 - Commit: `Add low-light state`, `Add lost-subject sheet`, `Add group suggestion toast`, `Add voice guidance`.
+
+Ghi chú khi làm GĐ 6:
+- Thiếu sáng đã chạy từ GĐ 4 — không có commit riêng; chỉ còn kiểm trên máy.
+- `LostSheet` vẽ trên toàn màn camera (scrim + sheet trượt từ dưới, Reduce Motion → mờ dần), không dùng `.sheet` hệ thống
+  để giữ đúng design và không cho vuốt đóng (sheet tự ẩn khi thấy người). Escape (VoiceOver) = "THỬ LẠI".
+  Icon `person.fill.questionmark` trong vòng 44 (`Sizes.sheetBadge` 56 → 44 theo design, trước đó chưa dùng).
+  `Sizes.Grabber` ra khỏi LEGACY, cao 5 theo design (SheetHeader dùng chung).
+- `SuggestGroupToast` nằm cuối khung ngắm, trên pill zoom (`AppLayout.Camera.toastBottom` = 44 + 12); viền accent 1pt +
+  `Elevation.toast`. Chữ 15/.5 → `control`; nút dùng `ButtonScale.small` sẵn có (chữ `button` 17, design 15).
+- Giọng nói: `SpeechPacer` (THUẦN, có test) quyết định khi nào đọc — dòng mới chỉ đọc khi đã cách lần đọc trước ≥ 2s
+  (dòng mới nhất thắng), không lặp lại dòng đang hiện, nil (tắt / đang đếm / có sheet) quên dòng cũ. Số đếm ngược đọc ngay,
+  không chờ khoảng 2s, rồi tính lại khoảng 2s từ đó. `VoiceGuide`: `AVSpeechSynthesizer`, session `.ambient` + `.voicePrompt` + `mixWithOthers`
+  (công tắc im lặng sẽ tắt tiếng — đúng `.ambient`), câu mới cắt câu đang đọc. Ngôn ngữ đọc = `AppLanguage.saved()`
+  (`.system` → ngôn ngữ đang dùng), giọng `vi-VN` / `en-US`. Tắt giọng nói hoặc dừng camera → im ngay.
+- DEBUG `--lost` báo cho flow là đã 10s không thấy ai (hiện sheet ngay); `--people <n>` ghi đè số người flow thấy
+  (≥ 3 ở kiểu khác Nhóm → toast sau 1.5s). Cả hai tự vào màn camera.
 
 ### GĐ 7 — Màn ngang ⬜
 

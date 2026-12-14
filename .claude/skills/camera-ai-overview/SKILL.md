@@ -69,7 +69,7 @@ DEBUG `--perf`: `PerfStats` (thuần) → `PerfOverlay` (avg / p95 ms, lần ph�
 Store (`CameraStore`, @Observable, main): `shotMode`, `aspectRatio`, `preferences: CameraPreferences` (đều lưu
 UserDefaults), `zoom` + `capabilities` (camera trước / flash / ultra-wide → `zoomOptions`), `matchResult`,
 `isLowLight`, `openMenu: CameraMenu?`, `isSettingsOpen`, `isGuideReplayOpen`; phần chụp: `flow: CaptureFlow` (ẩn khỏi
-Observation), `countdown` + `countdownSecondsLeft`, `isLostShown` / `suggestedGroupCount` (UI ở GĐ 6), `lastCapture:
+Observation), `countdown` + `countdownSecondsLeft`, `isLostShown` (→ `LostSheet`) / `suggestedGroupCount` (→ `SuggestGroupToast`), `lastCapture:
 CapturedPhoto?`, `isReviewOpen`, `onCapture` (CameraScreen gán); DEBUG `manualMatchState`, `showsPerf`, `perfStats`,
 `holdsCountdown`, `debugSaveFailure`. View đọc `displayMatch` / `displayMatchState` / `hint`, không đọc `matchResult` trực tiếp.
 Hành động: `shutterTapped`, `cancelCountdown`, `openGallery`, `captured`, `captureFailed`, `reviewClosed`,
@@ -169,6 +169,10 @@ khác) → `SaveErrorDialog` ("THỬ LẠI" hoặc "MỞ CÀI ĐẶT" + "Để s
   (tắt/3/10), flash, lưới, giọng nói (mặc định tắt) — D9; khoá thiếu/hỏng → mặc định. Mode và tỉ lệ lưu khoá riêng.
 - Ngôn ngữ: `AppLanguage` (PR #3) — `.environment(\.locale)` ở root + `AppleLanguages`.
   `VoiceGuide` đọc hint bằng `L10n.resolve(key, language)` vì `LocalizedStringKey` không đổi được ra `String`.
+- Giọng nói (bật trong menu "…"): nhịp 10 Hz của store đưa `hint.key` (hoặc nil khi đang đếm / có sheet / Review) vào
+  `SpeechPacer` (thuần: cách nhau ≥ 2s, không lặp, dòng mới nhất thắng); số đếm ngược đọc ngay rồi `didSpeak`.
+  `VoiceGuide` = `AVSpeechSynthesizer`, session `.ambient` (không cắt nhạc, công tắc im lặng tắt tiếng),
+  ngôn ngữ `AppLanguage.saved()` → `languageCode` / `speechVoice` (`vi-VN`, `en-US`).
 
 ## Quyết định đã chốt (đừng đổi ngầm — hỏi trước)
 

@@ -54,7 +54,7 @@ Models/                   ShotMode, BodyCoverage, GuideFrame, AspectRatio, Zoom,
 Services/
   Camera/                 CameraController (session, zoom, flip, flash, chụp, độ sáng) + CameraFrame,
                           CameraCapabilities, CameraPermission, PhotoSaver, SaveErrorClassifier (THUẦN), StorageChecker
-  Guidance/               FrameMatcher, PreviewMapping, MatchSmoother, LightMeter (đều THUẦN), VoiceGuide
+  Guidance/               FrameMatcher, PreviewMapping, MatchSmoother, LightMeter, SpeechPacer (đều THUẦN), VoiceGuide
   PoseDetection/          PoseDetector (Vision → [PoseSnapshot])
   Diagnostics/            PerfStats (THUẦN), PipelineSignpost (os_signpost)
 DesignSystem/
@@ -111,7 +111,7 @@ thì token là nguồn sự thật.
    `Models/{PoseSnapshot, ShotMode, BodyCoverage, GuideFrame, MatchState, MatchResult, MoveDirection,
    TimerOption, AspectRatio, Zoom, CameraPreferences}`, `DesignSystem/Styles/GuideArrows`, `App/AppPhase`,
    `Features/Camera/CaptureFlow`, `Services/Guidance/{FrameMatcher, PreviewMapping, MatchSmoother,
-   LightMeter}`, `Services/Camera/SaveErrorClassifier`, `Services/Diagnostics/PerfStats`. Dòng đầu file ghi `// PURE …` (script Linux tìm
+   LightMeter, SpeechPacer}`, `Services/Camera/SaveErrorClassifier`, `Services/Diagnostics/PerfStats`. Dòng đầu file ghi `// PURE …` (script Linux tìm
    theo dấu này). Thời gian truyền vào dưới dạng tham số (`now`), không gọi `Date()` bên trong.
    Mỗi file thuần phải có unit test.
 5. Mỗi `#Preview` / code chỉ dành cho dev đặt trong `#if DEBUG`.
@@ -146,8 +146,9 @@ thì token là nguồn sự thật.
     xong (chưa build).
   - GĐ 5 — `CaptureFlow` nối vào `CameraStore` (nhịp 10 Hz), đếm ngược AUTO/hẹn giờ, chụp → `ReviewScreen` → "LƯU ẢNH"
     (kiểm dung lượng, hộp thoại bộ nhớ đầy / chưa có quyền), chia sẻ, nút thư viện mở lại ảnh: xong (chưa build).
-    Giọng nói vẫn chỉ lưu cài đặt (GĐ 6).
-  - GĐ 6–8 — trường hợp đặc biệt (UI sheet mất người, toast nhóm, giọng nói), màn ngang, dọn dẹp: chưa làm.
+  - GĐ 6 — sheet "mất người", toast gợi ý Nhóm, giọng nói (`SpeechPacer` thuần + `VoiceGuide`), `--lost` / `--people`:
+    xong (chưa build; 106 unit test + 9 benchmark thuần pass trên Linux).
+  - GĐ 7–8 — màn ngang, dọn dẹp: chưa làm.
   - Cho tới khi GĐ 8 xong, còn **phần cũ (v1)**: token/chuỗi đánh dấu `LEGACY` (Gradients, `Sizes.Silhouette`,
     `L10n.PoseLibrary`/`Mode`, …). Code v1 (thư viện dáng, `CameraMode`, `PoseMatcher`, component camera cũ) đã xoá ở GĐ 4.
     Đừng dùng lại token/chuỗi LEGACY.

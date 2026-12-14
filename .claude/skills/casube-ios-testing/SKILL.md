@@ -72,7 +72,9 @@ builds the screen — check `RootView` for what exists right now.
 | `--perf` | Pipeline performance overlay: avg / p95 ms, detections/s, dropped frames (device) | 4 |
 
 `--grid` writes the grid preference (it persists, like toggling it in the "…" menu); so does
-`--countdown` for AUTO / timer. `--countdown`, `--review` and `--save-error` open the camera on their own. Simulator
+`--countdown` for AUTO / timer. `--countdown`, `--review`, `--save-error`, `--lost` and `--people` open the
+camera on their own. `--lost` shows the sheet at once (the flow is told 10 s have passed); `--people 3` shows the
+group toast after 1.5 s in any non-group mode. Simulator
 screenshots of the v2 camera: e.g. `--camera --match-state close --mode halfBody --ratio 16:9 --grid`.
 
 Language and accessibility on the simulator: launch with `-AppleLanguages "(en)"` for English;
@@ -109,7 +111,7 @@ is normal noise.
   `@testable import CameraAI`. New `.swift` files there are picked up
   automatically (filesystem-synchronized groups — never edit the pbxproj).
 - The prime test surface is the PURE files listed in rule 4 of `CLAUDE.md`
-  (`FrameMatcher`, `PreviewMapping`, `MatchSmoother`, `LightMeter`, `CaptureFlow`,
+  (`FrameMatcher`, `PreviewMapping`, `MatchSmoother`, `LightMeter`, `SpeechPacer`, `CaptureFlow`,
   `AppPhase`, `SaveErrorClassifier`, `ShotMode`/`GuideFrame`/`BodyCoverage`, `AspectRatio`,
   `PoseSnapshot`). Keep them free of UIKit/AVFoundation/Vision/SwiftUI imports and keep the
   `// PURE` header line (the Linux script finds them by it). Each pure type is covered by a
