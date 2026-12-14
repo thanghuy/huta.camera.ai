@@ -1,35 +1,30 @@
 import SwiftUI
 
-/// Popup listing 4:3 / 16:9 / 1:1 below the aspect-ratio button.
+/// The ratio pill ("4:3 ⌄") of the top bar: a system pull-down `Menu` holding a `Picker`
+/// of 4:3 / 16:9 / 1:1. The system draws the checkmark on the current ratio and closes
+/// the menu when one is picked; the preview box and guide frame animate to it.
 struct AspectRatioMenu: View {
-    @Binding var aspectRatio: AspectRatio
-    @Binding var isMenuOpen: Bool
+    @Environment(CameraStore.self) private var store
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.xxs) {
-            ForEach(AspectRatio.allCases) { ratio in
-                let isSelected = aspectRatio == ratio
-                Button {
-                    aspectRatio = ratio
-                    withAnimation(Motion.menu) { isMenuOpen = false }
-                } label: {
-                    Text(ratio.rawValue)
-                        .textStyle(.callout)
-                        .foregroundStyle(isSelected ? AppColor.Foreground.onPrimary : AppColor.Foreground.onDark)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.vertical, Spacing.md)
-                        .padding(.horizontal, Spacing.xl)
-                        .background(
-                            isSelected ? AppColor.Surface.selected : Color.clear,
-                            in: RoundedRectangle(cornerRadius: Radius.control)
-                        )
+        @Bindable var store = store
+        Menu {
+            Picker(L10n.Camera.Menu.aspectRatio, selection: $store.aspectRatio) {
+                ForEach(AspectRatio.allCases) { ratio in
+                    Text(verbatim: ratio.rawValue).tag(ratio)
                 }
-                .buttonStyle(.plain)
+            }
+            .pickerStyle(.inline)
+        } label: {
+            CameraPillFace(foreground: AppColor.Accent.base) {
+                Text(verbatim: store.aspectRatio.rawValue)
+                Image(systemName: Icon.chevronDown)
+                    .iconStyle(.chevron)
             }
         }
-        .padding(Spacing.sm)
-        .frame(minWidth: Sizes.aspectMenuMinWidth)
-        .background(AppColor.Surface.menu, in: RoundedRectangle(cornerRadius: Radius.menu))
-        .elevation(.menu)
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .menuOrder(.fixed)
+        .accessibilityLabel(Text(L10n.Camera.A11y.aspectRatio(store.aspectRatio.rawValue)))
     }
 }

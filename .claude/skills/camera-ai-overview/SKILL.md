@@ -2,97 +2,216 @@
 name: camera-ai-overview
 description: >
   Bối cảnh kiến trúc của app Camera.AI native iOS (SwiftUI, trong casube.ios/) — camera
-  hướng dẫn tạo dáng bằng AI. Đọc skill này TRƯỚC khi sửa bất kỳ thứ gì trong repo:
-  màn hình, component camera, pipeline nhận diện/chấm điểm dáng (PoseDetector,
-  PoseMatcher), CameraStore, MatchState, thư viện dáng, chọn tỉ lệ khung hình, zoom,
-  chụp/lưu ảnh, onboarding. Dùng khi task nhắc tới Camera.AI, "% khớp", match state,
-  dáng mẫu, silhouette, viewfinder, hay bất kỳ file nào dưới casube.ios/. Nó ghi lại
-  luồng dữ liệu, quyết định đã chốt và lỗ hổng đã biết — những thứ không thấy được khi
-  đọc một file lẻ — để không suy luận lại hay khôi phục thứ đã bị cắt. Đọc kể cả khi
-  yêu cầu có vẻ nhỏ.
+  giúp căn khung khi chụp bằng AI. Đọc skill này TRƯỚC khi sửa bất kỳ thứ gì trong repo:
+  onboarding, màn xin quyền, màn camera, khung căn, kiểu chụp (toàn thân / nửa người /
+  cận cảnh / đôi / nhóm), pipeline nhận diện và chấm điểm (PoseDetector, FrameMatcher,
+  MatchSmoother, LightMeter), CameraStore, CaptureFlow, MatchState, AUTO / đếm ngược /
+  hẹn giờ, màn Xem lại, lưu / chia sẻ ảnh, tỉ lệ khung hình, zoom, flash, giọng nói,
+  màn ngang. Dùng khi task nhắc tới Camera.AI, "% khớp", match state, khung căn,
+  viewfinder, hay bất kỳ file nào dưới casube.ios/. Nó ghi lại luồng dữ liệu, quyết định
+  đã chốt và những thứ đã bị cắt — để không suy luận lại hay khôi phục chúng. Đọc kể cả
+  khi yêu cầu có vẻ nhỏ.
 ---
 
-# Camera.AI — Tổng quan kiến trúc (SwiftUI)
+# Camera.AI — Tổng quan kiến trúc (SwiftUI, design v2)
 
 Những điều cốt lõi (phạm vi, công nghệ, quy tắc bắt buộc, cấu trúc thư mục) nằm trong
-`CLAUDE.md` ở gốc repo — skill này bổ sung chi tiết, không lặp lại.
+`CLAUDE.md` ở gốc repo. Spec chi tiết (thông số design, bảng khung căn, chuỗi, thứ tự giai
+đoạn, checklist) nằm trong `docs/plan-new-flow-v2.md`. Skill này giải thích **cách các phần
+nối với nhau** và **vì sao** — không lặp lại số liệu.
 
-> Lịch sử: repo từng là app Expo/React Native (`src/`, zustand, expo-camera, kế hoạch
-> vision-camera + TFLite MoveNet). Tất cả đã bị thay bằng app SwiftUI ở commit
-> `1435dbd`. Mọi tài liệu/ghi chú nhắc tới Expo, `src/`, `useCameraStore`, `tokens.ts`,
-> Jest là **lỗi thời** — bỏ qua.
+> Lịch sử:
+> - Repo từng là app Expo/React Native (`src/`, zustand, expo-camera…) — đã thay hoàn toàn bằng
+>   SwiftUI ở commit `1435dbd`. Tài liệu nhắc tới Expo, `src/`, `tokens.ts`, Jest là lỗi thời.
+> - Bản SwiftUI v1 (PR #2, #3) chấm điểm theo **dáng mẫu** (thư viện dáng, `PoseMatcher` so khớp
+>   xương với `ReferencePose`), 3 chế độ, lưu thẳng + toast. **Design v2 bỏ toàn bộ ý tưởng đó**:
+>   giờ là **kiểu chụp + khung căn**. Đừng khôi phục thư viện dáng / so dáng mẫu.
+> - Trong lúc chuyển đổi, code v1 vẫn còn trong repo — xem mục "Việc đang dở" của `CLAUDE.md`.
 
-## Luồng điều hướng
+## Luồng màn hình
 
-`RootView` giữ `CameraStore` (inject qua `.environment`) và một `NavigationStack`:
-`OnboardingScreen` → nút "Bắt đầu" push `.camera` → `CameraScreen`. Navigation bar ẩn.
-Bản DEBUG: launch argument `--camera` nhảy thẳng vào màn camera (dùng cho screenshot).
+```
+RootView: switch AppPhase.resolve(onboardingSeen, camera, permissionDeferred, replayingIntro)
+          (phase suy ra, không lưu; đọc lại CameraPermission.status khi scenePhase = active)
+  .onboarding  → OnboardingFlow: Giới thiệu → Chọn kiểu chụp → Tự động chụp
+                 ("Bỏ qua" ở trang 1–2, "BẮT ĐẦU" ở trang 3) → .permission
+  .permission  → PermissionScreen: "CHO PHÉP CAMERA" → requestAccess → .camera | .denied
+                 "Để sau" → .denied.  onboardingSeen = true đặt khi xong/bỏ qua onboarding.
+  .denied      → PermissionDeniedScreen: "MỞ CÀI ĐẶT" (openSettingsURL; nếu quyền còn notDetermined
+                 thì hỏi bằng hộp thoại hệ thống, vì Cài đặt chưa có công tắc); quay lại app đã có quyền
+                 → tự vào .camera. "Xem lại giới thiệu" → onboarding trang 1.
+  .camera      → CameraScreen (dọc) / CameraLandscapeLayout (máy xoay ngang)
+                 chụp → ReviewScreen (fullScreenCover) → "CHỤP LẠI" / "CHỤP TIẾP" / X → camera
+                 menu "…" → Ngôn ngữ (SettingsSheet) · Xem lại hướng dẫn (onboarding, xong quay lại camera)
+```
+
+Không dùng NavigationStack push cho các phase: phase là state, chuyển bằng transition.
 
 ## Pipeline AI (mỗi frame)
 
 ```
-CameraController (AVCaptureVideoDataOutput)
-  └─ onFrame(pixelBuffer, orientation)          [session queue]
-       ├─ bỏ qua nếu mode == .nhom               (chế độ nhóm chỉ có UI)
-       ├─ PoseDetector.detect                    throttle 0.12s; Vision → PoseSnapshot
-       │                                         (toạ độ chuẩn hoá 0…1, gốc trên-trái, y hướng xuống)
-       ├─ reference = selectedPose?.keypoints ?? .standing()
-       │    mode .can → chỉ so nửa thân trên (.upperBody)
-       ├─ PoseMatcher.match(live:reference:)     THUẦN — bất biến tịnh tiến & tỉ lệ
-       └─ main queue: store.matchState = result.state
+CameraController.onFrame(CameraFrame{pixelBuffer, orientation, brightness})   [video queue]
+ → CameraPipeline.process (đọc mode/tỉ lệ qua lock; đổi mode/tỉ lệ → smoother.reset)
+  ├─ LightMeter                   EXIF BrightnessValue + trễ → isLowLight (MỌI frame)
+  ├─ PoseDetector.detectAll       throttle 0.12s; Vision → [PoseSnapshot] (MỌI người, 0…1, gốc trên-trái;
+  │                               nil = frame bị bỏ do throttle, [] = không thấy ai)
+  ├─ PreviewMapping               buffer dọc 3:4 → toạ độ trong khung preview theo tỉ lệ (aspectFill:
+  │                               16:9 cắt hai bên, 1:1 cắt trên/dưới); camera trước đã mirror bởi `.leftMirrored`
+  ├─ FrameMatcher.match(persons, mode, guideFrame)  → MatchResult(state, percent, direction, personCount)
+  ├─ MatchSmoother                EMA % + trễ (vào perfect ≥ 90, ra < 85) + giữ tối thiểu → chống nhấp nháy
+  └─ main (chỉ khi đổi, hoặc khi bắt đầu lại sau đổi kiểu/tỉ lệ/restart): CameraPipeline.Output{match, isLowLight}
+       → store.apply(...) → CaptureFlow.handle(.match) → effects
+  + nhịp 10 Hz trong store khi camera chạy: .match (kết quả cuối) + .tick khi đang đếm ngược
+Signpost (`PipelineSignpost`, category `pipeline`): frame / detect / map+match, event "first preview frame".
+DEBUG `--perf`: `PerfStats` (thuần) → `PerfOverlay` (avg / p95 ms, lần phát hiện/giây, frame bị bỏ).
 ```
 
-Ngưỡng của `PoseMatcher` (hằng số `static let` trong file):
-`minJointConfidence 0.3`, `minCoverage 0.5`, `minSizeRatio 0.55` (người quá nhỏ → tối đa
-`.far`), `closeThreshold 0.60`, `perfectThreshold 0.85`.
+Store (`CameraStore`, @Observable, main): `shotMode`, `aspectRatio`, `preferences: CameraPreferences` (đều lưu
+UserDefaults), `zoom` + `capabilities` (camera trước / flash / ultra-wide → `zoomOptions`), `matchResult`,
+`isLowLight`, `isMoreSheetOpen` (sheet "…" khi ngang), `isSettingsOpen`, `isGuideReplayOpen`; phần chụp: `flow: CaptureFlow` (ẩn khỏi
+Observation), `countdown` + `countdownSecondsLeft`, `isLostShown` (→ `LostSheet`) / `suggestedGroupCount` (→ `SuggestGroupToast`), `lastCapture:
+CapturedPhoto?`, `isReviewOpen`, `onCapture` (CameraScreen gán); DEBUG `manualMatchState`, `showsPerf`, `perfStats`,
+`holdsCountdown`, `debugSaveFailure`. View đọc `displayMatch` / `displayMatchState` / `hint`, không đọc `matchResult` trực tiếp.
+Hành động: `shutterTapped`, `cancelCountdown`, `openGallery`, `captured`, `captureFailed`, `reviewClosed`,
+`resumeCapture` / `pauseCapture` (đi cặp với start/stop pipeline). Đổi `shotMode` / AUTO / hẹn giờ tự gửi event cho flow.
 
-## MatchState — nguồn duy nhất cho mọi màu theo độ khớp
+**FrameMatcher — vì sao như vậy:** người dùng không cần làm đúng một dáng, chỉ cần **đứng đúng
+khung** của kiểu chụp. Nên chỉ cần: đủ khớp xương bắt buộc của kiểu (toàn thân cần tới mắt cá,
+nửa người tới hông, cận cảnh mặt + vai), đủ số người (đôi 2, nhóm ≥ 3), rồi so **khung bao người**
+(nới thêm đỉnh đầu / bàn chân / vai) với **khung căn**: nhỏ quá → far ("Tiến lại gần máy"),
+lệch tâm → close + mũi tên theo trục lệch lớn nhất, quá to → close + "Lùi ra xa một chút",
+cả kích thước lẫn vị trí trong dung sai → perfect. Hằng số tinh chỉnh gom trong `FrameMatcher.Tuning`
+— chỉnh trên máy thật, có unit test cho từng nhánh.
 
-4 giá trị: `none / far / close / perfect` → màu xám / đỏ / vàng / xanh (+ biến thể sáng).
-`MatchState.config` gom: màu, màu sáng, %, nhãn badge, hint, kiểu mũi tên
-(`edges / side / none`), viền nét đứt (chỉ `.none`).
+Chi tiết đã code (GĐ 2):
+- Khớp "thấy được" = confidence ≥ 0.3 và nằm trong preview ±2%. Khớp bắt buộc theo `BodyCoverage`
+  (`ShotMode.coverage`: toàn thân `.fullBody`; nửa người / đôi / nhóm `.halfBody`; cận cảnh
+  `.headAndShoulders`) — mỗi nhóm khớp cần ≥ 1 khớp thấy được; `boxJoints` quyết định khớp nào kéo giãn khung.
+- Khung người: bbox các `boxJoints` + đỉnh đầu (0.9 × mũi→cổ phía trên mũi) + đáy theo coverage (mắt cá + 4%
+  chiều cao / hông / vai + 0.6 × mũi→cổ) + 15% bề rộng vai mỗi bên. Kiểu 1 người lấy người **lớn nhất**,
+  đôi lấy **2 người lớn nhất** (người qua đường bị bỏ), nhóm lấy **mọi người**; nhiều người = hợp các khung.
+- `sizeRatio = max(w/w_khung, h/h_khung)`; điểm kích thước = 1 trong ±12%, giảm tuyến tính về 0 thêm 60%;
+  điểm vị trí theo độ lệch tâm lớn nhất (theo % khung) = 1 trong 8%, về 0 thêm 50%; `percent = round(100 × hai điểm)`.
+  ≥ 90 perfect, < 50 far, còn lại close. Thiếu khớp / thiếu người → none, 0%.
+- `direction` (nil khi perfect): `sizeRatio > 1.25` → `back`; điểm kích thước kém hơn điểm vị trí → `closer`
+  (nhỏ) / `back` (to); còn lại theo trục lệch lớn nhất, **toạ độ màn hình** (người lệch trái → `.right`).
+  far vẫn có thể mang mũi tên ngang: hint/mũi tên đi theo direction (`MatchState+Style`).
+- `personCount` = số người có ≥ 4 khớp thấy được (kể cả người chưa đủ khớp bắt buộc) → gợi ý nhóm, sheet mất người.
+- Hiệu năng: tập khớp dựng một lần (static), lọc khớp một lần mỗi người; ~0.01 ms/người (debug, Linux).
 
-Component đọc nó: `Viewfinder` (viền + scanline), `CornerBrackets`, `MatchBadge`,
-`DirectionArrows`, hint, `ShutterButton` (vòng). Tất cả đọc **`store.displayMatchState`**:
-ở DEBUG, `MatchStateDevSwitch` đặt `manualMatchState` để ghi đè kết quả AI (xem các
-trạng thái trên simulator / khi demo); bản Release chỉ dùng `matchState` từ AI.
+`MatchSmoother`: EMA α 0.35; perfect vào ≥ 90 / ra < 85; state mới phải giữ 0.3 s mới hiện (cả khi về none);
+frame none không kéo % xuống (giữ % cũ trong lúc chờ), về hẳn none thì người tiếp theo bắt đầu trung bình mới;
+`direction` / `personCount` luôn lấy frame mới nhất. `LightMeter`: tối khi Bv < −1.5 liên tục 1 s, hết tối khi
+> −0.5 liên tục 1 s; frame không có EXIF giữ nguyên kết luận.
 
-## Các model khác
+## MatchState — nguồn duy nhất
 
-- `CameraMode`: `nguoi` (toàn thân), `can` (cận mặt — viewBox silhouette crop phần mặt),
-  `nhom` (3 silhouette nhỏ, chỉ UI). Giữ kích thước/viewBox silhouette theo mode.
-- `AspectRatio`: `4:3 / 16:9 / 1:1`, lưu bền qua `UserDefaults` (`cameraai.aspectRatio`).
-  Điều khiển cả khung preview (`previewRatio`, dọc) lẫn crop sau khi chụp (`cropRect`,
-  chạy cho ảnh dọc lẫn ngang — có unit test). UI chọn tỉ lệ (icon góc trên phải → popup)
-  theo đặc tả skill `camera-aspect-ratio-feature`.
-- `Zoom`: chip `0.5x…5x`. `displayFactor` là hệ số người dùng thấy (1x = ống kính wide
-  chính); `CameraController.applyZoom` nhân với switch-over factor đầu tiên của virtual
-  device rồi clamp — 0.5x chỉ có ý nghĩa trên máy có ultra-wide.
-- `ReferencePose`: 6 dáng seed thuộc 4 danh mục (`Chân dung / Toàn thân / Đôi / Yoga`),
-  keypoints viết tay (ước lượng hợp lý, sẽ tinh chỉnh dần).
+5 giá trị `none / far / close / perfect / lowlight`. `MatchState` (thuần) + `MatchState+Style`
+(màu, màu light cho vòng nút chụp, icon, nhãn, hint, kiểu viền, kiểu mũi tên). `%` **không**
+nằm trong style — lấy từ `MatchResult.percent` thật. Hint của perfect phụ thuộc AUTO
+("Giữ yên, máy tự chụp" / "Bấm nút để chụp").
 
-## Chụp & lưu
+`store.displayMatch` (→ `displayMatchState`) gộp theo thứ tự: DEBUG override (`MatchStateDevSwitch` /
+`--match-state`, dùng kết quả mẫu `MatchState.devSample`: 35% / 78% → / 97%) → thiếu sáng
+(`MatchState.shown(isLowLight:)`, thuần: đè none/far/close, **không** đè perfect) → kết quả AI đã làm mượt. Mọi view
+(GuideFrame, StatusPill, MatchArrows, ShutterButton, CountdownOverlay) và VoiceGuide đọc giá trị này.
 
-`ShutterButton` → `capturePhoto()`: haptic impact → `CameraController.capturePhoto` →
-`PhotoSaver.save` (vẽ lại để "nướng" EXIF orientation, center-crop theo tỉ lệ, xin quyền
-`addOnly`, lưu vào Photos) → haptic success + toast "Đã lưu" (1.6s) hoặc haptic error.
+## CaptureFlow — máy trạng thái chụp (thuần)
 
-## Lỗ hổng / điểm lệch đã biết (đừng "sửa" ngầm — hỏi trước)
+`Features/Camera/CaptureFlow.swift`. Phase `aiming → countdown(Countdown{kind auto|timer, endsAt, total})
+→ capturing → reviewing`. Đồng hồ truyền vào (`now: TimeInterval`). `handle(Event) -> [Effect]`.
+- Event: `match(result, now)` (kết quả ĐÃ làm mượt), `tick(now)`, `shutterTapped(now)`, `cancelTapped`,
+  `captured`, `captureFailed`, `reviewOpened` (nút thư viện), `reviewClosed(now)`, `lostRetry(now)`, `lostManual`,
+  `suggestAccepted`, `suggestDismissed`, `settingsChanged(autoCapture:timer:)`, `modeChanged`.
+- Effect: `startCountdown(Countdown)`, `cancelCountdown`, `capture`, `showLost`/`hideLost`,
+  `showSuggestGroup(personCount:)`/`hideSuggestGroup`, `setAutoCapture(false)`, `setMode(.group)`.
+- AUTO bật + perfect giữ ≥ 0.4 s (`Tuning.autoArmDelay`, cộng với 0.3 s của smoother) → đếm 3s (nếu đang hẹn giờ
+  thì đếm theo hẹn giờ, D6). Rời perfect → dừng (được tự đếm lại khi khớp lại).
+- Người dùng huỷ (HUỶ, bấm nút chụp lúc đang đếm, tắt AUTO) hoặc vừa đóng màn Xem lại / chụp lỗi → chặn AUTO tới khi
+  rời perfect rồi khớp lại (D7, không chụp lại ngay). Đổi kiểu chụp chỉ dừng, không chặn.
+- Hẹn giờ + bấm chụp → đếm 3/10s, không huỷ theo state. Không hẹn giờ → chụp ngay. Bấm chụp ẩn sheet/toast.
+- **Không thấy ai** (`personCount == 0`, không phải state none — đôi thiếu 1 người không tính là mất người)
+  liên tục 10s khi đang ngắm → sheet; tự ẩn khi thấy người. "THỬ LẠI" đếm lại 10s; "CHỤP THỦ CÔNG" tắt AUTO
+  và im tới khi thấy người. Sheet đang hiện thì AUTO không đếm.
+- ≥ 3 người liên tục 1.5s, mode ≠ nhóm, chưa bỏ qua → toast; chấp nhận → `setMode(.group)` (giữ tỉ lệ);
+  bỏ qua có hiệu lực tới khi số người < 3. Countdown số hiển thị: `countdown.secondsLeft(at: now)`.
 
-- Badge hiển thị **% cố định theo state** (0/35/78/97 trong `MatchState.config`), không
-  phải `PoseMatchResult.score` thật.
-- Hint của `.perfect` ghi "Đang tự động chụp..." nhưng **không có auto-capture**.
-- Hint của `.close` luôn là "Dịch chuyển sang phải một chút" — không tính hướng thật.
-- `PhotoLibrarySheet` là placeholder (lưới ô màu), chưa nối PhotoKit.
-- Group mode không chấm điểm; khi đổi sang `nhom` state bị reset về `.none`.
+CaptureFlow chỉ trả về **effects**; `CameraStore.perform` thực thi (countdown, cờ sheet/toast, đổi AUTO/kiểu chụp) và
+gọi `onCapture` cho `.capture` — `CameraScreen` chụp, crop, rồi `store.captured(...)` mở Review.
+`AppPhase.resolve(onboardingSeen:camera:permissionDeferred:replayingIntro:)` quyết định màn gốc (thuần, có test).
 
-## Design system
+## Chụp → Xem lại → Lưu
 
-Xem skill `camera-ai-design-system` (token hằng số trong `DesignSystem/Tokens/`, chuỗi trong `L10n`,
-quy tắc gom về thang chung). `PoseCategory.label` / `PoseDifficulty.label` cung cấp chữ hiển thị
-(raw value của enum chỉ là khoá, không hiển thị).
+Chụp: `CameraController.capturePhoto` (flash theo cài đặt, camera trước không có flash) →
+`PhotoSaver.crop` theo tỉ lệ **ngay trong bộ nhớ** → `CapturedPhoto { image, mode, ratio, matchState, percent, isSaved }`
+→ dừng session (`pauseCamera`) → `ReviewScreen` (fullScreenCover, binding vào `store.lastCapture`). Ảnh **chưa lưu**
+cho tới khi bấm "LƯU ẢNH" → `PhotoSaver.save`: JPEG 0.92 → `StorageChecker` + `SaveErrorClassifier.preflight`
+(≥ 50 MB trống) → quyền `addOnly` → `PHAssetCreationRequest`; lỗi luôn là `SaveFailure` (bộ nhớ đầy / chưa có quyền /
+khác) → `SaveErrorDialog` ("THỬ LẠI" hoặc "MỞ CÀI ĐẶT" + "Để sau"; `.other` chỉ haptic); ảnh vẫn giữ trên màn.
+"CHIA SẺ" và nút header dùng `PhotoShareLink` (`CapturedPhoto: Transferable`, JPEG). Đóng Review → `reviewClosed`
+(D7) → chạy lại camera. Nút thư viện ở camera chỉ mở lại ảnh vừa chụp **trong phiên**, đúng trạng thái đã lưu/chưa (Q6).
+
+## Màn ngang (GĐ 7)
+
+App khoá dọc (D10). `CameraScreen` nghe `UIDevice.orientationDidChangeNotification` → `DeviceOrientation.resolve`
+(THUẦN: úp ngửa / lật ngược giữ hướng cũ) → `store.deviceOrientation`; `store.orientation` (DEBUG `--landscape` ghi đè).
+Ngang: `CameraLandscapeLayout` vẽ ở cao × rộng của màn rồi `rotationEffect(layoutRotationDegrees)` (trái +90, phải −90),
+safe area được xoay tay. Công cụ dùng chung với thanh dọc qua `CameraTool`; `ModeList` (cột kiểu chụp); `ShutterRow(axis: .vertical)`.
+- **Giữ tỉ lệ đã chọn**, khung ngắm nằm ngang (`AspectRatio.boxRatio(isLandscape:)`); không có nút tỉ lệ khi ngang.
+- Khung căn ngang `ShotMode.guideFrame(for:isLandscape:)`: suy từ khung 1:1 (giữ top/height, width ÷ dài/ngắn, căn giữa);
+  Nhóm 16:9 theo design. Bảng ở plan GĐ 7.
+- `PreviewMapping(ratio:isLandscape:)`: buffer dựng thẳng là 4:3 nằm. Đổi hướng → pipeline tăng generation.
+- Camera: `captureRotationAngle` (dọc 90 / trái 0 / phải 180) cho kết nối ảnh và kết nối preview (bù góc xoay layout);
+  Vision sau `.right/.up/.down`, trước `.leftMirrored/.downMirrored/.upMirrored` (`CameraController.frameOrientation`).
+- Một `AVCaptureVideoPreviewLayer` duy nhất (`CameraPreview.LayerView` trong `@State`), khung dọc/ngang mượn lại;
+  góc áp lại theo `store.cameraRevision` (camera cấu hình / lật tạo kết nối preview mới).
+- Xem lại / Cài đặt / Xem lại hướng dẫn vẫn dọc.
+
+## Model khác
+
+- `ShotMode`: 5 kiểu; `requiredPeople`, `scoresEveryone` (nhóm), `coverage: BodyCoverage`, và
+  `guideFrame(for: AspectRatio)` (bảng % ở phụ lục A.2 của plan). Nhãn/mô tả ở `ShotMode+Style`.
+  Khung animate `Motion.frame` khi đổi kiểu/tỉ lệ.
+- `TimerOption`: off / 3s / 10s, `next` cho nút hẹn giờ. `MoveDirection`: up/down/left/right/closer/back
+  (toạ độ màn hình), `isLateral`. `GuideArrows` (none / inward / single) do `MatchState+Style.arrows` trả về.
+- `DesignSystem/Styles/`: phần hiển thị của model thuần (`MatchState+Style`, `ShotMode+Style`, `GuideArrows`) —
+  model thuần không import SwiftUI, view không tự chọn màu/icon theo state.
+- `AspectRatio`: 4:3 / 16:9 / 1:1 — điều khiển hộp preview (`previewRatio`), khung căn, crop
+  (`cropRect`, có unit test). UI chọn tỉ lệ theo skill `camera-aspect-ratio-feature`, restyle theo v2.
+- `Zoom` (thuần): 0.5 / 1× / 2 (`displayFactor`; `CameraController.applyZoom` nhân switch-over factor đầu
+  tiên của virtual device rồi clamp). `Zoom.options(isFrontCamera:hasUltraWide:)`: camera trước hoặc máy không có
+  ultra-wide ẩn 0.5; `available(in:)` về 1× khi zoom đang chọn không còn.
+- `CameraPreferences` (thuần, JSON trong UserDefaults `cameraai.preferences`): AUTO (mặc định bật), hẹn giờ
+  (tắt/3/10), flash, lưới, giọng nói (mặc định tắt) — D9; khoá thiếu/hỏng → mặc định. Mode và tỉ lệ lưu khoá riêng.
+- Ngôn ngữ: `AppLanguage` (PR #3) — `.environment(\.locale)` ở root + `AppleLanguages`.
+  `VoiceGuide` đọc hint bằng `L10n.resolve(key, language)` vì `LocalizedStringKey` không đổi được ra `String`.
+- Giọng nói (bật trong menu "…"): nhịp 10 Hz của store đưa `hint.key` (hoặc nil khi đang đếm / có sheet / Review) vào
+  `SpeechPacer` (thuần: cách nhau ≥ 2s, không lặp, dòng mới nhất thắng); số đếm ngược đọc ngay rồi `didSpeak`.
+  `VoiceGuide` = `AVSpeechSynthesizer`, session `.ambient` (không cắt nhạc, công tắc im lặng tắt tiếng),
+  ngôn ngữ `AppLanguage.saved()` → `languageCode` / `speechVoice` (`vi-VN`, `en-US`).
+
+## Quyết định đã chốt (đừng đổi ngầm — hỏi trước)
+
+Danh sách đầy đủ Q1–Q8, D1–D13 ở mục 0 của `docs/plan-new-flow-v2.md`. Những cái dễ bị "sửa" nhầm:
+- Không thư viện dáng mẫu; thumbnail kiểu chụp vẽ bằng `ModeThumbnail` / `ModeFiguresShape` (từ `SilhouetteShape`),
+  không dùng ảnh.
+- Ảnh không tự lưu. Màn Xem lại là bắt buộc.
+- App khoá dọc (không sửa pbxproj); màn ngang = xoay layout camera theo `UIDevice.orientation`; giữ tỉ lệ đã chọn,
+  không có nút tỉ lệ khi ngang.
+- Nhóm chỉ cần ≥ 3 người; không có "4/5 người" (không biết số người mong muốn).
+- Chuỗi ngoài design chỉ có: "Lùi ra xa một chút" (người quá to so với khung) và hộp thoại
+  "Chưa có quyền lưu ảnh".
+
+## Lỗ hổng / điểm cần tinh chỉnh
+
+- Ngưỡng `FrameMatcher.Tuning` và `LightMeter` là giá trị khởi điểm — phải chỉnh trên máy thật.
+- Mapping toạ độ camera trước (mirror) cần xác nhận trên máy thật.
+- Mặt nạ ngoài khung căn dùng `.ultraThinMaterial` + đen 80% (SwiftUI không đặt được bán kính blur 16 của design
+  lên preview layer) — so màu trên máy thật.
+- v2 (GĐ 1–7) đã build + pass unit test/benchmark trên simulator (2026-12-14, `7840a97`). Giao diện chưa kiểm bằng screenshot;
+  camera / Vision chưa test trên máy thật.
 
 ## Kiểm tra
 
-Xem skill `casube-ios-testing`. Bề mặt test tự động chính: `PoseMatcher`, `PoseSnapshot`,
-`AspectRatio.cropRect`, cấu hình `MatchState`. Camera/Vision chỉ kiểm được trên máy thật.
+Xem skill `casube-ios-testing`. Bề mặt test tự động: mọi file THUẦN (danh sách ở quy tắc 4 trong
+`CLAUDE.md`) + `AppLanguage`. Camera, Vision, flash, đo sáng, giọng nói chỉ kiểm được trên máy thật.

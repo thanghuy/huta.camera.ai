@@ -1,66 +1,109 @@
 import CoreGraphics
 
-/// Fixed component dimensions (not on the spacing scale — these are the sizes of
-/// things, kept exact from the mockup). Silhouette path geometry lives in
-/// `SilhouetteShape` / `CameraMode.figureViewBox`, not here.
+/// Fixed component dimensions — the sizes of things, kept exact from the design
+/// (390×844 artboards; not rounded to the spacing scale). Silhouette path geometry
+/// lives in `SilhouetteShape`, guide-frame geometry in `ShotMode`.
 enum Sizes {
-    /// Square/round action buttons (photo library, flip camera) — HIG touch target.
-    static let actionButton: CGFloat = 44
-    /// Round pose-library button next to the mode chips.
-    static let libraryButton: CGFloat = 38
-    /// Round close button in sheet headers.
-    static let closeButton: CGFloat = 30
-    /// Onboarding primary CTA height.
-    static let ctaHeight: CGFloat = 54
-    /// Colored dot in the match badge.
-    static let matchDot: CGFloat = 6
-    /// Minimum width of the aspect-ratio popup.
-    static let aspectMenuMinWidth: CGFloat = 76
-    /// Pose card thumbnail height.
-    static let poseCardThumbHeight: CGFloat = 100
+    /// Minimum hit area of every button (visible shapes may be smaller, centered inside).
+    static let touchTarget: CGFloat = 44
+    /// Round icon buttons in the camera top bar.
+    static let iconButton: CGFloat = 34
+    /// Visible face of chips and zoom buttons.
+    static let chip: CGFloat = 30
+    /// Round buttons beside the shutter (gallery, flip).
+    static let sideButton: CGFloat = 50
+    /// Camera top bar height.
+    static let topBar: CGFloat = 48
+    /// Minimum height of a menu row.
+    static let menuItem: CGFloat = 44
+
+    enum Button {
+        /// Full-width primary buttons; review button pair.
+        static let large: CGFloat = 56
+        /// Buttons in bottom sheets and dialogs.
+        static let medium: CGFloat = 50
+        /// Button inside a toast.
+        static let small: CGFloat = 36
+    }
 
     enum Shutter {
         static let outer: CGFloat = 76
+        /// White core, idle.
         static let inner: CGFloat = 58
+        /// White core when matched (shows a checkmark).
+        static let innerMatched: CGFloat = 50
+        /// Rounded-square "stop" core during a countdown.
+        static let innerStop: CGFloat = 30
+        /// Dark gap between the ring and the white core.
+        static let coreGap: CGFloat = 3
     }
 
-    enum Grabber {
-        static let width: CGFloat = 36
-        static let height: CGFloat = 4
+    enum Thumbnail {
+        /// Shot-mode strip above the shutter.
+        static let mode: CGFloat = 58
+        /// Shot-mode list in onboarding.
+        static let list: CGFloat = 52
+        /// Shot-mode list of the landscape camera.
+        static let landscape: CGFloat = 32
+        /// Scale of unselected items in the shot-mode strip.
+        static let unselectedScale: CGFloat = 0.88
     }
+
+    enum ProgressDot {
+        static let activeWidth: CGFloat = 22
+        static let inactiveWidth: CGFloat = 8
+        /// Height of every dot.
+        static let size: CGFloat = 4
+    }
+
+    /// Onboarding page 1: animated mini viewfinder card.
+    static let demoCard = CGSize(width: 236, height: 296)
+
+    /// Countdown ring around the digits.
+    static let countdownRing: CGFloat = 132
+    /// Illustration circle on the permission screens.
+    static let permissionBadge: CGFloat = 120
+    /// Icon circle beside a bottom-sheet title ("Chưa thấy ai trong khung").
+    static let sheetBadge: CGFloat = 44
+    /// Illustration circle of the save-error dialog.
+    static let dialogBadge: CGFloat = 64
+    /// Review screen header (close · title · share).
+    static let reviewHeader: CGFloat = 52
 
     enum Stroke {
-        /// Hairline grid lines.
+        /// Hairline dividers and grid lines.
         static let hairline: CGFloat = 1
-        /// Viewfinder border, selected card outline, scanline thickness.
-        static let regular: CGFloat = 2
-        /// Viewfinder dashed border pattern (dash, gap) when nobody is detected.
-        static let dash: [CGFloat] = [7, 5]
-    }
-
-    enum Bracket {
-        static let inset: CGFloat = 10
-        static let length: CGFloat = 24
-        static let thickness: CGFloat = 3
-        static let cornerRadius: CGFloat = 6
+        /// Guide frame, selected-row inset ring, toast ring.
+        static let regular: CGFloat = 1.5
+        /// Selected shot-mode thumbnail ring.
+        static let selected: CGFloat = 2
+        /// Guide frame once matched.
+        static let matched: CGFloat = 3
+        /// Glow ring around the matched guide frame.
+        static let glow: CGFloat = 4
+        /// Countdown ring.
+        static let countdown: CGFloat = 3
+        /// Guide frame dash pattern (dash, gap) when nobody is detected.
+        static let dash: [CGFloat] = [6, 4]
     }
 
     enum Viewfinder {
-        /// Background grid cell size.
-        static let gridStep: CGFloat = 40
+        /// How far the "move this way" arrow bobs.
+        static let nudge: CGFloat = 5
     }
 
-    enum Silhouette {
-        static let onboarding = CGSize(width: 140, height: 252)
-        static let onboardingLineWidth: CGFloat = 6
-        static let card = CGSize(width: 48, height: 86)
-        static let cardLineWidth: CGFloat = 10
-        /// Live guide overlay in the viewfinder.
-        static let guideLineWidth: CGFloat = 4
-        /// Per-mode guide sizes (see `CameraMode`).
-        static let person = CGSize(width: 165, height: 297)
-        static let closeUp = CGSize(width: 168, height: 252)
-        static let group = CGSize(width: 62, height: 112)
-        static let groupGap: CGFloat = 14
+    /// Drag handle at the top of bottom sheets.
+    enum Grabber {
+        static let width: CGFloat = 36
+        static let height: CGFloat = 5
+    }
+
+    /// Minimum width of a zoom chip's visible face (height: `chip`).
+    static let chipMinWidth: CGFloat = 36
+
+    /// Seconds badge on the timer button.
+    enum Badge {
+        static let height: CGFloat = 14
+        static let minWidth: CGFloat = 16
     }
 }

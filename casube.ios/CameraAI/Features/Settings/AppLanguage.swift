@@ -33,6 +33,24 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         }
     }
 
+    /// The choice saved by the language sheet (read where `@AppStorage` isn't available).
+    static func saved(defaults: UserDefaults = .standard) -> AppLanguage {
+        defaults.string(forKey: storageKey).flatMap(AppLanguage.init(rawValue:)) ?? .system
+    }
+
+    /// `.system` replaced by the language it currently resolves to.
+    var resolved: AppLanguage {
+        self == .system ? Self.systemResolved() : self
+    }
+
+    /// Catalog language code used to look up spoken strings ("vi", "en").
+    var languageCode: String { resolved.rawValue }
+
+    /// BCP 47 tag of the speech voice.
+    var speechVoice: String {
+        resolved == .en ? "en-US" : "vi-VN"
+    }
+
     /// Persists the bundle-level override so launch-time strings (permission
     /// prompts, system UI) follow the choice after the app restarts.
     func applyToBundle(defaults: UserDefaults = .standard) {

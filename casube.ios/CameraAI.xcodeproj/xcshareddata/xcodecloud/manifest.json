@@ -1,0 +1,9 @@
+{
+  "id" : "a18d552f-f45f-4842-9e70-ea019be5065d",
+  "targets" : [
+    {
+      "id" : "36fe53d8-3f76-4234-80d1-1cb2ce4ddb4e",
+      "name" : "CameraAI"
+    }
+  ]
+}

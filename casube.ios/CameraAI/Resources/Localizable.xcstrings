@@ -17,102 +17,371 @@
         }
       }
     },
-    "%lld%% khớp": {
+    "%lld%%": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld%% match"
+            "value": "%lld%%"
           }
         }
       }
     },
-    "Bước đi": {
+    "%llds": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Walking"
+            "value": "%llds"
           }
         }
       }
     },
-    "Bắt đầu": {
+    "Ba người trở lên": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Get started"
+            "value": "Three or more people"
           }
         }
       }
     },
-    "CHỤP CẬN": {
+    "Bước %lld trên %lld": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "CLOSE-UP"
+            "value": "Step %1$lld of %2$lld"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bước %1$lld trên %2$lld"
           }
         }
       }
     },
-    "CHỤP NGƯỜI": {
+    "Bước tiếp theo sẽ xin quyền dùng camera": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "PERSON"
+            "value": "Next, we'll ask to use your camera"
           }
         }
       }
     },
-    "CHỤP NHÓM": {
+    "Bước vào khung": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "GROUP"
+            "value": "Step into the frame"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Bấm nút để chụp": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the shutter to take the photo"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Bật Camera": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on Camera"
           }
         }
       }
     },
-    "Camera.AI cần quyền truy cập camera": {
+    "Bật flash hoặc ra chỗ sáng hơn": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Camera.AI needs camera access"
+            "value": "Turn on the flash or find more light"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "BẮT ĐẦU": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GET STARTED"
           }
         }
       }
     },
-    "Chiến binh II": {
+    "Bỏ qua": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Warrior II"
+            "value": "Skip"
           }
         }
       }
     },
-    "Chân dung": {
+    "Bỏ qua gợi ý": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Portrait"
+            "value": "Dismiss suggestion"
           }
         }
       }
     },
-    "Chọn một tư thế mẫu, khung xương AI sẽ dẫn bạn căn đúng vị trí trước khi bấm chụp.": {
+    "Bộ nhớ đầy, chưa lưu được ảnh": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pick a reference pose and the AI skeleton guides you into position before you shoot."
+            "value": "Storage full, photo not saved"
+          }
+        }
+      }
+    },
+    "CAMERA ĐANG TẮT": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CAMERA IS OFF"
+          }
+        }
+      }
+    },
+    "CHIA SẺ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SHARE"
+          }
+        }
+      }
+    },
+    "CHO PHÉP CAMERA": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ALLOW CAMERA"
+          }
+        }
+      }
+    },
+    "CHUYỂN SANG NHÓM": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SWITCH TO GROUP"
+          }
+        }
+      }
+    },
+    "CHỌN KIỂU CHỤP": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SHOT TYPES"
+          }
+        }
+      }
+    },
+    "CHỤP LẠI": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RETAKE"
+          }
+        }
+      }
+    },
+    "CHỤP THỦ CÔNG": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SHOOT MANUALLY"
+          }
+        }
+      }
+    },
+    "CHỤP TIẾP": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TAKE ANOTHER"
+          }
+        }
+      }
+    },
+    "Camera.AI cần camera để nhận ra bạn trong khung và gợi ý cách đứng. Ảnh chỉ được lưu khi bạn bấm Lưu.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera.AI uses the camera to find you in the frame and suggest where to stand. Photos are only saved when you tap Save."
+          }
+        }
+      }
+    },
+    "Chia sẻ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share"
+          }
+        }
+      }
+    },
+    "Cho phép Camera.AI thêm ảnh vào thư viện trong Cài đặt rồi thử lại.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow Camera.AI to add photos in Settings, then try again."
+          }
+        }
+      }
+    },
+    "Cho phép dùng camera": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow camera access"
+          }
+        }
+      }
+    },
+    "Chuẩn khung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Framed"
+          }
+        }
+      }
+    },
+    "Chuẩn rồi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perfect"
+          }
+        }
+      }
+    },
+    "Chưa có quyền camera": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No camera access"
+          }
+        }
+      }
+    },
+    "Chưa có quyền lưu ảnh": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can't save photos yet"
+          }
+        }
+      }
+    },
+    "Chưa thấy ai trong khung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No one in the frame"
+          }
+        }
+      }
+    },
+    "Chưa thấy bạn": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can't see you"
+          }
+        }
+      }
+    },
+    "Chế độ chụp": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shot type"
+          }
+        }
+      }
+    },
+    "Chọn Camera.AI": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose Camera.AI"
+          }
+        }
+      }
+    },
+    "Chọn kiểu chụp": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a shot type"
+          }
+        }
+      }
+    },
+    "Chọn kiểu chụp hợp với số người": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a shot type that fits the number of people"
+          }
+        }
+      }
+    },
+    "Chọn kiểu chụp, đứng vào khung gợi ý. App tự bấm máy khi bạn đã khớp.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a shot type and step into the guide frame. The app takes the photo once you fit it."
           }
         }
       }
@@ -127,6 +396,26 @@
         }
       }
     },
+    "Chụp ảnh": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take photo"
+          }
+        }
+      }
+    },
+    "Chụp ảnh, đã khớp khung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take photo, framed"
+          }
+        }
+      }
+    },
     "Cài đặt": {
       "localizations": {
         "en": {
@@ -137,52 +426,235 @@
         }
       }
     },
-    "Di chuyển vào khung hình": {
+    "Còn xa": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Move into the frame"
+            "value": "Too far"
           }
         }
       }
     },
-    "Dễ": {
+    "Căn vào khung": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Easy"
+            "value": "Line up in the frame"
           }
         }
       }
     },
-    "Dịch chuyển sang phải một chút": {
+    "Cả người, từ đầu tới chân": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Move a little to the right"
+            "value": "Whole body, head to toe"
           }
         }
       }
     },
-    "Khó": {
+    "CẬN CẢNH": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hard"
+            "value": "CLOSE-UP"
           }
         }
       }
     },
-    "Không nhận diện": {
+    "Dịch theo mũi tên": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No one detected"
+            "value": "Follow the arrow"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Dừng chụp": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop capture"
+          }
+        }
+      }
+    },
+    "Giọng nói hướng dẫn": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voice guidance"
+          }
+        }
+      }
+    },
+    "Giữ yên": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold still"
+          }
+        }
+      }
+    },
+    "Giữ yên, máy tự chụp": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold still, taking the photo"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Gần rồi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Almost"
+          }
+        }
+      }
+    },
+    "HUỶ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CANCEL"
+          }
+        }
+      }
+    },
+    "Hai người": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Two people"
+          }
+        }
+      }
+    },
+    "Hướng dẫn bằng giọng nói": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voice guidance"
+          }
+        }
+      }
+    },
+    "HẸN GIỜ · CHỤP SAU": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIMER · CAPTURE IN"
+          }
+        }
+      }
+    },
+    "Hẹn giờ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timer"
+          }
+        }
+      }
+    },
+    "Hẹn giờ 3s / 10s": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3s / 10s timer"
+          }
+        }
+      }
+    },
+    "Không có camera thì app chưa thể căn khung cho bạn. Bật lại trong Cài đặt, mất chưa tới 10 giây.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Without the camera, the app can't frame you. Turn it back on in Settings — it takes less than 10 seconds."
+          }
+        }
+      }
+    },
+    "Khớp khung là app tự chụp": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fit the frame, the app takes the shot"
+          }
+        }
+      }
+    },
+    "Làm theo gợi ý trên màn hình cho tới khi khung chuyển xanh và hiện dấu ✓, rồi giữ yên.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Follow the on-screen hints until the frame turns green and shows ✓, then hold still."
+          }
+        }
+      }
+    },
+    "Lùi ra xa một chút": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step back a little"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "LƯU ẢNH": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SAVE PHOTO"
+          }
+        }
+      }
+    },
+    "Lưới": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grid"
+          }
+        }
+      }
+    },
+    "Lướt dải kiểu chụp phía trên nút chụp. Khung căn sẽ đổi theo kiểu bạn chọn.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe the shot-type strip above the shutter. The guide frame changes with the type you pick."
           }
         }
       }
@@ -193,6 +665,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "iOS permission prompts (camera, photos) switch language after you reopen the app."
+          }
+        }
+      }
+    },
+    "Máy không còn đủ dung lượng. Xoá bớt ảnh hoặc video rồi thử lại. Ảnh này vẫn được giữ ở đây.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your phone is out of space. Delete some photos or videos, then try again. This photo stays here."
+          }
+        }
+      }
+    },
+    "Mặt và vai": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face and shoulders"
+          }
+        }
+      }
+    },
+    "Mỗi kiểu chụp một khung riêng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every shot type has its own frame"
+          }
+        }
+      }
+    },
+    "MỞ CÀI ĐẶT": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OPEN SETTINGS"
           }
         }
       }
@@ -217,12 +729,12 @@
         }
       }
     },
-    "Nghiêng nhẹ": {
+    "NHÓM": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Slight tilt"
+            "value": "GROUP"
           }
         }
       }
@@ -237,12 +749,52 @@
         }
       }
     },
-    "Tay chống cằm": {
+    "NỬA NGƯỜI": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chin on hand"
+            "value": "HALF BODY"
+          }
+        }
+      }
+    },
+    "QUYỀN TRUY CẬP": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PERMISSION"
+          }
+        }
+      }
+    },
+    "THỬ LẠI": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TRY AGAIN"
+          }
+        }
+      }
+    },
+    "TIẾP TỤC": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CONTINUE"
+          }
+        }
+      }
+    },
+    "TOÀN THÂN": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FULL BODY"
           }
         }
       }
@@ -257,12 +809,42 @@
         }
       }
     },
-    "Thư viện dáng": {
+    "Thiếu sáng": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pose library"
+            "value": "Too dark"
+          }
+        }
+      }
+    },
+    "Thu phóng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom"
+          }
+        }
+      }
+    },
+    "Thu phóng %@ lần": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom %@×"
+          }
+        }
+      }
+    },
+    "Thêm tuỳ chọn": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More options"
           }
         }
       }
@@ -277,92 +859,123 @@
         }
       }
     },
-    "Tiến gần hơn để lấp đầy khung": {
+    "Thấy %lld người trong khung": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Move closer to fill the frame"
+            "value": "%lld people in frame"
           }
         }
       }
     },
-    "Toàn thân": {
+    "Tiến lại gần máy": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Full body"
+            "value": "Move closer to the phone"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Tắt để tự bấm máy": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off to shoot yourself"
           }
         }
       }
     },
-    "Tất cả": {
+    "Tỉ lệ khung hình": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "All"
+            "value": "Aspect ratio"
           }
         }
       }
     },
-    "Tựa vai": {
+    "Tỉ lệ khung hình %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shoulder lean"
+            "value": "Aspect ratio %@"
           }
         }
       }
     },
-    "Vào Cài đặt để cấp quyền camera cho ứng dụng.": {
+    "Từ đầu tới eo": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Go to Settings to allow camera access for the app."
+            "value": "Head to waist"
           }
         }
       }
     },
-    "Vừa": {
+    "TỰ ĐỘNG CHỤP": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Medium"
+            "value": "AUTO CAPTURE"
           }
         }
       }
     },
-    "Xoay người": {
+    "TỰ ĐỘNG CHỤP SAU": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Body twist"
+            "value": "AUTO CAPTURE IN"
           }
         }
       }
     },
-    "Yoga": {
+    "Tự động chụp": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yoga"
+            "value": "Auto capture"
           }
         }
       }
     },
-    "Đã khớp! Đang tự động chụp...": {
+    "Xem lại giới thiệu": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Matched! Taking the photo…"
+            "value": "See the intro again"
+          }
+        }
+      }
+    },
+    "Xem lại hướng dẫn": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show the guide again"
+          }
+        }
+      }
+    },
+    "ĐÔI": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "COUPLE"
           }
         }
       }
@@ -377,12 +990,122 @@
         }
       }
     },
-    "Đôi": {
+    "Đã lưu vào Ảnh": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couple"
+            "value": "Saved to Photos"
+          }
+        }
+      }
+    },
+    "Đã tìm 10 giây. Thử vài cách sau nhé:": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Searched for 10 seconds. Try these:"
+          }
+        }
+      }
+    },
+    "Đèn flash": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flash"
+          }
+        }
+      }
+    },
+    "Đóng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        }
+      }
+    },
+    "Đóng, quay lại camera": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close, back to the camera"
+          }
+        }
+      }
+    },
+    "Để sau": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        }
+      }
+    },
+    "Đổi camera": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch camera"
+          }
+        }
+      }
+    },
+    "Đứng chỗ đủ sáng, tránh ngược sáng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stand in good light, not against the light"
+          }
+        }
+      }
+    },
+    "Đứng cách máy khoảng 2–3 m, thấy đủ người": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stand about 2–3 m from the phone, fully in view"
+          }
+        }
+      }
+    },
+    "Ảnh chỉ được lưu khi bạn bấm Lưu ảnh": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photos are only saved when you tap Save photo"
+          }
+        }
+      }
+    },
+    "Ảnh vừa chụp": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your photo"
+          }
+        }
+      }
+    },
+    "Ảnh đã nằm trong thư viện Ảnh của máy": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The photo is in your Photos library"
           }
         }
       }
