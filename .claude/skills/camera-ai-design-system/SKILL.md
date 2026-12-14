@@ -72,7 +72,7 @@ DesignSystem/
     Sizes.swift        Kích thước component: touch target, nút, icon button, chip, shutter, thumbnail…
     AppLayout.swift    Vị trí/inset theo màn (gutter, lề chữ onboarding, lề hàng shutter…)
     Motion.swift       frame / mode / shutter / nudge / fade + resolve(_:reduceMotion:)
-    Elevation.swift    popover, toast, card, ringSelected, glowMatch
+    Elevation.swift    popover, toast, card, arrow (bóng mũi tên nhún)
     Icons.swift        enum Icon — tên SF Symbols theo vai trò
   Modifiers/
     View+DesignSystem.swift   .textStyle(_:), .iconStyle(_:), .elevation(_:), .sheetChrome()
@@ -83,13 +83,13 @@ DesignSystem/
     CapsuleButtonBody.swift   thân capsule dùng chung (đọc isEnabled, mờ khi disabled)
   Components/
     PrimaryButton, Eyebrow (key | verbatim), HeadingBlock (eyebrow + h1 + body), IconBadge, SheetHeader,
-    SilhouetteShape/Figure, FillingScrollView (cuộn khi màn thấp, cao tối thiểu = màn),
+    IconCircleButton (tròn 34 trong vùng bấm 44, có badge), SilhouetteShape, FillingScrollView (cuộn khi màn thấp, cao tối thiểu = màn),
     StatusPill + MatchStatusLine (pill trạng thái), GuideFrameOutline (viền khung theo MatchState),
     GuideCutoutShape (mặt nạ khoét lỗ), GridLinesShape, ModeThumbnail + ModeFiguresShape
   Styles/              Phần hiển thị của model THUẦN (model không import SwiftUI):
     MatchState+Style.swift  color / lightColor / label / showsPercent / icon(direction:) /
-                            hint(direction:autoCapture:) → SpokenText / arrows(direction:) / kiểu viền khung
-                            (+ `config` LEGACY cho view v1, xoá ở GĐ 8)
+                            hint(direction:autoCapture:) → SpokenText / arrows(direction:) / kiểu viền khung /
+                            labelColor (none = trắng) / DEBUG devSample
     ShotMode+Style.swift    label / detail
     GuideArrows.swift       none / inward / single(MoveDirection)
 Core/

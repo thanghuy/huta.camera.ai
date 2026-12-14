@@ -48,8 +48,8 @@ for comparison. Output (screenshots + build logs) lands in `casube.ios/build/ver
 (gitignored). Prefer this; the manual steps below are for one-off checks and troubleshooting.
 
 The app is being rebuilt to design v2 (`docs/plan-new-flow-v2.md`). Until phase 8 of that plan
-updates it, `verify.sh` still shoots the v1 screen list (onboarding — now the v2 page 1 — + camera in four
-match states). To shoot the other v2 screens by hand, launch with `--phase` / `--onboarding-page` below.
+updates it, `verify.sh` still shoots the old screen list: onboarding (v2 page 1) + camera (v2 chrome since
+phase 4) in four match states. To shoot the other v2 screens by hand, launch with `--phase` / `--onboarding-page` below.
 Phase 8 extends it to the v2 screen list in section 3 of the plan.
 
 ### DEBUG launch arguments
@@ -69,7 +69,10 @@ builds the screen — check `RootView` for what exists right now.
 | `--review unsaved\|saved`, `--save-error storage\|auth` | Open Review with a placeholder photo / error dialog | 5 |
 | `--lost`, `--people <n>` | Lost-subject sheet / fake person count (group suggestion) | 6 |
 | `--landscape` | Force the landscape camera layout | 7 |
-| `--perf` | Pipeline performance overlay (device) | 4 |
+| `--perf` | Pipeline performance overlay: avg / p95 ms, detections/s, dropped frames (device) | 4 |
+
+`--grid` writes the grid preference (it persists, like toggling it in the "…" menu). Simulator
+screenshots of the v2 camera: e.g. `--camera --match-state close --mode halfBody --ratio 16:9 --grid`.
 
 Language and accessibility on the simulator: launch with `-AppleLanguages "(en)"` for English;
 toggle Increase Contrast / Reduce Motion with

@@ -40,28 +40,30 @@ App/                      CameraAIApp (entry, đăng ký font), RootView (router
 Features/                 Mỗi màn/tính năng một thư mục: Screen + state + component riêng
   Onboarding/             OnboardingFlow (3 trang) + Components/
   Permission/             PermissionScreen, PermissionDeniedScreen + Components/
-  Camera/                 CameraScreen, CameraLandscapeLayout, CameraStore (@Observable),
+  Camera/                 CameraScreen, CameraLandscapeLayout, CameraStore (@Observable), CameraMenu,
                           CameraPipeline (nối services ↔ store), CaptureFlow (THUẦN)
-    Components/           CameraTopBar, MoreMenu, AspectRatioMenu, Viewfinder, GuideMask, GuideFrame,
-                          GridOverlay, MatchArrows, StatusPill, ZoomPill, ModeCarousel, ModeThumbnail,
-                          BottomControls, ShutterButton, CountdownOverlay, LostSheet, SuggestGroupToast,
-                          CameraPreview, MatchStateDevSwitch (DEBUG), ...
+    Components/           CameraTopBar, CameraPill, TimerBadge, MenuCard/MenuRow, MoreMenu, AspectRatioMenu,
+                          Viewfinder, GuideMask, GuideFrameOverlay, GridOverlay, MatchArrows, ZoomPill,
+                          ModeCarousel, ShutterRow, ShutterButton, CameraSideButton, CountdownOverlay,
+                          LostSheet, SuggestGroupToast, CameraPreview, MatchStateDevSwitch + PerfOverlay (DEBUG), ...
   Review/                 ReviewScreen (xem lại, lưu, chia sẻ, lỗi lưu) + Components/
   Settings/               SettingsSheet (chọn ngôn ngữ), AppLanguage
 Models/                   ShotMode, BodyCoverage, GuideFrame, AspectRatio, Zoom, MatchState, MatchResult,
-                          MoveDirection, TimerOption, PoseSnapshot (+ PoseJoint), CameraPreferences
+                          MoveDirection, TimerOption, PoseSnapshot (+ PoseJoint), CameraPreferences (đều THUẦN)
 Services/
-  Camera/                 CameraController (session, zoom, flip, flash, chụp, độ sáng), CameraPermission,
-                          PhotoSaver, SaveErrorClassifier (THUẦN), StorageChecker
+  Camera/                 CameraController (session, zoom, flip, flash, chụp, độ sáng) + CameraFrame,
+                          CameraCapabilities, CameraPermission, PhotoSaver, SaveErrorClassifier (THUẦN), StorageChecker
   Guidance/               FrameMatcher, PreviewMapping, MatchSmoother, LightMeter (đều THUẦN), VoiceGuide
   PoseDetection/          PoseDetector (Vision → [PoseSnapshot])
+  Diagnostics/            PerfStats (THUẦN), PipelineSignpost (os_signpost)
 DesignSystem/
   Tokens/                 Hằng số thiết kế: Palette, AppColor, AppFont, TextStyle, IconStyle, Spacing,
                           Radius, Sizes, AppLayout, Opacity, Motion, Elevation, Icons
   Modifiers/              View+DesignSystem (.textStyle, .iconStyle, .elevation, .sheetChrome),
                           ButtonScale + Primary/Secondary/TextLink ButtonStyle
-  Components/             Component dùng chung ≥ 2 feature: PrimaryButton, Eyebrow, IconBadge,
-                          SheetHeader, SilhouetteShape/Figure
+  Components/             Component dùng chung ≥ 2 feature: PrimaryButton, Eyebrow, HeadingBlock, IconBadge,
+                          IconCircleButton, SheetHeader, SilhouetteShape, StatusPill, GuideFrameOutline,
+                          GuideCutoutShape, GridLinesShape, ModeThumbnail, FillingScrollView
   Styles/                 Phần hiển thị của model thuần: MatchState+Style (màu/icon/nhãn/hint/mũi tên/viền),
                           ShotMode+Style, GuideArrows
 Core/
@@ -106,9 +108,9 @@ thì token là nguồn sự thật.
    `store.displayMatchState` (đã gộp thiếu sáng + DEBUG override), không đọc kết quả AI trực tiếp.
 4. **File THUẦN không import UIKit/AVFoundation/Vision/SwiftUI** để test được không cần thiết bị:
    `Models/{PoseSnapshot, ShotMode, BodyCoverage, GuideFrame, MatchState, MatchResult, MoveDirection,
-   TimerOption, AspectRatio}`, `DesignSystem/Styles/GuideArrows`, `App/AppPhase`,
+   TimerOption, AspectRatio, Zoom, CameraPreferences}`, `DesignSystem/Styles/GuideArrows`, `App/AppPhase`,
    `Features/Camera/CaptureFlow`, `Services/Guidance/{FrameMatcher, PreviewMapping, MatchSmoother,
-   LightMeter}`, `Services/Camera/SaveErrorClassifier`. Dòng đầu file ghi `// PURE …` (script Linux tìm
+   LightMeter}`, `Services/Camera/SaveErrorClassifier`, `Services/Diagnostics/PerfStats`. Dòng đầu file ghi `// PURE …` (script Linux tìm
    theo dấu này). Thời gian truyền vào dưới dạng tham số (`now`), không gọi `Date()` bên trong.
    Mỗi file thuần phải có unit test.
 5. Mỗi `#Preview` / code chỉ dành cho dev đặt trong `#if DEBUG`.
@@ -139,12 +141,11 @@ thì token là nguồn sự thật.
   - GĐ 2 — model + logic thuần (FrameMatcher, PreviewMapping, MatchSmoother, LightMeter, CaptureFlow,
     AppPhase, SaveErrorClassifier) + unit test + benchmark: xong (82 unit test + 9 benchmark thuần pass trên Linux; chưa build Xcode).
   - GĐ 3 — onboarding 3 trang, màn xin quyền / chưa có quyền, router `RootView` theo `AppPhase`: xong (chưa build).
-  - GĐ 4–8 — camera chrome, đếm ngược & Xem lại, trường hợp đặc biệt, màn ngang, dọn dẹp: chưa làm.
-    FrameMatcher/MatchSmoother/LightMeter/CaptureFlow chưa được nối vào camera (GĐ 4 nối).
-  - Cho tới khi GĐ 8 xong, code còn **phần cũ (v1)**: token/chuỗi đánh dấu `LEGACY`, `CameraMode` (3 chế độ),
-    `PoseMatcher` so với dáng mẫu (+ `PoseMatcherTests`), `MatchState.config` (% cố định),
-    `PoseDetector.detect` (1 người), thư viện dáng (`Features/PoseLibrary`, `ReferencePose`, `PoseCategory`,
-    `PoseDifficulty`), `PhotoLibrarySheet`, cổng xin quyền trong `CameraScreen`, lưu thẳng + toast "Đã lưu".
-    Đừng mở rộng phần cũ; thay theo plan.
+  - GĐ 4 — camera chrome v2 + `CameraPipeline` (Vision → FrameMatcher → MatchSmoother, LightMeter, signpost, `--perf`):
+    xong (chưa build). Tạm thời nút chụp lưu thẳng vào Ảnh; AUTO/hẹn giờ/giọng nói mới lưu cài đặt.
+  - GĐ 5–8 — đếm ngược & Xem lại (nối CaptureFlow), trường hợp đặc biệt, màn ngang, dọn dẹp: chưa làm.
+  - Cho tới khi GĐ 8 xong, còn **phần cũ (v1)**: token/chuỗi đánh dấu `LEGACY` (Gradients, `Sizes.Silhouette`,
+    `L10n.PoseLibrary`/`Mode`, …). Code v1 (thư viện dáng, `CameraMode`, `PoseMatcher`, component camera cũ) đã xoá ở GĐ 4.
+    Đừng dùng lại token/chuỗi LEGACY.
 - **Design system dạng const (v1)**: GĐ A–C xong; GĐ D (build/test/screenshot trên Mac) chưa làm.
   Gộp vào việc build-verify của plan v2.

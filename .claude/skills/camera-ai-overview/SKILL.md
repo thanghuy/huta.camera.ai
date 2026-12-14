@@ -50,16 +50,25 @@ Không dùng NavigationStack push cho các phase: phase là state, chuyển bằ
 ## Pipeline AI (mỗi frame)
 
 ```
-CameraController.onFrame(pixelBuffer, orientation, exifBrightness)      [video queue]
+CameraController.onFrame(CameraFrame{pixelBuffer, orientation, brightness})   [video queue]
+ → CameraPipeline.process (đọc mode/tỉ lệ qua lock; đổi mode/tỉ lệ → smoother.reset)
+  ├─ LightMeter                   EXIF BrightnessValue + trễ → isLowLight (MỌI frame)
   ├─ PoseDetector.detectAll       throttle 0.12s; Vision → [PoseSnapshot] (MỌI người, 0…1, gốc trên-trái;
   │                               nil = frame bị bỏ do throttle, [] = không thấy ai)
   ├─ PreviewMapping               buffer dọc 3:4 → toạ độ trong khung preview theo tỉ lệ (aspectFill:
-  │                               16:9 cắt hai bên, 1:1 cắt trên/dưới) + lật khi camera trước
+  │                               16:9 cắt hai bên, 1:1 cắt trên/dưới); camera trước đã mirror bởi `.leftMirrored`
   ├─ FrameMatcher.match(persons, mode, guideFrame)  → MatchResult(state, percent, direction, personCount)
   ├─ MatchSmoother                EMA % + trễ (vào perfect ≥ 90, ra < 85) + giữ tối thiểu → chống nhấp nháy
-  ├─ LightMeter                   EXIF BrightnessValue + trễ → isLowLight
-  └─ main: store.matchResult / isLowLight / personCount → CaptureFlow.handle(...) → effects
+  └─ main (chỉ khi đổi): CameraPipeline.Output{match, isLowLight} → store.apply(...)
+       (GĐ 5: → CaptureFlow.handle(...) → effects)
+Signpost (`PipelineSignpost`, category `pipeline`): frame / detect / map+match, event "first preview frame".
+DEBUG `--perf`: `PerfStats` (thuần) → `PerfOverlay` (avg / p95 ms, lần phát hiện/giây, frame bị bỏ).
 ```
+
+Store (`CameraStore`, @Observable, main): `shotMode`, `aspectRatio`, `preferences: CameraPreferences` (đều lưu
+UserDefaults), `zoom` + `capabilities` (camera trước / flash / ultra-wide → `zoomOptions`), `matchResult`,
+`isLowLight`, `openMenu: CameraMenu?`, `isSettingsOpen`, `isGuideReplayOpen`, `lastPhoto`; DEBUG `manualMatchState`,
+`showsPerf`, `perfStats`. View đọc `displayMatch` / `displayMatchState` / `hint`, không đọc `matchResult` trực tiếp.
 
 **FrameMatcher — vì sao như vậy:** người dùng không cần làm đúng một dáng, chỉ cần **đứng đúng
 khung** của kiểu chụp. Nên chỉ cần: đủ khớp xương bắt buộc của kiểu (toàn thân cần tới mắt cá,
@@ -97,8 +106,9 @@ frame none không kéo % xuống (giữ % cũ trong lúc chờ), về hẳn none
 nằm trong style — lấy từ `MatchResult.percent` thật. Hint của perfect phụ thuộc AUTO
 ("Giữ yên, máy tự chụp" / "Bấm nút để chụp").
 
-`store.displayMatchState` gộp theo thứ tự: DEBUG override (`MatchStateDevSwitch` / `--match-state`)
-→ thiếu sáng (đè none/far/close, **không** đè perfect) → kết quả AI đã làm mượt. Mọi view
+`store.displayMatch` (→ `displayMatchState`) gộp theo thứ tự: DEBUG override (`MatchStateDevSwitch` /
+`--match-state`, dùng kết quả mẫu `MatchState.devSample`: 35% / 78% → / 97%) → thiếu sáng
+(`MatchState.shown(isLowLight:)`, thuần: đè none/far/close, **không** đè perfect) → kết quả AI đã làm mượt. Mọi view
 (GuideFrame, StatusPill, MatchArrows, ShutterButton, CountdownOverlay) và VoiceGuide đọc giá trị này.
 
 ## CaptureFlow — máy trạng thái chụp (thuần)
@@ -144,17 +154,19 @@ Chụp: `CameraController.capturePhoto` (flash theo cài đặt, camera trước
   model thuần không import SwiftUI, view không tự chọn màu/icon theo state.
 - `AspectRatio`: 4:3 / 16:9 / 1:1 — điều khiển hộp preview (`previewRatio`), khung căn, crop
   (`cropRect`, có unit test). UI chọn tỉ lệ theo skill `camera-aspect-ratio-feature`, restyle theo v2.
-- `Zoom`: 0.5 / 1× / 2 (`displayFactor`; `CameraController.applyZoom` nhân switch-over factor đầu
-  tiên của virtual device rồi clamp). Camera trước ẩn 0.5.
-- `CameraPreferences` (lưu UserDefaults): mode, tỉ lệ, AUTO (mặc định bật), hẹn giờ (tắt/3/10),
-  flash, lưới, giọng nói (mặc định tắt).
+- `Zoom` (thuần): 0.5 / 1× / 2 (`displayFactor`; `CameraController.applyZoom` nhân switch-over factor đầu
+  tiên của virtual device rồi clamp). `Zoom.options(isFrontCamera:hasUltraWide:)`: camera trước hoặc máy không có
+  ultra-wide ẩn 0.5; `available(in:)` về 1× khi zoom đang chọn không còn.
+- `CameraPreferences` (thuần, JSON trong UserDefaults `cameraai.preferences`): AUTO (mặc định bật), hẹn giờ
+  (tắt/3/10), flash, lưới, giọng nói (mặc định tắt) — D9; khoá thiếu/hỏng → mặc định. Mode và tỉ lệ lưu khoá riêng.
 - Ngôn ngữ: `AppLanguage` (PR #3) — `.environment(\.locale)` ở root + `AppleLanguages`.
   `VoiceGuide` đọc hint bằng `L10n.resolve(key, language)` vì `LocalizedStringKey` không đổi được ra `String`.
 
 ## Quyết định đã chốt (đừng đổi ngầm — hỏi trước)
 
 Danh sách đầy đủ Q1–Q8, D1–D13 ở mục 0 của `docs/plan-new-flow-v2.md`. Những cái dễ bị "sửa" nhầm:
-- Không thư viện dáng mẫu; thumbnail kiểu chụp vẽ bằng `SilhouetteFigure`, không dùng ảnh.
+- Không thư viện dáng mẫu; thumbnail kiểu chụp vẽ bằng `ModeThumbnail` / `ModeFiguresShape` (từ `SilhouetteShape`),
+  không dùng ảnh.
 - Ảnh không tự lưu. Màn Xem lại là bắt buộc.
 - App khoá dọc (không sửa pbxproj); màn ngang = xoay layout camera theo `UIDevice.orientation`.
 - Nhóm chỉ cần ≥ 3 người; không có "4/5 người" (không biết số người mong muốn).
@@ -165,8 +177,10 @@ Danh sách đầy đủ Q1–Q8, D1–D13 ở mục 0 của `docs/plan-new-flow-
 
 - Ngưỡng `FrameMatcher.Tuning` và `LightMeter` là giá trị khởi điểm — phải chỉnh trên máy thật.
 - Mapping toạ độ camera trước (mirror) cần xác nhận trên máy thật.
-- Chưa build-verify bất kỳ thay đổi nào của v2 bằng Xcode (GĐ 1–3). Logic thuần (GĐ 2) đã compile + 82 unit test + 9 benchmark pass
-  trên Linux (`casube.ios/scripts/test-pure-linux.sh`, Docker); view SwiftUI / UIKit / Vision thì chưa.
+- Mặt nạ ngoài khung căn dùng `.ultraThinMaterial` + đen 80% (SwiftUI không đặt được bán kính blur 16 của design
+  lên preview layer) — so màu trên máy thật.
+- Chưa build-verify bất kỳ thay đổi nào của v2 bằng Xcode (GĐ 1–4). Logic thuần đã compile + 99 unit test + 9 benchmark pass
+  trên Linux (`casube.ios/scripts/test-pure-linux.sh`, Docker); view SwiftUI / UIKit / AVFoundation / Vision thì chưa.
 
 ## Kiểm tra
 

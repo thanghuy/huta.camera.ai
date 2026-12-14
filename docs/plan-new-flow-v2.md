@@ -220,33 +220,47 @@ Ghi chú khi làm:
 - `AppPhase` thành `enum AppPhase: String` để parse `--phase`.
 - `CameraScreen` v1 vẫn còn cổng xin quyền riêng — GĐ 4 thay.
 
-### GĐ 4 — Camera chrome mới ⬜
+### GĐ 4 — Camera chrome mới ✅ (chưa build Xcode · 99 unit test + 9 benchmark thuần pass trên Linux)
 
-1. [ ] `CameraStore`: bỏ pose/library; thêm `mode: ShotMode`, `zoom`, `aspectRatio`, `prefs` (auto, timer, flash, grid, voice — lưu UserDefaults),
-       `matchResult`, `isLowLight`, `personCount`, `capture: CaptureFlow`, cờ sheet/menu; `displayMatchState` (lowlight theo D5, DEBUG override).
-2. [ ] `CameraPipeline`: giữ `CameraController`, `PoseDetector`, `MatchSmoother`, `LightMeter`; nối frame → store trên main.
-3. [ ] `CameraController`: trả EXIF brightness theo frame; `setFlash`, `supportsFlash`, `hasUltraWide`; chụp trả `UIImage`.
-4. [ ] `PoseDetector`: trả mọi observation (`[PoseSnapshot]`).
-5. [ ] UI (phụ lục A.1):
-   - `CameraTopBar` 48: `IconCircleButton` 34 (flash: bolt/bolt.slash, accent khi bật, amber khi lowlight; ẩn với camera trước),
-     `TimerButton` (vòng off→3→10, badge "3s"/"10s"), "…" → `MoreMenu`; phải: `AutoPill`, `RatioPill` (chữ accent + chevron) → `AspectRatioMenu` (restyle).
-   - `MoreMenu`: Lưới (toggle), Hướng dẫn bằng giọng nói (toggle), Ngôn ngữ (→ `SettingsSheet`), Xem lại hướng dẫn (→ onboarding fullScreenCover, xong quay lại camera).
-   - `Viewfinder`: hộp theo tỉ lệ (rộng màn − 2×12; 4:3 = 366×488 trên 390pt), radius-lg, nền `surface-preview`, chứa `CameraPreview`.
-   - `GuideMask`: vùng ngoài khung căn = material tối + `mask-viewfinder`, cắt even-odd theo khung (blur thật trên preview layer).
-   - `GuideFrame`: radius-md; viền 1.5 (perfect 3 + `glowMatch`), nét đứt khi none; màu theo state; animate `Motion.frame` khi đổi mode/tỉ lệ.
-   - `GridOverlay` 3×3, 1px `grid-line`, khi bật lưới.
-   - `MatchArrows`: far = 4 mũi tên hướng vào ở 4 cạnh khung; close = 1 mũi tên theo `direction`, nhún 5px `Motion.nudge` (tắt khi Reduce Motion).
-   - `StatusPill` trên cùng trong viewfinder: `surface-overlay`, radius-xl, SF 14: icon · nhãn · % · hint.
-   - `ZoomPill` góc dưới-trái trong viewfinder: 0.5 / 1× / 2, chip 30 trong vùng bấm 44, chọn = `accent-tint-strong` + chữ accent.
-   - `ModeCarousel`: dải ngang lặp vô hạn, snap giữa, thumbnail 58 radius-xl, chọn = vòng accent 2px; chưa chọn scale 0.88 + opacity 0.55; nhãn `control`.
-   - `ModeThumbnail`: `SilhouetteFigure` 1/2/3 người, cắt theo kiểu (toàn thân / tới eo / mặt-vai).
-   - `BottomControls`: `GalleryButton` 50 (`control-fill-strong`, thumbnail ảnh gần nhất), `ShutterButton` 76 (vòng conic màu state + light;
-     lõi trắng 58 → 50 + ✓ khi perfect → vuông bo 30 khi đếm ngược, `Motion.shutter`), `FlipButton` 50.
-6. [ ] Xoá khỏi màn: `MatchBadge`, `SavedToast`, `Scanline`, `CornerBrackets`, `ModeSelector`, `ZoomSelector`, sheet thư viện dáng/ảnh.
-7. [ ] DEBUG: `--match-state <none|far|close|perfect|lowlight>`, `--mode <fullBody|…>`, `--ratio`, `--menu more|ratio`, `--grid`.
-8. [ ] Đo hiệu năng lúc chạy (mục 2b): `os_signpost` cho từng bước pipeline (`detect`, `map+match`, `frame`), `PerfStats`
-       (trung bình / p95 ms, fps phát hiện, frame bị bỏ) + overlay DEBUG bật bằng `--perf`.
-- Commit: theo cụm component (`Rebuild camera top bar`, `Add guide frame, mask and status pill`, `Add mode carousel`, `Rebuild shutter row`, …).
+1. [x] `CameraStore`: bỏ pose/library/`CameraMode`; `shotMode`, `aspectRatio`, `preferences: CameraPreferences`
+       (AUTO, hẹn giờ, flash, lưới, giọng nói — JSON trong UserDefaults), `zoom` + `capabilities` (→ `zoomOptions`),
+       `matchResult`, `isLowLight`, `openMenu: CameraMenu?`, `isSettingsOpen`, `isGuideReplayOpen`, `lastPhoto`;
+       `displayMatch` / `displayMatchState` (DEBUG override → thiếu sáng D5 → AI), `hint`.
+2. [x] `CameraPipeline`: `CameraController` + `PoseDetector` + `PreviewMapping` + `FrameMatcher` + `MatchSmoother` + `LightMeter`
+       trên video queue; mode/tỉ lệ đọc qua lock (đổi → smoother reset); đẩy `Output{match, isLowLight}` lên main chỉ khi đổi.
+3. [x] `CameraController`: `CameraFrame` (pixel buffer, orientation, EXIF brightness), `setFlash`, `CameraCapabilities`
+       (camera trước, flash, ultra-wide) báo qua `onCapabilitiesChange`, `onFrameDropped`; chụp vẫn trả `UIImage`.
+4. [x] `PoseDetector`: chỉ còn `detectAll` (bỏ `detect` 1 người).
+5. [x] UI (phụ lục A.1): `CameraTopBar` (`IconCircleButton` flash/hẹn giờ + `TimerBadge`/"…", `CameraPill` AUTO/tỉ lệ),
+       `MenuCard` + `MenuRow`, `MoreMenu` (Lưới, Giọng nói, Ngôn ngữ, Xem lại hướng dẫn → onboarding fullScreenCover),
+       `AspectRatioMenu`, `Viewfinder`, `GuideMask`, `GridOverlay`, `GuideFrameOverlay` + `MatchArrows`, `StatusPill`,
+       `ZoomPill`, `ModeCarousel`, `ShutterButton`, `CameraSideButton`, `ShutterRow`.
+6. [x] Xoá khỏi màn **và xoá file** (đưa lên từ GĐ 8 vì thành code chết): `MatchBadge`, `SavedToast`, `Scanline`, `CornerBrackets`,
+       `ModeSelector`, `ZoomSelector`, `DirectionArrows`, `AspectRatioButton`, `Features/PoseLibrary`, `Features/PhotoLibrary`
+       (Q6), `ReferencePose`, `PoseCategory`, `PoseDifficulty`, `CameraMode`, `PoseMatcher` + `PoseMatcherTests`,
+       `SilhouetteFigure`, `MatchState.config`.
+7. [x] DEBUG: `--match-state`, `--mode`, `--ratio`, `--menu more|ratio`, `--grid`, `--perf`.
+8. [x] Hiệu năng (mục 2b): `PipelineSignpost` (OSSignposter: `frame`, `detect`, `map+match`, event `first preview frame`),
+       `PerfStats` (thuần: avg / p95 / lần phát hiện mỗi giây / frame bị bỏ) + `PerfOverlay` DEBUG `--perf`.
+
+Ghi chú khi làm:
+- **Tạm thời ở GĐ 4**: nút chụp = chụp → crop → lưu thẳng vào Ảnh (haptic, không toast) và đặt `lastPhoto` cho nút thư viện;
+  nút thư viện chưa bấm được (`onOpenGallery: nil`) — GĐ 5 nối `CaptureFlow`, đếm ngược, AUTO và màn Xem lại.
+  Pill AUTO / nút hẹn giờ / giọng nói mới lưu cài đặt, chưa có tác dụng (GĐ 5 / GĐ 6).
+- Thiếu sáng đã chạy thật (LightMeter + D5 + icon flash màu amber) — phần còn lại của GĐ 6 mục 1 chỉ là kiểm trên máy.
+- Mũi tên "Tiến lại gần" theo **file design**: 4 mũi tên nằm trong khung, chỉ ra phía các cạnh (plan ghi "hướng vào").
+  Mũi tên đơn (close) nằm giữa cạnh theo hướng cần dịch, nhún 5pt (`PhaseAnimator`; Reduce Motion → đứng yên).
+- Mặt nạ: `.ultraThinMaterial` + đen 80% (không đặt được blur 16 lên preview layer). Nhãn trạng thái none màu trắng (design).
+- Dải kiểu chụp: 7 bản sao × 5 kiểu, vuốt > 30pt mới đổi, thả tay → trượt rồi nhảy về bản giữa (không animation);
+  VoiceOver: một phần tử adjustable.
+- `Zoom` rút còn 0.5 / 1× / 2; 0.5 chỉ hiện khi có ultra-wide và không phải camera trước (thuần, có test).
+- Sheet Ngôn ngữ, `SheetHeader`, `sheetChrome` chuyển sang nền tối `surface-raised` (mở từ màn camera tối).
+- Thêm chuỗi "Đóng" (VoiceOver nút × của sheet) + bản `en`.
+- Token mới: `AppLayout.Camera` (v2, thay bản LEGACY), `Sizes.Badge/Menu/chipMinWidth/Shutter.coreGap`,
+  `IconStyle.guideNudge/shutterCheck/menuCheck` (`guide` 18 → 22 theo design), `AppColor.Control.fillActive`,
+  `AppColor.Shutter`, `Overlay.viewfinderBlur/arrowShadow`, `Elevation.arrow`; `Motion.nudge` thành nửa nhịp cho
+  `PhaseAnimator`; bỏ `Sizes.Viewfinder.maskBlur`, `AppLayout.Viewfinder` LEGACY.
+- Token/chuỗi LEGACY còn lại (Gradients, `Sizes.Silhouette`, `L10n.PoseLibrary`, …) vẫn để GĐ 8 dọn.
 
 ### GĐ 5 — Đếm ngược → chụp → Xem lại → Lưu ⬜
 
@@ -261,7 +275,7 @@ Ghi chú khi làm:
    - Đã lưu: `SavedPill` "Đã lưu vào Ảnh", "CHIA SẺ" + "CHỤP TIẾP", ghi chú.
 4. [ ] `PhotoSaver.save` trả lỗi có kiểu; `StorageChecker` kiểm dung lượng trống trước khi lưu.
 5. [ ] `SaveErrorDialog` (alertdialog trên Review, radius-2xl, `surface-raised`, scrim): bộ nhớ đầy → "THỬ LẠI" / "Để sau"; chưa có quyền (D12) → "MỞ CÀI ĐẶT" / "Để sau".
-6. [ ] `GalleryButton` hiện ảnh vừa chụp trong phiên → bấm mở Review ở trạng thái tương ứng (Q6). Xoá `PhotoLibrarySheet`.
+6. [ ] Nút thư viện (`ShutterRow`, đã hiện ảnh vừa chụp từ GĐ 4) → bấm mở Review ở trạng thái tương ứng (Q6). (`PhotoLibrarySheet` đã xoá ở GĐ 4.)
 7. [ ] DEBUG: `--countdown auto|timer`, `--review unsaved|saved`, `--save-error storage|auth`.
 - Commit: `Add countdown overlay and auto-capture`, `Add review screen with save and share`, `Handle storage-full and permission save errors`.
 
