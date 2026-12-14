@@ -44,6 +44,7 @@ struct CameraScreen: View {
         }
         .background(AppColor.Surface.base.ignoresSafeArea())
         .overlay { menus }
+        .overlay { lostSheet }
         .preferredColorScheme(.dark)
         .sheet(isPresented: $store.isSettingsOpen) {
             SettingsSheet()
@@ -119,6 +120,19 @@ struct CameraScreen: View {
             }
         }
         .animation(Motion.fade, value: store.isCountingDown)
+        .overlay(alignment: .bottom) {
+            if let personCount = store.suggestedGroupCount {
+                SuggestGroupToast(
+                    personCount: personCount,
+                    onAccept: { store.acceptGroupSuggestion() },
+                    onDismiss: { store.dismissGroupSuggestion() }
+                )
+                .padding(.horizontal, AppLayout.Camera.zoomInset)
+                .padding(.bottom, AppLayout.Camera.toastBottom)
+                .transition(.opacity)
+            }
+        }
+        .animation(Motion.fade, value: store.suggestedGroupCount)
         .overlay(alignment: .top) {
             StatusPill(
                 state: match.state,
@@ -165,6 +179,24 @@ struct CameraScreen: View {
                 }
                 .transition(.opacity)
         }
+    }
+
+    /// "Chưa thấy ai trong khung": scrim + bottom sheet over the whole camera.
+    private var lostSheet: some View {
+        ZStack(alignment: .bottom) {
+            if store.isLostShown {
+                AppColor.Overlay.scrim
+                    .ignoresSafeArea()
+                    .accessibilityHidden(true)
+                    .transition(.opacity)
+                LostSheet(
+                    onManual: { store.lostManual() },
+                    onRetry: { store.lostRetry() }
+                )
+                .transition(reduceMotion ? .opacity : .move(edge: .bottom))
+            }
+        }
+        .animation(frameAnimation, value: store.isLostShown)
     }
 
     private func closeMenu() {

@@ -8,7 +8,9 @@ import Observation
 ///
 /// It also runs the capture state machine (`CaptureFlow`): every match and a 10 Hz
 /// heartbeat go in as events, and the effects come out as the countdown, the capture
-/// request (`onCapture`, performed by the screen that owns the camera) and the review.
+/// request (`onCapture`, performed by the screen that owns the camera), the review, the
+/// lost sheet and the group toast. With voice on, the same heartbeat speaks the hint
+/// (paced by `SpeechPacer`) and the countdown numbers.
 @Observable
 final class CameraStore {
     private static let aspectRatioKey = "cameraai.aspectRatio"
@@ -34,6 +36,7 @@ final class CameraStore {
     var preferences: CameraPreferences {
         didSet {
             UserDefaults.standard.set(preferences.encoded(), forKey: Self.preferencesKey)
+            if oldValue.voice, !preferences.voice { silence() }
             if preferences.autoCapture != oldValue.autoCapture || preferences.timer != oldValue.timer {
                 send(.settingsChanged(autoCapture: preferences.autoCapture, timer: preferences.timer))
             }
@@ -60,8 +63,9 @@ final class CameraStore {
     private(set) var countdown: CaptureFlow.Countdown?
     /// The number on the countdown overlay (total … 1).
     private(set) var countdownSecondsLeft = 0
-    /// Requested by the flow; the lost sheet and group toast are drawn in GĐ 6.
+    /// "Chưa thấy ai trong khung" sheet.
     private(set) var isLostShown = false
+    /// People counted when the "switch to group" toast appeared; nil = no toast.
     private(set) var suggestedGroupCount: Int?
     /// The last photo of this session: gallery thumbnail, review screen (Q6).
     var lastCapture: CapturedPhoto?
@@ -71,6 +75,8 @@ final class CameraStore {
     @ObservationIgnored var onCapture: (() -> Void)?
     @ObservationIgnored private var flow: CaptureFlow
     @ObservationIgnored private var heartbeat: Task<Void, Never>?
+    @ObservationIgnored private let voice = VoiceGuide()
+    @ObservationIgnored private var pacer = SpeechPacer()
 
     // MARK: Presentation
 
@@ -91,6 +97,8 @@ final class CameraStore {
     var holdsCountdown = false
     /// `--save-error`: the review screen opens showing this dialog.
     var debugSaveFailure: SaveFailure?
+    /// `--people <n>`: the capture flow sees this many people (group suggestion, lost sheet).
+    var debugPersonCount: Int?
     #endif
 
     // MARK: Derived — what every match-driven view reads
@@ -119,9 +127,12 @@ final class CameraStore {
     /// The match the capture flow reacts to: the AI's, or the dev switch's sample.
     private var flowMatch: MatchResult {
         #if DEBUG
-        if let manualMatchState { return manualMatchState.devSample }
-        #endif
+        var result = manualMatchState?.devSample ?? matchResult
+        if let debugPersonCount { result.personCount = debugPersonCount }
+        return result
+        #else
         return matchResult
+        #endif
     }
 
     init() {
@@ -171,6 +182,7 @@ final class CameraStore {
         heartbeat = nil
         send(.cancelTapped)
         matchResult = .empty
+        silence()
     }
 
     /// Shutter: capture now, start the timer, or (during a countdown) stop it.
@@ -209,6 +221,33 @@ final class CameraStore {
         send(.reviewClosed(now: Self.now()))
     }
 
+    /// Lost sheet: "THỬ LẠI" looks for another 10 s; "CHỤP THỦ CÔNG" turns AUTO off.
+    func lostRetry() {
+        send(.lostRetry(now: Self.now()))
+    }
+
+    func lostManual() {
+        send(.lostManual)
+    }
+
+    /// Group toast: "CHUYỂN SANG NHÓM" (keeps the aspect ratio, D8) / ×.
+    func acceptGroupSuggestion() {
+        send(.suggestAccepted)
+    }
+
+    func dismissGroupSuggestion() {
+        send(.suggestDismissed)
+    }
+
+    #if DEBUG
+    /// `--lost`: tell the flow nobody has been seen for the full 10 s.
+    func debugShowLost() {
+        let now = Self.now()
+        send(.match(.empty, now: now - CaptureFlow.Tuning.lostAfter))
+        send(.match(.empty, now: now))
+    }
+    #endif
+
     // MARK: - Flow plumbing
 
     private static func now() -> TimeInterval { CACurrentMediaTime() }
@@ -218,13 +257,17 @@ final class CameraStore {
         if !isSettingsOpen, !isGuideReplayOpen, !isReviewOpen {
             send(.match(flowMatch, now: now))
         }
+        speakHint(now: now)
         guard let countdown else { return }
         #if DEBUG
         if holdsCountdown { return }
         #endif
         // Never show 0: the tick below captures at that moment.
         let secondsLeft = max(1, countdown.secondsLeft(at: now))
-        if countdownSecondsLeft != secondsLeft { countdownSecondsLeft = secondsLeft }
+        if countdownSecondsLeft != secondsLeft {
+            countdownSecondsLeft = secondsLeft
+            announce(secondsLeft)
+        }
         send(.tick(now: now))
     }
 
@@ -239,6 +282,7 @@ final class CameraStore {
         case .startCountdown(let countdown):
             countdownSecondsLeft = countdown.total
             self.countdown = countdown
+            announce(countdown.total)
         case .cancelCountdown:
             countdown = nil
         case .capture:
@@ -261,5 +305,29 @@ final class CameraStore {
         case .setMode(let mode):
             shotMode = mode
         }
+    }
+
+    // MARK: - Voice guidance
+
+    /// Speaks the status-pill hint when it changes (at most every 2 s). Quiet during a
+    /// countdown (the numbers are spoken instead) and behind sheets.
+    private func speakHint(now: TimeInterval) {
+        guard preferences.voice else { return }
+        let isQuiet = countdown != nil || isLostShown || isSettingsOpen || isGuideReplayOpen || isReviewOpen
+        guard let key = pacer.next(isQuiet ? nil : hint.key, now: now) else { return }
+        let language = AppLanguage.saved()
+        voice.speak(L10n.resolve(key, languageCode: language.languageCode), voiceLanguage: language.speechVoice)
+    }
+
+    /// Reads a countdown number aloud.
+    private func announce(_ seconds: Int) {
+        guard preferences.voice else { return }
+        voice.speak(String(seconds), voiceLanguage: AppLanguage.saved().speechVoice)
+        pacer.didSpeak(now: Self.now())
+    }
+
+    private func silence() {
+        voice.stop()
+        pacer.reset()
     }
 }

@@ -122,6 +122,8 @@ struct RootView: View {
     /// - `--countdown auto|timer`: the countdown card, held on its first number (no capture)
     /// - `--review unsaved|saved`, `--save-error storage|auth`: the review screen with a
     ///   placeholder photo (and the save-error dialog)
+    /// - `--lost`: the lost-subject sheet; `--people <n>`: the capture flow sees n people
+    ///   (3+ in a single-person mode → the group toast after 1.5 s)
     private func applyLaunchArguments() {
         let args = CommandLine.arguments
         func value(after flag: String) -> String? {
@@ -169,8 +171,13 @@ struct RootView: View {
         default: nil
         }
         let review = value(after: "--review")
+        let lost = args.contains("--lost")
+        if let raw = value(after: "--people"), let count = Int(raw), count >= 0 {
+            store.debugPersonCount = count
+        }
+        if lost { store.debugShowLost() }
         // These all live on the camera screen.
-        if countdown != nil || review != nil || saveFailure != nil {
+        if countdown != nil || review != nil || saveFailure != nil || lost || store.debugPersonCount != nil {
             forcedPhase = forcedPhase ?? .camera
         }
         if review != nil || saveFailure != nil {
