@@ -48,8 +48,8 @@ Features/                 Mỗi màn/tính năng một thư mục: Screen + stat
                           CameraPreview, MatchStateDevSwitch (DEBUG), ...
   Review/                 ReviewScreen (xem lại, lưu, chia sẻ, lỗi lưu) + Components/
   Settings/               SettingsSheet (chọn ngôn ngữ), AppLanguage
-Models/                   ShotMode, GuideFrame, AspectRatio, Zoom, MatchState, MatchResult,
-                          MoveDirection, PoseSnapshot (+ PoseJoint), CameraPreferences
+Models/                   ShotMode, BodyCoverage, GuideFrame, AspectRatio, Zoom, MatchState, MatchResult,
+                          MoveDirection, TimerOption, PoseSnapshot (+ PoseJoint), CameraPreferences
 Services/
   Camera/                 CameraController (session, zoom, flip, flash, chụp, độ sáng), CameraPermission,
                           PhotoSaver, SaveErrorClassifier (THUẦN), StorageChecker
@@ -62,12 +62,15 @@ DesignSystem/
                           ButtonScale + Primary/Secondary/TextLink ButtonStyle
   Components/             Component dùng chung ≥ 2 feature: PrimaryButton, Eyebrow, IconBadge,
                           SheetHeader, SilhouetteShape/Figure
+  Styles/                 Phần hiển thị của model thuần: MatchState+Style (màu/icon/nhãn/hint/mũi tên/viền),
+                          ShotMode+Style, GuideArrows
 Core/
   Localization/           L10n — mọi chuỗi hiển thị (LocalizedStringKey, key = tiếng Việt), SpokenText
   Extensions/             Color+Hex
 Resources/                Assets.xcassets, Fonts (Barlow Condensed/Barlow + OFL),
                           Localizable.xcstrings + InfoPlist.xcstrings (bản dịch en)
-CameraAITests/            XCTest cho mọi file THUẦN + AppLanguageTests; Benchmarks/ (hiệu năng, mục 2b của plan)
+CameraAITests/            XCTest cho mọi file THUẦN + AppLanguageTests; Support/ (PoseFixtures — người giả);
+                          Benchmarks/ (hiệu năng, mục 2b của plan); Fixtures/ (ảnh mẫu cho benchmark Vision)
 ```
 
 Đặt file mới: component chỉ một màn dùng → `Features/<Màn>/Components/`; dùng ≥ 2 feature →
@@ -102,18 +105,23 @@ thì token là nguồn sự thật.
    mũi tên, hint, vòng + lõi nút chụp, giọng nói). Đổi một chỗ → giữ đồng bộ tất cả. View đọc
    `store.displayMatchState` (đã gộp thiếu sáng + DEBUG override), không đọc kết quả AI trực tiếp.
 4. **File THUẦN không import UIKit/AVFoundation/Vision/SwiftUI** để test được không cần thiết bị:
-   `Models/PoseSnapshot`, `ShotMode`, `GuideFrame`, `MatchResult`, `MoveDirection`, `AspectRatio`,
-   `App/AppPhase`, `Features/Camera/CaptureFlow`, `Services/Guidance/{FrameMatcher, PreviewMapping,
-   MatchSmoother, LightMeter}`, `Services/Camera/SaveErrorClassifier`. Thời gian truyền vào dưới dạng
-   tham số (`now`), không gọi `Date()` bên trong. Mỗi file thuần phải có unit test.
+   `Models/{PoseSnapshot, ShotMode, BodyCoverage, GuideFrame, MatchState, MatchResult, MoveDirection,
+   TimerOption, AspectRatio}`, `DesignSystem/Styles/GuideArrows`, `App/AppPhase`,
+   `Features/Camera/CaptureFlow`, `Services/Guidance/{FrameMatcher, PreviewMapping, MatchSmoother,
+   LightMeter}`, `Services/Camera/SaveErrorClassifier`. Dòng đầu file ghi `// PURE …` (script Linux tìm
+   theo dấu này). Thời gian truyền vào dưới dạng tham số (`now`), không gọi `Date()` bên trong.
+   Mỗi file thuần phải có unit test.
 5. Mỗi `#Preview` / code chỉ dành cho dev đặt trong `#if DEBUG`.
 6. Animation đi qua `Motion` và phải có nhánh Reduce Motion (crossfade, tắt vòng lặp).
 
 ## Kiểm tra thay đổi
 
-- Container cloud của Claude chạy **Linux, không có Xcode** → không build/test được ở đó.
+- Container cloud của Claude chạy **Linux, không có Xcode** → không build app được ở đó.
   Build, unit test, screenshot simulator chạy trên máy Mac theo skill `casube-ios-testing`
-  (`casube.ios/scripts/verify.sh`).
+  (`casube.ios/scripts/verify.sh`; chỉ benchmark: `verify.sh --bench`).
+- Riêng file THUẦN: `casube.ios/scripts/test-pure-linux.sh` compile + chạy unit test và benchmark thuần
+  bằng Docker (image `swift:6.0-noble`) — chạy được trong container cloud (`dockerd &` trước). Pass ở đây
+  **không** có nghĩa app build được: view SwiftUI, UIKit, Vision, project Xcode vẫn "chưa build".
 - Camera + Vision không chạy trên simulator → đưa người dùng checklist test trên máy thật
   (checklist đầy đủ ở mục 3 của `docs/plan-new-flow-v2.md`).
 - Không được báo "xong" cho thay đổi Swift khi chưa build được; nếu không build được thì nói rõ.
@@ -128,10 +136,13 @@ thì token là nguồn sự thật.
 - **Làm lại app theo design v2** — `docs/plan-new-flow-v2.md` (trạng thái từng giai đoạn ghi trong file đó):
   - GĐ 0 — tài liệu/bộ nhớ: xong.
   - GĐ 1 — font Barlow, token v2 (có Increase Contrast), nút dùng chung, chuỗi v2 + tiếng Anh: xong (chưa build).
-  - GĐ 2–8 — logic thuần + benchmark, onboarding & quyền, camera chrome, đếm ngược & Xem lại,
-    trường hợp đặc biệt, màn ngang, dọn dẹp: chưa làm.
+  - GĐ 2 — model + logic thuần (FrameMatcher, PreviewMapping, MatchSmoother, LightMeter, CaptureFlow,
+    AppPhase, SaveErrorClassifier) + unit test + benchmark: xong (82 unit test + 9 benchmark thuần pass trên Linux; chưa build Xcode).
+  - GĐ 3–8 — onboarding & quyền, camera chrome, đếm ngược & Xem lại, trường hợp đặc biệt, màn ngang,
+    dọn dẹp: chưa làm. Logic GĐ 2 chưa được nối vào màn hình nào (GĐ 3–4 nối).
   - Cho tới khi GĐ 8 xong, code còn **phần cũ (v1)**: token/chuỗi đánh dấu `LEGACY`, `CameraMode` (3 chế độ),
-    `PoseMatcher` so với dáng mẫu, thư viện dáng (`Features/PoseLibrary`, `ReferencePose`, `PoseCategory`,
+    `PoseMatcher` so với dáng mẫu (+ `PoseMatcherTests`), `MatchState.config` (% cố định),
+    `PoseDetector.detect` (1 người), thư viện dáng (`Features/PoseLibrary`, `ReferencePose`, `PoseCategory`,
     `PoseDifficulty`), `PhotoLibrarySheet`, `OnboardingScreen` 1 màn, lưu thẳng + toast "Đã lưu".
     Đừng mở rộng phần cũ; thay theo plan.
 - **Design system dạng const (v1)**: GĐ A–C xong; GĐ D (build/test/screenshot trên Mac) chưa làm.

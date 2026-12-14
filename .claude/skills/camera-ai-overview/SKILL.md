@@ -49,7 +49,8 @@ Không dùng NavigationStack push cho các phase: phase là state, chuyển bằ
 
 ```
 CameraController.onFrame(pixelBuffer, orientation, exifBrightness)      [video queue]
-  ├─ PoseDetector.detect          throttle 0.12s; Vision → [PoseSnapshot] (MỌI người, 0…1, gốc trên-trái)
+  ├─ PoseDetector.detectAll       throttle 0.12s; Vision → [PoseSnapshot] (MỌI người, 0…1, gốc trên-trái;
+  │                               nil = frame bị bỏ do throttle, [] = không thấy ai)
   ├─ PreviewMapping               buffer dọc 3:4 → toạ độ trong khung preview theo tỉ lệ (aspectFill:
   │                               16:9 cắt hai bên, 1:1 cắt trên/dưới) + lật khi camera trước
   ├─ FrameMatcher.match(persons, mode, guideFrame)  → MatchResult(state, percent, direction, personCount)
@@ -66,6 +67,27 @@ lệch tâm → close + mũi tên theo trục lệch lớn nhất, quá to → c
 cả kích thước lẫn vị trí trong dung sai → perfect. Hằng số tinh chỉnh gom trong `FrameMatcher.Tuning`
 — chỉnh trên máy thật, có unit test cho từng nhánh.
 
+Chi tiết đã code (GĐ 2):
+- Khớp "thấy được" = confidence ≥ 0.3 và nằm trong preview ±2%. Khớp bắt buộc theo `BodyCoverage`
+  (`ShotMode.coverage`: toàn thân `.fullBody`; nửa người / đôi / nhóm `.halfBody`; cận cảnh
+  `.headAndShoulders`) — mỗi nhóm khớp cần ≥ 1 khớp thấy được; `boxJoints` quyết định khớp nào kéo giãn khung.
+- Khung người: bbox các `boxJoints` + đỉnh đầu (0.9 × mũi→cổ phía trên mũi) + đáy theo coverage (mắt cá + 4%
+  chiều cao / hông / vai + 0.6 × mũi→cổ) + 15% bề rộng vai mỗi bên. Kiểu 1 người lấy người **lớn nhất**,
+  đôi lấy **2 người lớn nhất** (người qua đường bị bỏ), nhóm lấy **mọi người**; nhiều người = hợp các khung.
+- `sizeRatio = max(w/w_khung, h/h_khung)`; điểm kích thước = 1 trong ±12%, giảm tuyến tính về 0 thêm 60%;
+  điểm vị trí theo độ lệch tâm lớn nhất (theo % khung) = 1 trong 8%, về 0 thêm 50%; `percent = round(100 × hai điểm)`.
+  ≥ 90 perfect, < 50 far, còn lại close. Thiếu khớp / thiếu người → none, 0%.
+- `direction` (nil khi perfect): `sizeRatio > 1.25` → `back`; điểm kích thước kém hơn điểm vị trí → `closer`
+  (nhỏ) / `back` (to); còn lại theo trục lệch lớn nhất, **toạ độ màn hình** (người lệch trái → `.right`).
+  far vẫn có thể mang mũi tên ngang: hint/mũi tên đi theo direction (`MatchState+Style`).
+- `personCount` = số người có ≥ 4 khớp thấy được (kể cả người chưa đủ khớp bắt buộc) → gợi ý nhóm, sheet mất người.
+- Hiệu năng: tập khớp dựng một lần (static), lọc khớp một lần mỗi người; ~0.01 ms/người (debug, Linux).
+
+`MatchSmoother`: EMA α 0.35; perfect vào ≥ 90 / ra < 85; state mới phải giữ 0.3 s mới hiện (cả khi về none);
+frame none không kéo % xuống (giữ % cũ trong lúc chờ), về hẳn none thì người tiếp theo bắt đầu trung bình mới;
+`direction` / `personCount` luôn lấy frame mới nhất. `LightMeter`: tối khi Bv < −1.5 liên tục 1 s, hết tối khi
+> −0.5 liên tục 1 s; frame không có EXIF giữ nguyên kết luận.
+
 ## MatchState — nguồn duy nhất
 
 5 giá trị `none / far / close / perfect / lowlight`. `MatchState` (thuần) + `MatchState+Style`
@@ -79,16 +101,26 @@ nằm trong style — lấy từ `MatchResult.percent` thật. Hint của perfec
 
 ## CaptureFlow — máy trạng thái chụp (thuần)
 
-State `aiming → countdown(auto|timer) → capturing → reviewing`. Đồng hồ truyền vào (`now`).
-- AUTO bật + perfect ổn định → đếm 3s (nếu đang hẹn giờ thì đếm theo hẹn giờ). Rời perfect → huỷ.
-- "HUỶ" khi đếm AUTO → không tự đếm lại cho tới khi rời perfect rồi khớp lại.
-- Hẹn giờ + bấm chụp → đếm 3/10s, không huỷ theo state. Không AUTO, không hẹn giờ → chụp ngay.
-- `none` liên tục 10s khi đang ngắm → sheet "Chưa thấy ai trong khung"
-  ("CHỤP THỦ CÔNG" tắt AUTO, "THỬ LẠI" đếm lại 10s).
-- ≥ 3 người liên tục 1.5s, mode ≠ nhóm, chưa bỏ qua → toast gợi ý; chấp nhận chỉ đổi mode
-  (giữ tỉ lệ); bỏ qua có hiệu lực tới khi số người < 3.
+`Features/Camera/CaptureFlow.swift`. Phase `aiming → countdown(Countdown{kind auto|timer, endsAt, total})
+→ capturing → reviewing`. Đồng hồ truyền vào (`now: TimeInterval`). `handle(Event) -> [Effect]`.
+- Event: `match(result, now)` (kết quả ĐÃ làm mượt), `tick(now)`, `shutterTapped(now)`, `cancelTapped`,
+  `captured`, `captureFailed`, `reviewOpened` (nút thư viện), `reviewClosed(now)`, `lostRetry(now)`, `lostManual`,
+  `suggestAccepted`, `suggestDismissed`, `settingsChanged(autoCapture:timer:)`, `modeChanged`.
+- Effect: `startCountdown(Countdown)`, `cancelCountdown`, `capture`, `showLost`/`hideLost`,
+  `showSuggestGroup(personCount:)`/`hideSuggestGroup`, `setAutoCapture(false)`, `setMode(.group)`.
+- AUTO bật + perfect giữ ≥ 0.4 s (`Tuning.autoArmDelay`, cộng với 0.3 s của smoother) → đếm 3s (nếu đang hẹn giờ
+  thì đếm theo hẹn giờ, D6). Rời perfect → dừng (được tự đếm lại khi khớp lại).
+- Người dùng huỷ (HUỶ, bấm nút chụp lúc đang đếm, tắt AUTO) hoặc vừa đóng màn Xem lại / chụp lỗi → chặn AUTO tới khi
+  rời perfect rồi khớp lại (D7, không chụp lại ngay). Đổi kiểu chụp chỉ dừng, không chặn.
+- Hẹn giờ + bấm chụp → đếm 3/10s, không huỷ theo state. Không hẹn giờ → chụp ngay. Bấm chụp ẩn sheet/toast.
+- **Không thấy ai** (`personCount == 0`, không phải state none — đôi thiếu 1 người không tính là mất người)
+  liên tục 10s khi đang ngắm → sheet; tự ẩn khi thấy người. "THỬ LẠI" đếm lại 10s; "CHỤP THỦ CÔNG" tắt AUTO
+  và im tới khi thấy người. Sheet đang hiện thì AUTO không đếm.
+- ≥ 3 người liên tục 1.5s, mode ≠ nhóm, chưa bỏ qua → toast; chấp nhận → `setMode(.group)` (giữ tỉ lệ);
+  bỏ qua có hiệu lực tới khi số người < 3. Countdown số hiển thị: `countdown.secondsLeft(at: now)`.
 
 CaptureFlow chỉ trả về **effects**; `CameraPipeline` / `CameraScreen` thực thi (haptic, gọi chụp, mở sheet).
+`AppPhase.resolve(onboardingSeen:camera:permissionDeferred:replayingIntro:)` quyết định màn gốc (thuần, có test).
 
 ## Chụp → Xem lại → Lưu
 
@@ -101,8 +133,13 @@ Chụp: `CameraController.capturePhoto` (flash theo cài đặt, camera trước
 
 ## Model khác
 
-- `ShotMode`: 5 kiểu; mỗi kiểu có khớp bắt buộc, số người, và `guideFrame(for: AspectRatio)`
-  (bảng % ở phụ lục A.2 của plan). Khung animate `Motion.frame` khi đổi kiểu/tỉ lệ.
+- `ShotMode`: 5 kiểu; `requiredPeople`, `scoresEveryone` (nhóm), `coverage: BodyCoverage`, và
+  `guideFrame(for: AspectRatio)` (bảng % ở phụ lục A.2 của plan). Nhãn/mô tả ở `ShotMode+Style`.
+  Khung animate `Motion.frame` khi đổi kiểu/tỉ lệ.
+- `TimerOption`: off / 3s / 10s, `next` cho nút hẹn giờ. `MoveDirection`: up/down/left/right/closer/back
+  (toạ độ màn hình), `isLateral`. `GuideArrows` (none / inward / single) do `MatchState+Style.arrows` trả về.
+- `DesignSystem/Styles/`: phần hiển thị của model thuần (`MatchState+Style`, `ShotMode+Style`, `GuideArrows`) —
+  model thuần không import SwiftUI, view không tự chọn màu/icon theo state.
 - `AspectRatio`: 4:3 / 16:9 / 1:1 — điều khiển hộp preview (`previewRatio`), khung căn, crop
   (`cropRect`, có unit test). UI chọn tỉ lệ theo skill `camera-aspect-ratio-feature`, restyle theo v2.
 - `Zoom`: 0.5 / 1× / 2 (`displayFactor`; `CameraController.applyZoom` nhân switch-over factor đầu
@@ -126,7 +163,8 @@ Danh sách đầy đủ Q1–Q8, D1–D13 ở mục 0 của `docs/plan-new-flow-
 
 - Ngưỡng `FrameMatcher.Tuning` và `LightMeter` là giá trị khởi điểm — phải chỉnh trên máy thật.
 - Mapping toạ độ camera trước (mirror) cần xác nhận trên máy thật.
-- Chưa build-verify bất kỳ thay đổi nào của v2 (container không có Xcode).
+- Chưa build-verify bất kỳ thay đổi nào của v2 bằng Xcode. Logic thuần (GĐ 2) đã compile + 82 unit test + 9 benchmark pass
+  trên Linux (`casube.ios/scripts/test-pure-linux.sh`, Docker); view SwiftUI / UIKit / Vision thì chưa.
 
 ## Kiểm tra
 

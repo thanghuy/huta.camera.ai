@@ -10,11 +10,19 @@ Everything below applies to the Xcode project at `casube.ios/CameraAI.xcodeproj`
 
 ## Where this can run
 
-Everything here needs **macOS with Xcode**. Claude's cloud sessions run in a Linux
-container with no Xcode/simulator, so builds and tests cannot run there: either do the
-work from a session on the user's Mac, or hand the user the exact commands/checklist
-and say plainly that the change is not build-verified yet. Never claim a Swift change
-builds without having run the build.
+Building the app needs **macOS with Xcode**. Claude's cloud sessions run in a Linux
+container with no Xcode/simulator: either do the work from a session on the user's Mac, or
+hand the user the exact commands/checklist and say plainly that the change is not
+build-verified yet. Never claim a Swift change builds without having run the build.
+
+**What the Linux container CAN do:** compile and unit-test the PURE files with the official
+Swift image — `casube.ios/scripts/test-pure-linux.sh` (needs Docker; in a cloud container start
+the daemon first with `dockerd > /dev/null 2>&1 &`, then the first run pulls `swift:6.0-noble`).
+It copies every app file whose header has `// PURE` plus the tests (minus the iOS-only ones
+listed in the script) into a temporary SwiftPM package, with a `CoreGraphics` shim that
+re-exports Foundation. It also runs the pure benchmarks (Linux debug numbers, not phone numbers).
+Run it after touching any pure file — but it proves nothing about SwiftUI views, UIKit/Vision
+code or the Xcode project: report those as "chưa build" until `verify.sh` runs on a Mac.
 
 ## Environment setup (required — commands fail without this)
 
@@ -97,15 +105,22 @@ is normal noise.
   automatically (filesystem-synchronized groups — never edit the pbxproj).
 - The prime test surface is the PURE files listed in rule 4 of `CLAUDE.md`
   (`FrameMatcher`, `PreviewMapping`, `MatchSmoother`, `LightMeter`, `CaptureFlow`,
-  `AppPhase`, `SaveErrorClassifier`, `ShotMode`/`GuideFrame`, `AspectRatio.cropRect`,
-  `PoseSnapshot`). Keep them free of UIKit/AVFoundation/Vision/SwiftUI imports so tests stay
-  device-independent. Every pure file gets its own `<Type>Tests.swift`.
-- Time-based logic (`CaptureFlow`, `MatchSmoother`, `LightMeter`) takes `now` as a
-  parameter: drive it with a fixed start `Date` plus offsets, never `sleep` in tests.
-- Style: descriptive `testXxx` names, `XCTAssertEqual(_:accuracy:)` for floating point,
-  small helpers for building `PoseSnapshot`s (e.g. a standing person placed at a given box).
-- Until phase 8, the v1 `PoseMatcherTests.swift` still exists; don't extend it — its crop
-  tests move to `AspectRatioCropTests` and the rest is deleted with `PoseMatcher`.
+  `AppPhase`, `SaveErrorClassifier`, `ShotMode`/`GuideFrame`/`BodyCoverage`, `AspectRatio`,
+  `PoseSnapshot`). Keep them free of UIKit/AVFoundation/Vision/SwiftUI imports and keep the
+  `// PURE` header line (the Linux script finds them by it). Each pure type is covered by a
+  `<Type>Tests.swift` (small models share `ShotModeTests`).
+- Time-based logic (`CaptureFlow`, `MatchSmoother`, `LightMeter`) takes `now: TimeInterval`
+  (seconds): feed frames at decimal steps (`Double(tenth) / 10`, see `CaptureFlowTests.feed`),
+  never `sleep`. Differences like `1.5 − 1.1` are not exactly 0.4 in floating point — don't assert
+  on a frame that lands exactly on a threshold that started at a non-zero time; feed one frame
+  past it or compare with `accuracy:`.
+- Synthetic people: `CameraAITests/Support/PoseFixtures.swift` — `person(centerX:top:height:…)`
+  (a standing body, joints in preview space), `person(without:)`, and `frame(around:scale:dx:dy:)`
+  to build a guide frame relative to `FrameMatcher.subjectBox`, so tests state "half size",
+  "shifted right by 20 %" instead of magic coordinates.
+- Style: descriptive `testXxx` names, `XCTAssertEqual(_:accuracy:)` for floating point.
+- Until phase 8, the v1 `PoseMatcherTests.swift` still exists; don't extend it (its crop tests
+  already moved to `AspectRatioCropTests`); it is deleted with `PoseMatcher`.
 - Camera/Vision/UI behavior is NOT unit-testable here (no camera on
   simulators; no XCUITest target). Verify those via the smoke test + device
   checklist below instead of forcing brittle tests.
@@ -114,15 +129,23 @@ is normal noise.
 
 Plan: section 2b of `docs/plan-new-flow-v2.md` (added in plan phase 2, runtime signposts in phase 4).
 
-- Live in `casube.ios/CameraAITests/Benchmarks/<Subject>Benchmarks.swift` (same test target — no pbxproj edit).
-- Each benchmark does two things: `measure(metrics: [XCTClockMetric(), XCTCPUMetric(), XCTMemoryMetric()])`
-  for the Xcode report, and a budget check (average over N runs with `ContinuousClock`, then
-  `XCTAssertLessThan`) so a large regression fails the test. Budgets are generous because simulators are
-  slow and noisy; don't record Xcode baselines (they live inside the `.xcodeproj`).
-- Inputs are built in code (synthetic `PoseSnapshot`s, a generated 4032×3024 image). The Vision benchmark
-  needs real photos in `CameraAITests/Fixtures/` and calls `XCTSkip` when there are none.
-- Run only benchmarks: `casube.ios/scripts/verify.sh --bench` (once phase 2 adds it), or
-  `xcodebuild … test -only-testing:CameraAITests/FrameMatcherBenchmarks`.
+- Live in `casube.ios/CameraAITests/Benchmarks/<Subject>Benchmarks.swift` (same test target — no pbxproj
+  edit): `FrameMatcherBenchmarks`, `PreviewMappingBenchmarks`, `FrameGuidanceBenchmarks` (smoother +
+  light meter + CaptureFlow over 10 000 frames), `PhotoCropBenchmarks`, `PoseDetectorBenchmarks`.
+- Each has `testMeasure…` (`measureStandard`, i.e. `measure(metrics: [XCTClockMetric(), XCTCPUMetric(),
+  XCTMemoryMetric()])`) for the Xcode report, and `testBudget…` using `assertAverage(_:under:iterations:
+  operationsPerIteration:)` from `BenchmarkSupport.swift` (average per operation with `ContinuousClock`,
+  prints a `[bench] …` line, fails over budget). Budgets are generous because simulators are slow and
+  noisy; don't record Xcode baselines (they live inside the `.xcodeproj`).
+- Inputs are built in code (`PoseFixtures`, a generated 4032×3024 image). The Vision benchmark needs real
+  photos in `CameraAITests/Fixtures/` (see its README) and calls `XCTSkip` when there are none.
+- Run only benchmarks: `casube.ios/scripts/verify.sh --bench` → `casube.ios/build/verify/bench.txt`
+  (`[bench]` lines + Xcode "measured" lines), or `xcodebuild … test -only-testing:CameraAITests/<Name>`.
+  The pure ones also run in `test-pure-linux.sh`. First numbers (Linux container, debug build): matcher
+  0.010 / 0.019 / 0.045 ms for 1 / 2 / 5 people, mapping 0.004 ms, guidance chain 0.001 ms per frame.
+- A benchmark that fails is a finding, not noise: the first run caught the matcher rebuilding joint
+  sets per call (5 people took 0.53 ms); fix the code, don't raise the budget, unless the budget was
+  clearly wrong — then say so and record why in the plan.
 - On a device: DEBUG launch argument `--perf` shows a pipeline overlay (avg / p95 ms, detections per
   second, dropped frames); signposts (category `pipeline`) show up in Instruments › Points of Interest.
   Report the numbers to the user; the simulator can't measure camera/Vision performance.

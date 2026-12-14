@@ -99,7 +99,8 @@ View đọc store.displayMatchState (DEBUG override vẫn thắng) — quy tắc
 
 Mỗi giai đoạn: commit nhỏ, message tiếng Anh dạng mệnh lệnh, push lên `feature/new-flow-vv2`.
 Không có Xcode trong container → mỗi giai đoạn kết thúc ở ✅ "chưa build"; người dùng chạy
-`casube.ios/scripts/verify.sh` trên Mac để lên ✔️.
+`casube.ios/scripts/verify.sh` trên Mac để lên ✔️. Từ GĐ 2, file THUẦN còn được compile + test ngay trong
+container bằng `casube.ios/scripts/test-pure-linux.sh` (Docker, Swift 6.0 Linux) — không thay cho build Xcode.
 
 Để app **vẫn biên dịch được giữa các giai đoạn**: GĐ 1 thêm token mới **bên cạnh** token cũ
 (token cũ còn view dùng thì đánh dấu `// LEGACY – xoá ở GĐ 8`); view cũ chỉ bị xoá khi view mới thay xong.
@@ -144,45 +145,51 @@ Không có Xcode trong container → mỗi giai đoạn kết thúc ở ✅ "ch�
    đã xoá 8 key v1 bị thay.
 - Commit: `Add Barlow fonts`, `Add v2 color, type and spacing tokens`, `Add shared v2 button components`, `Add v2 strings with English translations`.
 
-### GĐ 2 — Model + logic thuần + unit test ⬜
+### GĐ 2 — Model + logic thuần + unit test ✅ (chưa build Xcode · 82 unit test + 9 benchmark thuần pass trên Linux)
 
-1. [ ] `ShotMode` (thay `CameraMode`): `fullBody, halfBody, closeUp, couple, group`.
-   - `requiredPeople` (1,1,1,2,3+), `requiredJoints` (nhóm khớp bắt buộc, phụ lục A.3), `guideFrame(for: AspectRatio) -> GuideFrame`.
-2. [ ] `GuideFrame`: `CGRect` chuẩn hoá 0…1 trong khung preview, bảng phụ lục A.2.
-3. [ ] `PoseJoint`: thêm `leftEye, rightEye, leftEar, rightEar` (cần cho cận cảnh). `PoseDetector` map thêm.
-4. [ ] `PreviewMapping`: điểm Vision (chuẩn hoá theo buffer dọc 3:4) → toạ độ trong khung preview theo tỉ lệ (aspectFill:
-       16:9 cắt hai bên còn 75% bề ngang; 1:1 cắt trên/dưới còn 75% chiều cao), lật ngang khi camera trước nếu cần.
-5. [ ] `MatchResult { state, percent: Int, direction: MoveDirection?, personCount }`; `MoveDirection`: `up, down, left, right, closer, back`.
-6. [ ] `FrameMatcher.match(persons:, mode:, frame:) -> MatchResult` (phụ lục A.3):
-   - Không người / thiếu khớp bắt buộc / thiếu người (đôi < 2, nhóm < 3) → `none` (0%).
-   - Khung người = bbox khớp + nới (đầu, chân, vai); đôi/nhóm = hợp các bbox.
-   - `sizeRatio` = cạnh chính khung người / cạnh tương ứng khung căn; `offset` = lệch tâm / kích thước khung căn.
-   - `percent` = điểm kích thước × điểm vị trí (có vùng dung sai), làm tròn 0…100.
-   - `< 50` → `far` (direction `closer`, 4 mũi tên); `50…89` → `close` (direction theo trục lệch lớn nhất, hoặc `back` khi sizeRatio > 1.25);
-     `≥ 90` → `perfect`.
-   - Hằng số tinh chỉnh gom trong `FrameMatcher.Tuning`.
-7. [ ] `MatchSmoother`: EMA cho percent + trễ (vào perfect ≥ 90, ra khi < 85) + state phải giữ ≥ 0.3s mới đổi.
-8. [ ] `LightMeter`: nhận EXIF BrightnessValue; tối khi < −1.5 liên tục 1s, hết tối khi > −0.5 liên tục 1s.
-9. [ ] `MatchState`: thêm `lowlight`; tách phần style (màu, light, icon, label, hint(auto:), viền: dashed/width/glow, mũi tên) sang `MatchState+Style`.
-10. [ ] `CaptureFlow` (máy trạng thái thuần, đồng hồ truyền vào):
-    - State: `aiming`, `countdown(kind: .auto|.timer, endsAt)`, `capturing`, `reviewing`.
-    - Sự kiện: `match(MatchResult, now)`, `shutterTapped(now)`, `cancelTapped`, `tick(now)`, `captured`, `reviewClosed`,
-      `lostRetry`, `lostManual`, `suggestAccepted`, `suggestDismissed`, `settingsChanged(auto, timer)`.
-    - Đầu ra (effects): `startCountdown(seconds, label)`, `capture`, `showLost`, `hideLost`, `showSuggestGroup`, `hideSuggestGroup`, `setAuto(false)`, `setMode(.group)`.
-    - Luật: AUTO + perfect ổn định → đếm 3s (hoặc độ dài hẹn giờ, D6); rời perfect → huỷ; HUỶ → chặn tới khi rời perfect (D7);
-      hẹn giờ bật + bấm chụp → đếm N giây, không huỷ theo state; không AUTO, không hẹn giờ → chụp ngay;
-      `none` liên tục 10s khi `aiming` → `showLost`; ≥ 3 người liên tục 1.5s & mode ≠ nhóm & chưa bỏ qua → `showSuggestGroup`
-      (bỏ qua có hiệu lực tới khi số người < 3).
-11. [ ] `AppPhase.resolve(onboardingSeen:, cameraStatus:)`.
-12. [ ] `SaveErrorClassifier`: lỗi → `.storageFull | .notAuthorized | .other` (NSCocoaError 640/`NSFileWriteOutOfSpaceError`,
-        `PHPhotosError`, ENOSPC; kèm cờ pre-check dung lượng).
-13. [ ] Tests (`CameraAITests/`): `GuideFrameTests`, `PreviewMappingTests`, `FrameMatcherTests`, `MatchSmootherTests`,
-        `LightMeterTests`, `CaptureFlowTests`, `AppPhaseTests`, `SaveErrorClassifierTests`, `AspectRatioCropTests`
-        (chuyển phần crop khỏi `PoseMatcherTests`). Giữ `AppLanguageTests`.
-14. [ ] **Benchmark** (`CameraAITests/Benchmarks/`, xem mục 2b): `FrameMatcherBenchmarks`, `PreviewMappingBenchmarks`,
-        `FrameGuidanceBenchmarks` (smoother + light meter + CaptureFlow theo chuỗi frame), `PhotoCropBenchmarks`,
-        `PoseDetectorBenchmarks` (cần ảnh mẫu, tự bỏ qua nếu thiếu). Thêm `verify.sh --bench`.
-- Commit: theo từng nhóm (`Add ShotMode and guide frame table`, `Add FrameMatcher with tests`, `Add CaptureFlow state machine with tests`, …).
+1. **ShotMode** ✅ — `fullBody, halfBody, closeUp, couple, group`; `requiredPeople` (1,1,1,2,3), `scoresEveryone` (nhóm),
+   `coverage: BodyCoverage` (thay cho `requiredJoints`: `requiredJointGroups` + `boxJoints`, dựng một lần dạng static),
+   `guideFrame(for:)` theo bảng A.2. Nhãn/mô tả ở `DesignSystem/Styles/ShotMode+Style`. `CameraMode` v1 vẫn còn tới GĐ 4/8.
+2. **GuideFrame** ✅ — `rect` chuẩn hoá 0…1, `init(percentLeft:top:width:height:)`, `rect(in: CGSize)`.
+3. **PoseJoint** ✅ — thêm mắt, tai; `PoseDetector.detectAll` trả mọi người (nil = bỏ do throttle), bản ảnh tĩnh không
+   throttle cho benchmark; `detect` 1 người giữ làm LEGACY cho `CameraScreen` v1.
+4. **PreviewMapping** ✅ — như mô tả; `map(pose)` dùng `mapValues`. Lật ngang khi camera trước: tham số `mirrored`,
+   cần xác nhận trên máy (Vision với `.leftMirrored` có thể đã lật sẵn).
+5. **MatchResult / MoveDirection / TimerOption** ✅ — `MatchResult.empty`; `MoveDirection` theo toạ độ màn hình, `isLateral`;
+   `TimerOption` off/3/10 + `next`.
+6. **FrameMatcher** ✅ — theo A.3, chi tiết đã chốt trong code:
+   - người được đếm (`personCount`) khi có ≥ 4 khớp thấy được; kiểu 1 người chấm người **lớn nhất**, đôi chấm **2 người
+     lớn nhất** (bỏ người qua đường), nhóm chấm mọi người;
+   - điểm kích thước: dung sai ±12%, về 0 sau thêm 60%; điểm vị trí: dung sai 8% khung, về 0 sau thêm 50%;
+   - direction: `sizeRatio > 1.25` → `back`; điểm kích thước kém hơn → `closer`/`back`; còn lại trục lệch lớn nhất.
+     far có thể mang mũi tên ngang (người đủ to nhưng lệch xa) — hint "Dịch theo mũi tên" cho trường hợp đó.
+7. **MatchSmoother** ✅ — EMA α 0.35, perfect vào 90 / ra 85, giữ 0.3 s; frame none không kéo % (giữ % trong lúc chờ).
+8. **LightMeter** ✅ — như mô tả; frame thiếu EXIF giữ kết luận.
+9. **MatchState** ✅ — thuần, thêm `lowlight`; style ở `DesignSystem/Styles/MatchState+Style` (+ `GuideArrows`), giữ
+   `config` LEGACY (% cố định) cho view v1.
+10. **CaptureFlow** ✅ (`Features/Camera/CaptureFlow.swift`) — như mô tả, bổ sung:
+    - event `captureFailed`, `reviewOpened` (nút thư viện mở lại ảnh), `modeChanged`; effect `showSuggestGroup(personCount:)`;
+    - AUTO cần perfect giữ thêm 0.4 s (`autoArmDelay`) sau smoother; đóng Xem lại / chụp lỗi cũng chặn AUTO như HUỶ (D7);
+      rời perfect hay đổi kiểu chỉ dừng đếm, không chặn;
+    - "mất người" dựa vào `personCount == 0` (đôi thiếu 1 người không phải mất người); sheet đang hiện thì AUTO không đếm.
+11. **AppPhase** ✅ — `resolve(onboardingSeen:camera:permissionDeferred:replayingIntro:)`, `CameraAuthorization` thuần
+    ("Để sau" → denied; "Xem lại giới thiệu" → onboarding).
+12. **SaveErrorClassifier** ✅ — `SaveFailure.storageFull | notAuthorized | other`; Cocoa 640, POSIX ENOSPC, PhotoKit 3305 /
+    3310 / 3311 (so theo domain + số để file thuần; test trên iOS đối chiếu với `PHPhotosError`), đọc `NSUnderlyingErrorKey`;
+    `preflight(availableBytes:photoBytes:)` chừa 50 MB.
+13. **Tests** ✅ — `ShotModeTests` (gồm GuideFrame, BodyCoverage, TimerOption, MoveDirection), `PreviewMappingTests`,
+    `FrameMatcherTests` (23), `MatchSmootherTests`, `LightMeterTests`, `CaptureFlowTests` (23), `AppPhaseTests`,
+    `SaveErrorClassifierTests`, `AspectRatioCropTests` (đã chuyển khỏi `PoseMatcherTests`). Người giả: `Support/PoseFixtures`.
+14. **Benchmark** ✅ — 5 lớp trong `CameraAITests/Benchmarks/` + `BenchmarkSupport` (`measureStandard`, `assertAverage`
+    in dòng `[bench]`), `Fixtures/README.md`, `verify.sh --bench` → `build/verify/bench.txt`.
+    Lần đo đầu (Linux, debug) bắt được matcher dựng lại tập khớp mỗi lần gọi (5 người 0.53 ms > 0.2) → đã sửa:
+    matcher 0.010 / 0.019 / 0.045 ms (1 / 2 / 5 người), mapping 0.004 ms, chuỗi guidance 0.001 ms/frame.
+    Crop và Vision chỉ đo được trên Mac/simulator.
+15. **Thêm** — `scripts/test-pure-linux.sh`: gom file `// PURE` + test không cần iOS vào gói SwiftPM tạm, chạy bằng Docker.
+- Commit: `Add shot modes, guide frames and pure match models`, `Add frame matcher, preview mapping, smoother and light meter`,
+  `Add capture flow state machine with tests`, `Add app phase resolver and save error classifier`,
+  `Speed up the frame matcher and preview mapping`, `Add benchmarks and verify.sh --bench`, + docs.
+- Cần làm trên Mac: `verify.sh` (build + toàn bộ test) và `verify.sh --bench` (ghi số crop/simulator vào đây).
 
 ### GĐ 3 — Onboarding + quyền camera + điều hướng ⬜
 

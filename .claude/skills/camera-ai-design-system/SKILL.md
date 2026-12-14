@@ -83,6 +83,12 @@ DesignSystem/
     CapsuleButtonBody.swift   thân capsule dùng chung (đọc isEnabled, mờ khi disabled)
   Components/
     PrimaryButton, Eyebrow, IconBadge (vòng tròn icon minh hoạ), SheetHeader, SilhouetteShape/Figure
+  Styles/              Phần hiển thị của model THUẦN (model không import SwiftUI):
+    MatchState+Style.swift  color / lightColor / label / showsPercent / icon(direction:) /
+                            hint(direction:autoCapture:) → SpokenText / arrows(direction:) / kiểu viền khung
+                            (+ `config` LEGACY cho view v1, xoá ở GĐ 8)
+    ShotMode+Style.swift    label / detail
+    GuideArrows.swift       none / inward / single(MoveDirection)
 Core/
   Localization/L10n.swift     Common / Onboarding / ShotMode / Permission / PermissionDenied / Match /
                               Camera (Menu, Countdown, SuggestGroup, Lost, A11y) / Review / SaveError / Settings
@@ -97,7 +103,8 @@ Tên `AppLayout` / `Elevation` được chọn để tránh trùng `Layout` / `S
 
 - **Hai lớp màu:** view dùng `AppColor.*` (ngữ nghĩa), không dùng `Palette.*` trực tiếp.
 - **Màu theo độ khớp** chỉ lấy qua `MatchState+Style` (đọc `AppColor.Match` / `AppColor.Warning`),
-  không view nào tự chọn màu match.
+  không view nào tự chọn màu match. Icon, nhãn, hint, mũi tên, viền khung theo state cũng vậy — thêm
+  thuộc tính vào `MatchState+Style` chứ không `switch state` trong view.
 - **Không literal trong view:** cấm `Color(hex:)`, `Color.white.opacity(0.x)`, số trong
   `.font / .padding / .frame / cornerRadius / spacing / .shadow / .animation / .blur / lineWidth`,
   chuỗi SF Symbol, chuỗi tiếng Việt. Ngoại lệ: `0`, `.infinity`, `1` (hairline) và hằng số hình
