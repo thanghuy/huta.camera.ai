@@ -1,5 +1,7 @@
 import CoreGraphics
 
+// PURE — no UIKit / SwiftUI / AVFoundation / Vision imports (unit-tested).
+
 /// Photo aspect ratio. Drives both the viewfinder preview box and the post-capture
 /// crop. Persisted across launches (see CameraStore).
 enum AspectRatio: String, CaseIterable, Identifiable {
