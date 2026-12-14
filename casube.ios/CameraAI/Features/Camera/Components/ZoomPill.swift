@@ -14,7 +14,7 @@ struct ZoomPill: View {
             }
         }
         .padding(.horizontal, Spacing.s4)
-        .background(AppColor.Surface.overlay, in: Capsule())
+        .glassSurface(in: Capsule(), fallback: AppColor.Surface.overlay)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(L10n.Camera.A11y.zoom))
     }

@@ -15,14 +15,11 @@ enum Radius {
     // MARK: Semantic
     /// Onboarding progress dots.
     static let progressDot = xs
-    /// Aspect-ratio menu rows.
-    static let menuItem = sm
     /// Guide frame on the preview; 52pt list thumbnails.
     static let guideFrame = md
     static let listThumbnail = md
-    /// Camera preview box; floating menus.
+    /// Camera preview box.
     static let viewfinder = lg
-    static let menu = lg
     /// List rows, 58pt shot-mode thumbnails, status pill.
     static let row = xl
     static let modeThumbnail = xl

@@ -28,12 +28,18 @@ struct ModeList: View {
             selection = mode
         } label: {
             HStack(spacing: AppLayout.CameraLandscape.modeLabelGap) {
-                ModeThumbnail(mode: mode, size: Sizes.Thumbnail.landscape, cornerRadius: Radius.landscapeThumbnail)
+                ModeThumbnail(
+                    mode: mode,
+                    size: Sizes.Thumbnail.landscape,
+                    cornerRadius: Radius.landscapeThumbnail,
+                    isGlass: true,
+                    tint: isSelected ? AppColor.Accent.tintStrong : nil,
+                    figureOpacity: isSelected ? 1 : Opacity.unselectedMode
+                )
                     .overlay {
                         RoundedRectangle(cornerRadius: Radius.landscapeThumbnail, style: .continuous)
                             .strokeBorder(isSelected ? AppColor.Accent.base : Color.clear, lineWidth: Sizes.Stroke.selected)
                     }
-                    .opacity(isSelected ? 1 : Opacity.unselectedMode)
                 Text(mode.label)
                     .textStyle(.control)
                     .foregroundStyle(isSelected ? AppColor.Accent.base : AppColor.Text.secondary)

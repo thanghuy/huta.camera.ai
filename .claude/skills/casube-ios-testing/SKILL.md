@@ -48,7 +48,7 @@ for comparison. Output (screenshots + build logs) lands in `casube.ios/build/ver
 (gitignored). Prefer this; the manual steps below are for one-off checks and troubleshooting.
 
 `verify.sh` shoots the v2 screen list of section 3 of `docs/plan-new-flow-v2.md` (`after-*.png`): onboarding
-1/2/3, permission, denied, camera × five match states, both menus, AUTO off + perfect, timer 10s, group 16:9,
+1/2/3, permission, denied, camera × five match states, AUTO off + perfect, timer 10s, group 16:9,
 countdown, review unsaved/saved, storage-full dialog, lost sheet, group suggestion, landscape left/right, English
 (onboarding, camera, review) and Increase Contrast (via `simctl ui … increase_contrast`; skipped if that simctl
 lacks it). Each shot reinstalls the app, so persisted settings from one launch never leak into the next.
@@ -65,7 +65,7 @@ builds the screen — check `RootView` for what exists right now.
 | `--onboarding-page 1\|2\|3` | Open onboarding on that page | 3 |
 | `--match-state none\|far\|close\|perfect\|lowlight` | Override the displayed match state | v1 (+lowlight in 2) |
 | `--mode fullBody\|halfBody\|closeUp\|couple\|group`, `--ratio 4:3\|16:9\|1:1` | Shot mode / aspect ratio | 4 |
-| `--menu more\|ratio`, `--grid` | Open a top-bar menu / show the grid | 4 |
+| `--more-sheet`, `--grid` | Open the landscape "…" sheet (with `--landscape`) / show the grid | 4 |
 | `--auto on\|off`, `--timer 0\|3\|10` | AUTO pill / self-timer (persisted, like tapping them) | 8 |
 | `--countdown auto\|timer` | Countdown overlay, held on its first number (never captures) | 5 |
 | `--review unsaved\|saved`, `--save-error storage\|auth` | Open Review with a placeholder photo / error dialog | 5 |
@@ -207,8 +207,8 @@ trim it to what changed. Core items:
 7. Nobody in frame for 10s → lost sheet. Voice guidance speaks in the selected language.
 8. Rotate left and right → landscape layout turns with the phone (status bar hidden, notch side padded); lying the
    phone flat keeps the layout. Preview upright on back and front camera (front mirrored), guide frame and % still
-   work sideways, arrows point the right way; photo saved upright, landscape, cropped to the ratio; "…" menu opens
-   beside the tools; flip the camera while sideways and the preview stays upright.
+   work sideways, arrows point the right way; photo saved upright, landscape, cropped to the ratio; "…" opens the
+   bottom sheet (upright it is the system menu: toggles keep it open, VoiceOver reads on/off); flip the camera while sideways and the preview stays upright.
 9. English, Increase Contrast, Reduce Motion, large Dynamic Type don't break layouts.
 
 The user runs from Xcode (needs their signing team; `DEVELOPMENT_TEAM` is

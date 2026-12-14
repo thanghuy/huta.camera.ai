@@ -106,11 +106,4 @@ enum Sizes {
         static let height: CGFloat = 14
         static let minWidth: CGFloat = 16
     }
-
-    enum Menu {
-        /// Aspect-ratio menu.
-        static let ratioMinWidth: CGFloat = 120
-        /// "…" menu.
-        static let moreWidth: CGFloat = 236
-    }
 }

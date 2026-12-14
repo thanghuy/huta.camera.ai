@@ -65,8 +65,8 @@ struct CameraScreen: View {
             }
         }
         .onChange(of: store.orientation) { _, orientation in
-            // The ratio menu has no button sideways; menus reopen where the layout puts them.
-            store.openMenu = nil
+            // The "…" sheet only lives in the landscape layout.
+            if !orientation.isLandscape { store.isMoreSheetOpen = false }
             pipeline?.setOrientation(orientation)
         }
         .onChange(of: store.zoom) { _, zoom in pipeline?.controller.setZoom(zoom) }
@@ -110,7 +110,6 @@ struct CameraScreen: View {
                 .padding(.bottom, Spacing.s4)
             #endif
         }
-        .overlay { menus(landscapeInsets: nil) }
         .overlay { lostSheet() }
     }
 
@@ -123,7 +122,7 @@ struct CameraScreen: View {
             CameraLandscapeLayout(insets: insets, onFlip: flipCamera) {
                 preview
             }
-            .overlay { menus(landscapeInsets: insets) }
+            .overlay { moreSheet }
             .overlay { lostSheet(maxWidth: AppLayout.CameraLandscape.sheetMaxWidth) }
             .frame(width: proxy.size.height, height: proxy.size.width)
             .ignoresSafeArea()
@@ -221,41 +220,24 @@ struct CameraScreen: View {
         #endif
     }
 
-    // MARK: - Menus
+    // MARK: - Sheets
 
-    /// The open menu over a tap-catcher that closes it: under the top bar, or sideways
-    /// (`landscapeInsets` given) beside the tool column.
-    @ViewBuilder
-    private func menus(landscapeInsets insets: EdgeInsets?) -> some View {
-        if let menu = store.openMenu {
-            Color.clear
-                .contentShape(Rectangle())
-                .onTapGesture { closeMenu() }
-                .accessibilityAction(.escape) { closeMenu() }
-                .overlay(alignment: menu == .more ? .topLeading : .topTrailing) {
-                    Group {
-                        switch menu {
-                        case .more: MoreMenu()
-                        case .aspectRatio: AspectRatioMenu()
-                        }
-                    }
-                    .padding(menuPadding(landscapeInsets: insets))
-                }
-                .transition(.opacity)
+    /// "…" options sideways: scrim (tap to close) + bottom sheet inside the turned layout.
+    /// Upright the "…" button is a system `Menu` (`MoreMenu`).
+    private var moreSheet: some View {
+        ZStack(alignment: .bottom) {
+            if store.isMoreSheetOpen {
+                AppColor.Overlay.scrim
+                    .ignoresSafeArea()
+                    .onTapGesture { store.isMoreSheetOpen = false }
+                    .accessibilityHidden(true)
+                    .transition(.opacity)
+                MoreSheet()
+                    .frame(maxWidth: AppLayout.CameraLandscape.sheetMaxWidth)
+                    .transition(reduceMotion ? .opacity : .move(edge: .bottom))
+            }
         }
-    }
-
-    private func menuPadding(landscapeInsets insets: EdgeInsets?) -> EdgeInsets {
-        guard let insets else {
-            let edge = AppLayout.Camera.menuEdge
-            return EdgeInsets(top: Sizes.topBar, leading: edge, bottom: 0, trailing: edge)
-        }
-        return EdgeInsets(
-            top: insets.top + AppLayout.CameraLandscape.menuTop,
-            leading: insets.leading + AppLayout.CameraLandscape.toolColumn,
-            bottom: 0,
-            trailing: 0
-        )
+        .animation(frameAnimation, value: store.isMoreSheetOpen)
     }
 
     /// "Chưa thấy ai trong khung": scrim + bottom sheet over the whole camera. Sideways
@@ -276,10 +258,6 @@ struct CameraScreen: View {
             }
         }
         .animation(frameAnimation, value: store.isLostShown)
-    }
-
-    private func closeMenu() {
-        withAnimation(Motion.fade) { store.openMenu = nil }
     }
 
     // MARK: - Camera

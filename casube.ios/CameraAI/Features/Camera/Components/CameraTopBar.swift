@@ -12,22 +12,9 @@ struct CameraTopBar: View {
             CameraTool(.more)
             Spacer(minLength: 0)
             CameraTool(.autoCapture)
-            ratioPill
+            AspectRatioMenu()
         }
         .padding(.horizontal, AppLayout.Camera.topBarHorizontal)
         .frame(height: Sizes.topBar)
-    }
-
-    private var ratioPill: some View {
-        let isOpen = store.openMenu == .aspectRatio
-        return CameraPill(foreground: AppColor.Accent.base) {
-            withAnimation(Motion.fade) { store.toggleMenu(.aspectRatio) }
-        } label: {
-            Text(verbatim: store.aspectRatio.rawValue)
-            Image(systemName: Icon.chevronDown)
-                .iconStyle(.chevron)
-                .rotationEffect(.degrees(isOpen ? 180 : 0))
-        }
-        .accessibilityLabel(Text(L10n.Camera.A11y.aspectRatio(store.aspectRatio.rawValue)))
     }
 }

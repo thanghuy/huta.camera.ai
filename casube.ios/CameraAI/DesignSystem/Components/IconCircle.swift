@@ -6,12 +6,19 @@ struct IconCircle: View {
     let systemName: String
     var tint: Color = AppColor.Text.primary
     var fill: Color = AppColor.Control.fill
+    /// Liquid Glass instead of the flat fill (camera controls). A non-default `fill`
+    /// (menu open) tints the glass.
+    var isGlass = false
 
     var body: some View {
-        Image(systemName: systemName)
+        let face = Image(systemName: systemName)
             .iconStyle(.topBar)
             .foregroundStyle(tint)
             .frame(width: Sizes.iconButton, height: Sizes.iconButton)
-            .background(fill, in: Circle())
+        if isGlass {
+            face.glassSurface(in: Circle(), tint: fill == AppColor.Control.fill ? nil : fill, fallback: fill)
+        } else {
+            face.background(fill, in: Circle())
+        }
     }
 }

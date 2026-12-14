@@ -97,7 +97,8 @@ final class CameraStore {
 
     // MARK: Presentation
 
-    var openMenu: CameraMenu?
+    /// The "…" options sheet, only sideways (upright they are a system `Menu`).
+    var isMoreSheetOpen = false
     var isSettingsOpen = false {
         // A countdown must not capture behind a sheet.
         didSet { if isSettingsOpen { send(.cancelTapped) } }
@@ -165,10 +166,6 @@ final class CameraStore {
     }
 
     // MARK: Actions
-
-    func toggleMenu(_ menu: CameraMenu) {
-        openMenu = openMenu == menu ? nil : menu
-    }
 
     func apply(_ output: CameraPipeline.Output) {
         if matchResult != output.match { matchResult = output.match }

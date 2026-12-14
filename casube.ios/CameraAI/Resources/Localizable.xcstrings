@@ -890,6 +890,16 @@
         }
       }
     },
+    "Tỉ lệ khung hình": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aspect ratio"
+          }
+        }
+      }
+    },
     "Tỉ lệ khung hình %@": {
       "localizations": {
         "en": {

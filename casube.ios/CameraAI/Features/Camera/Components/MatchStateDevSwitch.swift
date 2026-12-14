@@ -7,27 +7,30 @@ struct MatchStateDevSwitch: View {
     @Binding var manualState: MatchState?
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: Spacing.s6) {
-                chip(L10n.Match.Dev.ai, isSelected: manualState == nil) { manualState = nil }
-                ForEach(MatchState.allCases) { state in
-                    chip(state.devLabel, isSelected: manualState == state) { manualState = state }
+        ScrollView(.horizontal) {
+            GlassGroup {
+                HStack(spacing: Spacing.s6) {
+                    chip(L10n.Match.Dev.ai, isSelected: manualState == nil) { manualState = nil }
+                    ForEach(MatchState.allCases) { state in
+                        chip(state.devLabel, isSelected: manualState == state) { manualState = state }
+                    }
                 }
             }
-            .padding(.horizontal, AppLayout.Screen.gutter)
         }
+        .scrollIndicators(.hidden)
+        .contentMargins(.horizontal, AppLayout.Screen.gutter, for: .scrollContent)
     }
 
     private func chip(_ label: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(verbatim: label)
                 .textStyle(.badge)
-                .foregroundStyle(isSelected ? AppColor.Accent.on : AppColor.Text.secondary)
-                .padding(.horizontal, Spacing.s10)
-                .frame(minHeight: Sizes.Button.small)
-                .background(isSelected ? AppColor.Accent.base : AppColor.Control.fill, in: Capsule())
+                .foregroundStyle(isSelected ? AppColor.Accent.on : AppColor.Text.primary)
         }
-        .buttonStyle(.plain)
+        .glassButtonStyle(isProminent: isSelected)
+        .buttonBorderShape(.capsule)
+        .tint(isSelected ? AppColor.Accent.base : nil)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 #endif

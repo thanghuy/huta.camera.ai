@@ -13,8 +13,8 @@ struct CameraSideButton<Content: View>: View {
         } label: {
             content
                 .frame(width: Sizes.sideButton, height: Sizes.sideButton)
-                .background(AppColor.Control.fillStrong)
                 .clipShape(Circle())
+                .glassSurface(in: Circle(), fallback: AppColor.Control.fillStrong)
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)

@@ -27,8 +27,6 @@ enum AppLayout {
         /// Viewfinder box margin: sides / top and bottom.
         static let viewfinderHorizontal = Spacing.s12
         static let viewfinderVertical = Spacing.s2
-        /// Floating menus: distance from the screen edge.
-        static let menuEdge = Spacing.s12
         /// Status pill below the top of the preview.
         static let statusPillTop = Spacing.s10
         /// Zoom pill from the preview's bottom-left corner.
@@ -41,10 +39,6 @@ enum AppLayout {
         static let modeStripHorizontal = Spacing.s12
         /// Shot-mode items visible across the strip; the selected one sits in the middle.
         static let modeStripVisibleItems = 5
-        /// Finger travel before a swipe on the strip changes the mode (design: 30).
-        static let modeSwipeThreshold = Spacing.s32
-        /// How many copies of the five modes the endless strip lays out.
-        static let modeStripCopies = 7
         /// Shutter row padding (top / bottom); sides use `Screen.wide`.
         static let shutterRowTop = Spacing.s4
         static let shutterRowBottom = Spacing.s16
@@ -96,9 +90,7 @@ enum AppLayout {
         static let viewfinderPadding = Spacing.s4
         /// Smallest margin at the screen ends when the safe area gives none.
         static let minimumInset = Spacing.s20
-        /// "…" menu from the top of the screen.
-        static let menuTop = Spacing.s12
-        /// The "mất người" sheet stays as wide as the 16:9 preview box.
+        /// The "mất người" and "…" sheets stay as wide as the 16:9 preview box.
         static let sheetMaxWidth: CGFloat = 480
     }
 
@@ -148,7 +140,7 @@ enum AppLayout {
         static let bottom = Spacing.s24
     }
 
-    /// Language sheet rows.
+    /// Grouped rows of the language sheet and the landscape "…" sheet.
     enum Settings {
         /// Section caption above the grouped rows.
         static let sectionTop = Spacing.s16

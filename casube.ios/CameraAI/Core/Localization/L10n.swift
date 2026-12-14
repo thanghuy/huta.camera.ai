@@ -156,6 +156,10 @@ enum L10n {
 
     enum Camera {
         enum Menu {
+            /// Title of the "…" options: the sheet sideways (VoiceOver label of the button).
+            static let title = A11y.more
+            /// Label of the ratio picker in the ratio menu.
+            static let aspectRatio: LocalizedStringKey = "Tỉ lệ khung hình"
             static let grid: LocalizedStringKey = "Lưới"
             static let voice: LocalizedStringKey = "Hướng dẫn bằng giọng nói"
             static let language = Settings.language

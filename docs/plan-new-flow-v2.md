@@ -226,7 +226,7 @@ Ghi chú khi làm:
 
 1. [x] `CameraStore`: bỏ pose/library/`CameraMode`; `shotMode`, `aspectRatio`, `preferences: CameraPreferences`
        (AUTO, hẹn giờ, flash, lưới, giọng nói — JSON trong UserDefaults), `zoom` + `capabilities` (→ `zoomOptions`),
-       `matchResult`, `isLowLight`, `openMenu: CameraMenu?`, `isSettingsOpen`, `isGuideReplayOpen`, `lastPhoto`;
+       `matchResult`, `isLowLight`, `isMoreSheetOpen` (chỉ khi ngang), `isSettingsOpen`, `isGuideReplayOpen`, `lastPhoto`;
        `displayMatch` / `displayMatchState` (DEBUG override → thiếu sáng D5 → AI), `hint`.
 2. [x] `CameraPipeline`: `CameraController` + `PoseDetector` + `PreviewMapping` + `FrameMatcher` + `MatchSmoother` + `LightMeter`
        trên video queue; mode/tỉ lệ đọc qua lock (đổi → smoother reset); đẩy `Output{match, isLowLight}` lên main chỉ khi đổi.
@@ -234,14 +234,14 @@ Ghi chú khi làm:
        (camera trước, flash, ultra-wide) báo qua `onCapabilitiesChange`, `onFrameDropped`; chụp vẫn trả `UIImage`.
 4. [x] `PoseDetector`: chỉ còn `detectAll` (bỏ `detect` 1 người).
 5. [x] UI (phụ lục A.1): `CameraTopBar` (`IconCircleButton` flash/hẹn giờ + `TimerBadge`/"…", `CameraPill` AUTO/tỉ lệ),
-       `MenuCard` + `MenuRow`, `MoreMenu` (Lưới, Giọng nói, Ngôn ngữ, Xem lại hướng dẫn → onboarding fullScreenCover),
-       `AspectRatioMenu`, `Viewfinder`, `GuideMask`, `GridOverlay`, `GuideFrameOverlay` + `MatchArrows`, `StatusPill`,
+       `MoreMenu` (`Menu` chuẩn: `Toggle` Lưới, Giọng nói; `Button` Ngôn ngữ, Xem lại hướng dẫn → onboarding fullScreenCover),
+       `AspectRatioMenu` (`Menu` + `Picker`), `Viewfinder`, `GuideMask`, `GridOverlay`, `GuideFrameOverlay` + `MatchArrows`, `StatusPill`,
        `ZoomPill`, `ModeCarousel`, `ShutterButton`, `CameraSideButton`, `ShutterRow`.
 6. [x] Xoá khỏi màn **và xoá file** (đưa lên từ GĐ 8 vì thành code chết): `MatchBadge`, `SavedToast`, `Scanline`, `CornerBrackets`,
        `ModeSelector`, `ZoomSelector`, `DirectionArrows`, `AspectRatioButton`, `Features/PoseLibrary`, `Features/PhotoLibrary`
        (Q6), `ReferencePose`, `PoseCategory`, `PoseDifficulty`, `CameraMode`, `PoseMatcher` + `PoseMatcherTests`,
        `SilhouetteFigure`, `MatchState.config`.
-7. [x] DEBUG: `--match-state`, `--mode`, `--ratio`, `--menu more|ratio`, `--grid`, `--perf`.
+7. [x] DEBUG: `--match-state`, `--mode`, `--ratio`, `--more-sheet` (với `--landscape`), `--grid`, `--perf`.
 8. [x] Hiệu năng (mục 2b): `PipelineSignpost` (OSSignposter: `frame`, `detect`, `map+match`, event `first preview frame`),
        `PerfStats` (thuần: avg / p95 / lần phát hiện mỗi giây / frame bị bỏ) + `PerfOverlay` DEBUG `--perf`.
 
@@ -253,8 +253,9 @@ Ghi chú khi làm:
 - Mũi tên "Tiến lại gần" theo **file design**: 4 mũi tên nằm trong khung, chỉ ra phía các cạnh (plan ghi "hướng vào").
   Mũi tên đơn (close) nằm giữa cạnh theo hướng cần dịch, nhún 5pt (`PhaseAnimator`; Reduce Motion → đứng yên).
 - Mặt nạ: `.ultraThinMaterial` + đen 80% (không đặt được blur 16 lên preview layer). Nhãn trạng thái none màu trắng (design).
-- Dải kiểu chụp: 7 bản sao × 5 kiểu, vuốt > 30pt mới đổi, thả tay → trượt rồi nhảy về bản giữa (không animation);
-  VoiceOver: một phần tử adjustable.
+- Dải kiểu chụp: `ScrollView(.horizontal)` chuẩn — `.scrollTargetBehavior(.viewAligned)`, `.scrollPosition(id:anchor: .center)`,
+  lề nội dung 2 mục mỗi bên để mục chọn nằm giữa, `.sensoryFeedback(.selection)`. **Không còn cuộn vô tận** (2026-12-14, thay bản
+  7 bản sao × 5 kiểu + DragGesture): 5 mục, nảy ở hai đầu như dải chế độ của Camera iOS. VoiceOver: một phần tử adjustable.
 - `Zoom` rút còn 0.5 / 1× / 2; 0.5 chỉ hiện khi có ultra-wide và không phải camera trước (thuần, có test).
 - Sheet Ngôn ngữ, `SheetHeader`, `sheetChrome` chuyển sang nền tối `surface-raised` (mở từ màn camera tối).
 - Thêm chuỗi "Đóng" (VoiceOver nút × của sheet) + bản `en`.
@@ -365,10 +366,10 @@ Ghi chú khi làm GĐ 7:
   khung mới "mượn" lại layer, không gắn layer thứ hai vào session. Góc xoay của kết nối preview = `captureRotationAngle` (bù lại góc xoay
   layout); áp lại mỗi khi camera được cấu hình / lật (`store.cameraRevision`) vì kết nối preview là kết nối mới.
 - Safe area: layout ngang bỏ qua safe area và nhận safe area đã xoay (trái = cạnh trên màn khi xoay trái); hai đầu tối thiểu 20 (design).
-  Thanh trạng thái ẩn khi ngang. Menu "…" mở cạnh cột công cụ; menu đang mở đóng khi xoay. Sheet "mất người" rộng tối đa 480, căn giữa.
+  Thanh trạng thái ẩn khi ngang. Nút "…" mở `MoreSheet` (sheet dưới, vẽ trong layout đã xoay, rộng tối đa 480) vì app khoá dọc nên `Menu` hệ thống sẽ hiện nghiêng; sheet đóng khi về dọc. Sheet "mất người" rộng tối đa 480, căn giữa.
 - Chuyển dọc ↔ ngang: crossfade (`Motion.fade`, hợp Reduce Motion). Xem lại / Cài đặt / Xem lại hướng dẫn vẫn dọc (ảnh ngang hiển thị
   nằm ngang trong màn Xem lại). Dev switch `MatchStateDevSwitch` chỉ có ở màn dọc.
-- Token mới: `AppLayout.CameraLandscape` (cột 56/128/104, khoảng cách 2/4/6/8/28, đệm khung ngắm 4, tối thiểu 20, menu 12,
+- Token mới: `AppLayout.CameraLandscape` (cột 56/128/104, khoảng cách 2/4/6/8/28, đệm khung ngắm 4, tối thiểu 20,
   sheet 480), `Sizes.Thumbnail.landscape` 32, `Radius.landscapeThumbnail` (sm 8, design 7), `Radius.landscapeModeRow` (md 10).
   Cột chụp design cách 26 → 28 (thang chung).
 
@@ -429,8 +430,8 @@ Mục tiêu: chấm điểm theo thời gian thực không làm giật preview, 
 **Benchmark** (`verify.sh --bench`): các test ở mục 2b; trên máy thật thêm số liệu signpost + overlay `--perf`.
 
 **Screenshot simulator** (`verify.sh`, cờ DEBUG): onboarding 1/2/3, permission, denied, camera × {none, far, close, perfect, lowlight},
-menu tỉ lệ, menu "…", AUTO tắt + perfect, hẹn giờ 10s, nhóm 16:9, đếm ngược, review chưa lưu, đã lưu, bộ nhớ đầy, mất người, gợi ý nhóm,
-màn ngang, tiếng Anh (`-AppleLanguages (en)`), Increase Contrast.
+AUTO tắt + perfect, hẹn giờ 10s, nhóm 16:9, đếm ngược, review chưa lưu, đã lưu, bộ nhớ đầy, mất người, gợi ý nhóm,
+màn ngang, sheet "…" khi ngang, tiếng Anh (`-AppleLanguages (en)`), Increase Contrast.
 
 **Checklist máy thật** (Camera + Vision không chạy trên simulator):
 1. Lần đầu mở: đủ 3 trang → Permission → cho phép → Camera. Từ chối → Denied → Mở Cài đặt → bật → quay lại app tự vào Camera.
@@ -586,3 +587,22 @@ Thư viện ảnh · Đổi camera · Chụp ảnh · Chụp ảnh, đã khớp 
 
 **Lỗi lưu**: Bộ nhớ đầy, chưa lưu được ảnh · Máy không còn đủ dung lượng. Xoá bớt ảnh hoặc video rồi thử lại. Ảnh này vẫn được giữ ở đây. ·
 THỬ LẠI · Để sau · (D12) Chưa có quyền lưu ảnh · Cho phép Camera.AI thêm ảnh vào thư viện trong Cài đặt rồi thử lại. · MỞ CÀI ĐẶT.
+
+### Menu chuẩn SwiftUI (2026-12-14)
+
+- Menu tỉ lệ và menu "…" trước đây tự dựng (overlay + lớp chạm-để-đóng, `MenuCard`/`MenuRow`, `store.openMenu`). Đổi sang
+  control chuẩn: tỉ lệ = `Menu` + `Picker(.inline)` (dấu check hệ thống); "…" = `Menu` với `Section` `Toggle` Lưới/Giọng nói
+  (`.menuActionDismissBehavior(.disabled)`) + `Button` Ngôn ngữ/Xem lại hướng dẫn; `.menuOrder(.fixed)`.
+- Chấp nhận lệch design v2: menu hệ thống (kính mờ, SF, check bên phải) thay nền `surface-raised`, Barlow, dòng tô accent.
+- Màn ngang: nút "…" mở `MoreSheet` vẽ trong layout xoay (giống sheet "mất người").
+- Đã xoá `CameraMenu`, `MenuCard`, `MenuRow`, `Sizes.Menu`, `Radius.menu/menuItem`, `Elevation.popover`,
+  `AppLayout.Camera.menuEdge`, `AppLayout.CameraLandscape.menuTop`, cờ `--menu`.
+- Dải chip DEBUG `MatchStateDevSwitch`: `.scrollIndicators(.hidden)` + `.contentMargins` thay `showsIndicators:` (soft-deprecated) và padding.
+- Menu hệ thống không mở được bằng code → screenshot không chụp được; kiểm tay trên simulator/máy thật (VoiceOver đọc trạng thái
+  Toggle/Picker, Dynamic Type lớn, menu mở đúng chỗ dưới nút).
+- Liquid Glass (iOS 26+, 2026-12-14): ô kiểu chụp (dải dọc + danh sách ngang) dùng `glassSurface` (`glassEffect` `.interactive()`,
+  ô đang chọn tint accent), chip DEBUG dùng `.buttonStyle(.glass/.glassProminent)`; gom trong `GlassGroup` (`GlassEffectContainer`).
+  iOS 18 giữ nền đặc. Thu nhỏ ô chưa chọn bằng kích thước, không `scaleEffect` (kính lệch với nội dung). Onboarding giữ nền đặc.
+- Liquid Glass mở rộng cho các nút camera: flash, hẹn giờ, "…" (`IconCircle(isGlass:)`), pill AUTO/tỉ lệ (`CameraPillFace`),
+  thanh zoom, thư viện/đổi camera (`CameraSideButton`). Nút chụp giữ vẽ riêng (vòng màu theo `MatchState`). Thanh trên
+  **không** gom `GlassEffectContainer`: pill dính nhau và badge hẹn giờ bị kính che. Màn Xem lại, sheet giữ nền đặc.

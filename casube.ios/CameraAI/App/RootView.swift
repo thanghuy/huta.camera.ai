@@ -118,7 +118,7 @@ struct RootView: View {
     /// - `--onboarding-page 1|2|3`
     /// - `--match-state none|far|close|perfect|lowlight` (same as the dev switch)
     /// - `--mode fullBody|halfBody|closeUp|couple|group`, `--ratio 4:3|16:9|1:1`
-    /// - `--menu more|ratio`, `--grid`, `--perf`
+    /// - `--more-sheet`: the "…" sheet (only drawn sideways, with `--landscape`), `--grid`, `--perf`
     /// - `--auto on|off`, `--timer 0|3|10`: the AUTO pill and self-timer (persisted, like tapping them)
     /// - `--countdown auto|timer`: the countdown card, held on its first number (no capture)
     /// - `--review unsaved|saved`, `--save-error storage|auth`: the review screen with a
@@ -145,11 +145,7 @@ struct RootView: View {
         }
         if let raw = value(after: "--mode"), let mode = ShotMode(rawValue: raw) { store.shotMode = mode }
         if let raw = value(after: "--ratio"), let ratio = AspectRatio(rawValue: raw) { store.aspectRatio = ratio }
-        switch value(after: "--menu") {
-        case "more": store.openMenu = .more
-        case "ratio": store.openMenu = .aspectRatio
-        default: break
-        }
+        if args.contains("--more-sheet") { store.isMoreSheetOpen = true }
         if args.contains("--grid") { store.preferences.grid = true }
         if args.contains("--perf") { store.showsPerf = true }
         switch value(after: "--auto") {

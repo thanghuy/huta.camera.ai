@@ -77,8 +77,6 @@ shoot "$APP" after-denied --phase denied
 for state in "${STATES[@]}"; do
     shoot "$APP" "after-camera-$state" --camera --match-state "$state"
 done
-shoot "$APP" after-menu-ratio --camera --menu ratio
-shoot "$APP" after-menu-more --camera --menu more
 shoot "$APP" after-auto-off-perfect --camera --auto off --match-state perfect
 shoot "$APP" after-timer-10 --camera --timer 10 --match-state close
 shoot "$APP" after-group-16x9 --camera --mode group --ratio 16:9 --match-state close --grid
@@ -90,6 +88,7 @@ shoot "$APP" after-lost --lost
 shoot "$APP" after-suggest-group --people 3 --mode halfBody
 shoot "$APP" after-landscape --landscape --mode group --ratio 16:9 --match-state close
 shoot "$APP" after-landscape-right --landscape right --match-state far
+shoot "$APP" after-landscape-more --landscape --more-sheet
 shoot "$APP" after-en-onboarding-1 --onboarding-page 1 -AppleLanguages "(en)"
 shoot "$APP" after-en-camera --camera --match-state close -AppleLanguages "(en)"
 shoot "$APP" after-en-review --review unsaved -AppleLanguages "(en)"

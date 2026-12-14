@@ -8,12 +8,13 @@ struct IconCircleButton<Badge: View>: View {
     let label: LocalizedStringKey
     var tint: Color = AppColor.Text.primary
     var fill: Color = AppColor.Control.fill
+    var isGlass = false
     let action: () -> Void
     @ViewBuilder var badge: Badge
 
     var body: some View {
         Button(action: action) {
-            IconCircle(systemName: systemName, tint: tint, fill: fill)
+            IconCircle(systemName: systemName, tint: tint, fill: fill, isGlass: isGlass)
                 .overlay(alignment: .bottomTrailing) {
                     badge.alignmentGuide(.trailing) { $0[.trailing] - Spacing.s4 }
                         .alignmentGuide(.bottom) { $0[.bottom] - Spacing.s4 }
@@ -32,8 +33,11 @@ extension IconCircleButton where Badge == EmptyView {
         label: LocalizedStringKey,
         tint: Color = AppColor.Text.primary,
         fill: Color = AppColor.Control.fill,
+        isGlass: Bool = false,
         action: @escaping () -> Void
     ) {
-        self.init(systemName: systemName, label: label, tint: tint, fill: fill, action: action) { EmptyView() }
+        self.init(systemName: systemName, label: label, tint: tint, fill: fill, isGlass: isGlass, action: action) {
+            EmptyView()
+        }
     }
 }

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Named drop shadows. Apply with `.elevation(.popover)`.
+/// Named drop shadows. Apply with `.elevation(.toast)`.
 /// CSS `0 8px 24px` ≈ SwiftUI `radius: 12, y: 8` (SwiftUI radius ≈ half the CSS blur).
 /// Thin rings that design specs list next to shadows (toast accent ring, card ring,
 /// selected-row inset, match glow) are strokes, drawn by the component with
@@ -14,8 +14,6 @@ struct Elevation {
 }
 
 extension Elevation {
-    /// Floating menus (aspect ratio, "…").
-    static let popover = Elevation(color: AppColor.Overlay.shadow, radius: 12, y: 8)
     /// Hint toast over the preview.
     static let toast = Elevation(color: AppColor.Overlay.shadow, radius: 12, y: 8)
     /// Guide arrow on the frame edge (CSS `drop-shadow(0 0 3px)`).

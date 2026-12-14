@@ -1,43 +1,30 @@
 import SwiftUI
 
-/// 4:3 / 16:9 / 1:1 under the ratio pill; the selected row is filled with the accent.
-/// Picking a ratio closes the menu; the preview box and guide frame animate to it.
+/// The ratio pill ("4:3 ⌄") of the top bar: a system pull-down `Menu` holding a `Picker`
+/// of 4:3 / 16:9 / 1:1. The system draws the checkmark on the current ratio and closes
+/// the menu when one is picked; the preview box and guide frame animate to it.
 struct AspectRatioMenu: View {
     @Environment(CameraStore.self) private var store
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        MenuCard {
-            ForEach(AspectRatio.allCases) { ratio in
-                row(ratio)
+        @Bindable var store = store
+        Menu {
+            Picker(L10n.Camera.Menu.aspectRatio, selection: $store.aspectRatio) {
+                ForEach(AspectRatio.allCases) { ratio in
+                    Text(verbatim: ratio.rawValue).tag(ratio)
+                }
             }
-        }
-        .frame(minWidth: Sizes.Menu.ratioMinWidth)
-        .fixedSize()
-    }
-
-    private func row(_ ratio: AspectRatio) -> some View {
-        let isSelected = store.aspectRatio == ratio
-        return Button {
-            withAnimation(Motion.resolve(Motion.frame, reduceMotion: reduceMotion)) {
-                store.aspectRatio = ratio
-            }
-            withAnimation(Motion.fade) { store.openMenu = nil }
+            .pickerStyle(.inline)
         } label: {
-            Text(verbatim: ratio.rawValue)
-                .textStyle(.control)
-                .foregroundStyle(isSelected ? AppColor.Accent.on : AppColor.Text.primary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, Spacing.s16)
-                .frame(minHeight: Sizes.menuItem)
-                .background(
-                    isSelected ? AppColor.Accent.base : Color.clear,
-                    in: RoundedRectangle(cornerRadius: Radius.menuItem, style: .continuous)
-                )
-                .contentShape(Rectangle())
+            CameraPillFace(foreground: AppColor.Accent.base) {
+                Text(verbatim: store.aspectRatio.rawValue)
+                Image(systemName: Icon.chevronDown)
+                    .iconStyle(.chevron)
+            }
         }
+        .menuStyle(.button)
         .buttonStyle(.plain)
-        .accessibilityLabel(Text(L10n.Camera.A11y.aspectRatio(ratio.rawValue)))
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .menuOrder(.fixed)
+        .accessibilityLabel(Text(L10n.Camera.A11y.aspectRatio(store.aspectRatio.rawValue)))
     }
 }

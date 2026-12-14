@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// One of the camera's tools: flash, timer, "…" or the AUTO pill. The portrait top bar
+/// One of the camera's tools: flash, timer, "…" (`MoreMenu`, or `MoreSheet` sideways) or the AUTO pill. The portrait top bar
 /// lays them out in a row, the landscape tool column in a column.
 struct CameraTool: View {
     enum Kind {
@@ -32,7 +32,8 @@ struct CameraTool: View {
         return IconCircleButton(
             systemName: isOn ? Icon.flashOn : Icon.flashOff,
             label: L10n.Camera.A11y.flash,
-            tint: flashTint(isOn: isOn)
+            tint: flashTint(isOn: isOn),
+            isGlass: true
         ) {
             store.preferences.flash.toggle()
         }
@@ -50,7 +51,8 @@ struct CameraTool: View {
         return IconCircleButton(
             systemName: Icon.timer,
             label: L10n.Camera.A11y.timer,
-            tint: timer == .off ? AppColor.Text.primary : AppColor.Accent.base
+            tint: timer == .off ? AppColor.Text.primary : AppColor.Accent.base,
+            isGlass: true
         ) {
             store.preferences.timer = timer.next
         } badge: {
@@ -59,14 +61,21 @@ struct CameraTool: View {
         .accessibilityValue(timer == .off ? Text(verbatim: "") : Text(L10n.Camera.timerBadge(timer.seconds)))
     }
 
+    /// Upright: the system menu. Sideways: opens `MoreSheet` inside the turned layout.
+    @ViewBuilder
     private var moreButton: some View {
-        let isOpen = store.openMenu == .more
-        return IconCircleButton(
-            systemName: Icon.more,
-            label: L10n.Camera.A11y.more,
-            fill: isOpen ? AppColor.Control.fillActive : AppColor.Control.fill
-        ) {
-            withAnimation(Motion.fade) { store.toggleMenu(.more) }
+        if store.isLandscape {
+            let isOpen = store.isMoreSheetOpen
+            IconCircleButton(
+                systemName: Icon.more,
+                label: L10n.Camera.A11y.more,
+                fill: isOpen ? AppColor.Control.fillActive : AppColor.Control.fill,
+                isGlass: true
+            ) {
+                store.isMoreSheetOpen.toggle()
+            }
+        } else {
+            MoreMenu()
         }
     }
 

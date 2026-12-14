@@ -40,9 +40,9 @@ App/                      CameraAIApp (entry, đăng ký font), RootView (router
 Features/                 Mỗi màn/tính năng một thư mục: Screen + state + component riêng
   Onboarding/             OnboardingFlow (3 trang) + Components/
   Permission/             PermissionScreen, PermissionDeniedScreen + Components/
-  Camera/                 CameraScreen, CameraLandscapeLayout, CameraStore (@Observable), CameraMenu,
+  Camera/                 CameraScreen, CameraLandscapeLayout, CameraStore (@Observable),
                           CameraPipeline (nối services ↔ store), CaptureFlow (THUẦN)
-    Components/           CameraTopBar, CameraTool, CameraPill, TimerBadge, MenuCard/MenuRow, MoreMenu, AspectRatioMenu,
+    Components/           CameraTopBar, CameraTool, CameraPill, CameraPillFace, TimerBadge, MoreMenu (Menu chuẩn), MoreSheet (ngang), AspectRatioMenu (Menu + Picker),
                           Viewfinder, GuideMask, GuideFrameOverlay, GridOverlay, MatchArrows, ZoomPill,
                           ModeCarousel, ModeList (ngang), ShutterRow, ShutterButton, CameraSideButton, CountdownOverlay,
                           LostSheet, SuggestGroupToast, CameraPreview, MatchStateDevSwitch + PerfOverlay (DEBUG), ...
@@ -153,20 +153,11 @@ thì token là nguồn sự thật.
   - GĐ 6 — sheet "mất người", toast gợi ý Nhóm, giọng nói (`SpeechPacer` thuần + `VoiceGuide`), `--lost` / `--people`:
     xong.
   - GĐ 7 — màn ngang (`CameraLandscapeLayout` xoay theo hướng máy, giữ tỉ lệ đã chọn, khung căn ngang suy từ bảng 1:1,
-<<<<<<< Updated upstream
     ảnh + Vision theo hướng máy, một preview layer dùng chung, `--landscape`): xong (chưa build; 119 unit test + 9 benchmark
     thuần pass trên Linux).
   - GĐ 8 — dọn dẹp: xong. Đã xoá hết token/chuỗi `LEGACY` v1 (và key thừa trong `Localizable.xcstrings`);
     `Gradients` chỉ còn vòng conic nút chụp; `verify.sh` chụp đủ danh sách màn ở mục 3 của plan.
-  - **Còn lại:** build + unit test + screenshot trên Mac (`casube.ios/scripts/verify.sh`, `verify.sh --bench`) — chưa
-    lần nào build được trong Xcode, nên lần build đầu có thể còn lỗi compile; sau đó chạy checklist máy thật (mục 3 của plan).
+  - Menu chuẩn SwiftUI: menu tỉ lệ = `Menu` + `Picker`, menu "…" = `Menu` + `Toggle`/`Button` khi dọc; khi ngang nút "…"
+    mở `MoreSheet` vẽ trong layout đã xoay (menu hệ thống sẽ hiện theo hướng dọc). Đã bỏ `CameraMenu`, `MenuCard`, `MenuRow`.
+  - **Còn lại:** screenshot trên Mac (`casube.ios/scripts/verify.sh`) và checklist máy thật (mục 3 của plan).
 - **Design system dạng const (v1)**: GĐ A–C xong; GĐ D (build/test/screenshot trên Mac) gộp vào việc build-verify ở trên.
-=======
-    ảnh + Vision theo hướng máy, một preview layer dùng chung, `--landscape`): xong.
-  - GĐ 8 — dọn dẹp: chưa làm.
-  - Cho tới khi GĐ 8 xong, còn **phần cũ (v1)**: token/chuỗi đánh dấu `LEGACY` (Gradients, `Sizes.Silhouette`,
-    `L10n.PoseLibrary`/`Mode`, …). Code v1 (thư viện dáng, `CameraMode`, `PoseMatcher`, component camera cũ) đã xoá ở GĐ 4.
-    Đừng dùng lại token/chuỗi LEGACY.
-- **Design system dạng const (v1)**: GĐ A–C xong; GĐ D: build + test trên Mac đã qua, screenshot chưa làm.
-  Gộp vào việc build-verify của plan v2.
->>>>>>> Stashed changes
