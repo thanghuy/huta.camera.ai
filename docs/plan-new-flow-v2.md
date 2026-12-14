@@ -331,14 +331,44 @@ Ghi chú khi làm GĐ 6:
 - DEBUG `--lost` báo cho flow là đã 10s không thấy ai (hiện sheet ngay); `--people <n>` ghi đè số người flow thấy
   (≥ 3 ở kiểu khác Nhóm → toast sau 1.5s). Cả hai tự vào màn camera.
 
-### GĐ 7 — Màn ngang ⬜
+### GĐ 7 — Màn ngang ✅ (chưa build)
 
-1. [ ] `DeviceOrientationObserver` (`UIDevice.orientationDidChangeNotification`, bỏ qua faceUp/faceDown).
-2. [ ] `CameraLandscapeLayout` (design 20, 844×390): cột trái = thanh công cụ dọc; giữa = preview 16:9 480×270 + pill;
-       danh sách kiểu chụp dọc; cột phải = shutter/flip/gallery. Xoay theo D10 (app khoá dọc).
-3. [ ] Ảnh chụp + orientation cho Vision theo hướng máy (`AVCaptureDevice.RotationCoordinator` / `videoRotationAngle`).
-4. [ ] DEBUG: `--landscape`.
-- Commit: `Add landscape camera layout`.
+1. [x] Theo dõi hướng máy: `CameraScreen` `.task` nghe `UIDevice.orientationDidChangeNotification` →
+       `DeviceOrientation.resolve` (THUẦN): úp ngửa / lật ngược / không rõ giữ hướng cũ → `store.deviceOrientation`.
+2. [x] `CameraLandscapeLayout` (design 20, 844×390): cột công cụ 56 (flash · hẹn giờ · "…" · AUTO, `CameraTool` dùng chung
+       với `CameraTopBar`) · khung ngắm nằm ngang · `ModeList` 128 · cột chụp 104 (`ShutterRow(axis: .vertical)`: lật · chụp · thư viện,
+       cách 28). Vẽ ở kích thước cao × rộng của màn rồi xoay (`layoutRotationDegrees`); app vẫn khoá dọc (D10).
+3. [x] Ảnh + Vision theo hướng máy: `videoRotationAngle` của kết nối ảnh = `captureRotationAngle` (dọc 90, trái 0, phải 180);
+       Vision: sau `.right/.up/.down`, trước `.leftMirrored/.downMirrored/.upMirrored`.
+4. [x] DEBUG: `--landscape [left|right]` (mặc định `left`, tự vào camera).
+- Commit: `Add landscape geometry for guide frames and preview mapping`, `Add landscape camera layout that turns with the phone`.
+
+Ghi chú khi làm GĐ 7:
+- Design chỉ có màn ngang Nhóm 16:9. Quyết định: **giữ tỉ lệ đã chọn** (khung ngắm nằm ngang: 4:3 → 4:3 ngang, 16:9 → 16:9 ngang,
+  1:1 giữ nguyên), **không có nút tỉ lệ** ở màn ngang (như design; đổi tỉ lệ thì cầm dọc). Khung căn ngang **suy từ bảng dọc 1:1**:
+  giữ `top` / `height` và hình dáng khung (tỉ lệ rộng/cao theo điểm) → `width = width₁:₁ ÷ (dài/ngắn)`, căn giữa.
+  Riêng Nhóm 16:9 dùng đúng số design (12 / 16 / 76 / 64). Hàm `ShotMode.guideFrame(for:isLandscape:)` — đổi bảng ở đây.
+
+  | Kiểu (left/top/width/height %) | 4:3 ngang | 16:9 ngang | 1:1 |
+  |---|---|---|---|
+  | Toàn thân | 37.25 / 12 / 25.5 / 78 | 40.44 / 12 / 19.13 / 78 | như dọc |
+  | Nửa người | 29 / 14 / 42 / 70 | 34.25 / 14 / 31.5 / 70 | như dọc |
+  | Cận cảnh | 30.5 / 16 / 39 / 56 | 35.38 / 16 / 29.25 / 56 | như dọc |
+  | Đôi | 21.5 / 14 / 57 / 72 | 28.63 / 14 / 42.75 / 72 | như dọc |
+  | Nhóm | 17 / 22 / 66 / 56 | **12 / 16 / 76 / 64** (design) | như dọc |
+
+- `PreviewMapping(ratio:isLandscape:)`: buffer dựng thẳng lúc ngang là 4:3 **nằm** (`landscapeSourceAspect` 4/3), hộp xem trước
+  rộng/cao = `AspectRatio.boxRatio(isLandscape:)`. Đổi hướng → pipeline tăng `generation` (bộ làm mượt chạy lại từ đầu).
+- Chỉ có **một** `AVCaptureVideoPreviewLayer` (`CameraPreview.LayerView` giữ trong `@State` của `CameraScreen`): khi chuyển dọc ↔ ngang
+  khung mới "mượn" lại layer, không gắn layer thứ hai vào session. Góc xoay của kết nối preview = `captureRotationAngle` (bù lại góc xoay
+  layout); áp lại mỗi khi camera được cấu hình / lật (`store.cameraRevision`) vì kết nối preview là kết nối mới.
+- Safe area: layout ngang bỏ qua safe area và nhận safe area đã xoay (trái = cạnh trên màn khi xoay trái); hai đầu tối thiểu 20 (design).
+  Thanh trạng thái ẩn khi ngang. Menu "…" mở cạnh cột công cụ; menu đang mở đóng khi xoay. Sheet "mất người" rộng tối đa 480, căn giữa.
+- Chuyển dọc ↔ ngang: crossfade (`Motion.fade`, hợp Reduce Motion). Xem lại / Cài đặt / Xem lại hướng dẫn vẫn dọc (ảnh ngang hiển thị
+  nằm ngang trong màn Xem lại). Dev switch `MatchStateDevSwitch` chỉ có ở màn dọc.
+- Token mới: `AppLayout.CameraLandscape` (cột 56/128/104, khoảng cách 2/4/6/8/28, đệm khung ngắm 4, tối thiểu 20, menu 12,
+  sheet 480), `Sizes.Thumbnail.landscape` 32, `Radius.landscapeThumbnail` (sm 8, design 7), `Radius.landscapeModeRow` (md 10).
+  Cột chụp design cách 26 → 28 (thang chung).
 
 ### GĐ 8 — Dọn dẹp + rà soát ⬜
 

@@ -151,6 +151,22 @@ khác) → `SaveErrorDialog` ("THỬ LẠI" hoặc "MỞ CÀI ĐẶT" + "Để s
 "CHIA SẺ" và nút header dùng `PhotoShareLink` (`CapturedPhoto: Transferable`, JPEG). Đóng Review → `reviewClosed`
 (D7) → chạy lại camera. Nút thư viện ở camera chỉ mở lại ảnh vừa chụp **trong phiên**, đúng trạng thái đã lưu/chưa (Q6).
 
+## Màn ngang (GĐ 7)
+
+App khoá dọc (D10). `CameraScreen` nghe `UIDevice.orientationDidChangeNotification` → `DeviceOrientation.resolve`
+(THUẦN: úp ngửa / lật ngược giữ hướng cũ) → `store.deviceOrientation`; `store.orientation` (DEBUG `--landscape` ghi đè).
+Ngang: `CameraLandscapeLayout` vẽ ở cao × rộng của màn rồi `rotationEffect(layoutRotationDegrees)` (trái +90, phải −90),
+safe area được xoay tay. Công cụ dùng chung với thanh dọc qua `CameraTool`; `ModeList` (cột kiểu chụp); `ShutterRow(axis: .vertical)`.
+- **Giữ tỉ lệ đã chọn**, khung ngắm nằm ngang (`AspectRatio.boxRatio(isLandscape:)`); không có nút tỉ lệ khi ngang.
+- Khung căn ngang `ShotMode.guideFrame(for:isLandscape:)`: suy từ khung 1:1 (giữ top/height, width ÷ dài/ngắn, căn giữa);
+  Nhóm 16:9 theo design. Bảng ở plan GĐ 7.
+- `PreviewMapping(ratio:isLandscape:)`: buffer dựng thẳng là 4:3 nằm. Đổi hướng → pipeline tăng generation.
+- Camera: `captureRotationAngle` (dọc 90 / trái 0 / phải 180) cho kết nối ảnh và kết nối preview (bù góc xoay layout);
+  Vision sau `.right/.up/.down`, trước `.leftMirrored/.downMirrored/.upMirrored` (`CameraController.frameOrientation`).
+- Một `AVCaptureVideoPreviewLayer` duy nhất (`CameraPreview.LayerView` trong `@State`), khung dọc/ngang mượn lại;
+  góc áp lại theo `store.cameraRevision` (camera cấu hình / lật tạo kết nối preview mới).
+- Xem lại / Cài đặt / Xem lại hướng dẫn vẫn dọc.
+
 ## Model khác
 
 - `ShotMode`: 5 kiểu; `requiredPeople`, `scoresEveryone` (nhóm), `coverage: BodyCoverage`, và
@@ -180,7 +196,8 @@ Danh sách đầy đủ Q1–Q8, D1–D13 ở mục 0 của `docs/plan-new-flow-
 - Không thư viện dáng mẫu; thumbnail kiểu chụp vẽ bằng `ModeThumbnail` / `ModeFiguresShape` (từ `SilhouetteShape`),
   không dùng ảnh.
 - Ảnh không tự lưu. Màn Xem lại là bắt buộc.
-- App khoá dọc (không sửa pbxproj); màn ngang = xoay layout camera theo `UIDevice.orientation`.
+- App khoá dọc (không sửa pbxproj); màn ngang = xoay layout camera theo `UIDevice.orientation`; giữ tỉ lệ đã chọn,
+  không có nút tỉ lệ khi ngang.
 - Nhóm chỉ cần ≥ 3 người; không có "4/5 người" (không biết số người mong muốn).
 - Chuỗi ngoài design chỉ có: "Lùi ra xa một chút" (người quá to so với khung) và hộp thoại
   "Chưa có quyền lưu ảnh".

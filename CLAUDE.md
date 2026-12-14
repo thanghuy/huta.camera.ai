@@ -42,15 +42,16 @@ Features/                 Mỗi màn/tính năng một thư mục: Screen + stat
   Permission/             PermissionScreen, PermissionDeniedScreen + Components/
   Camera/                 CameraScreen, CameraLandscapeLayout, CameraStore (@Observable), CameraMenu,
                           CameraPipeline (nối services ↔ store), CaptureFlow (THUẦN)
-    Components/           CameraTopBar, CameraPill, TimerBadge, MenuCard/MenuRow, MoreMenu, AspectRatioMenu,
+    Components/           CameraTopBar, CameraTool, CameraPill, TimerBadge, MenuCard/MenuRow, MoreMenu, AspectRatioMenu,
                           Viewfinder, GuideMask, GuideFrameOverlay, GridOverlay, MatchArrows, ZoomPill,
-                          ModeCarousel, ShutterRow, ShutterButton, CameraSideButton, CountdownOverlay,
+                          ModeCarousel, ModeList (ngang), ShutterRow, ShutterButton, CameraSideButton, CountdownOverlay,
                           LostSheet, SuggestGroupToast, CameraPreview, MatchStateDevSwitch + PerfOverlay (DEBUG), ...
   Review/                 ReviewScreen (xem lại, lưu, chia sẻ, lỗi lưu), CapturedPhoto (+Transferable, +Sample DEBUG)
     Components/           ReviewHeader, ReviewMatchPill, SavedPill, ReviewActions, PhotoShareLink, SaveErrorDialog
   Settings/               SettingsSheet (chọn ngôn ngữ), AppLanguage
 Models/                   ShotMode, BodyCoverage, GuideFrame, AspectRatio, Zoom, MatchState, MatchResult,
-                          MoveDirection, TimerOption, PoseSnapshot (+ PoseJoint), CameraPreferences (đều THUẦN)
+                          MoveDirection, TimerOption, PoseSnapshot (+ PoseJoint), CameraPreferences,
+                          DeviceOrientation (đều THUẦN)
 Services/
   Camera/                 CameraController (session, zoom, flip, flash, chụp, độ sáng) + CameraFrame,
                           CameraCapabilities, CameraPermission, PhotoSaver, SaveErrorClassifier (THUẦN), StorageChecker
@@ -109,7 +110,7 @@ thì token là nguồn sự thật.
    `store.displayMatchState` (đã gộp thiếu sáng + DEBUG override), không đọc kết quả AI trực tiếp.
 4. **File THUẦN không import UIKit/AVFoundation/Vision/SwiftUI** để test được không cần thiết bị:
    `Models/{PoseSnapshot, ShotMode, BodyCoverage, GuideFrame, MatchState, MatchResult, MoveDirection,
-   TimerOption, AspectRatio, Zoom, CameraPreferences}`, `DesignSystem/Styles/GuideArrows`, `App/AppPhase`,
+   TimerOption, AspectRatio, Zoom, CameraPreferences, DeviceOrientation}`, `DesignSystem/Styles/GuideArrows`, `App/AppPhase`,
    `Features/Camera/CaptureFlow`, `Services/Guidance/{FrameMatcher, PreviewMapping, MatchSmoother,
    LightMeter, SpeechPacer}`, `Services/Camera/SaveErrorClassifier`, `Services/Diagnostics/PerfStats`. Dòng đầu file ghi `// PURE …` (script Linux tìm
    theo dấu này). Thời gian truyền vào dưới dạng tham số (`now`), không gọi `Date()` bên trong.
@@ -148,7 +149,10 @@ thì token là nguồn sự thật.
     (kiểm dung lượng, hộp thoại bộ nhớ đầy / chưa có quyền), chia sẻ, nút thư viện mở lại ảnh: xong (chưa build).
   - GĐ 6 — sheet "mất người", toast gợi ý Nhóm, giọng nói (`SpeechPacer` thuần + `VoiceGuide`), `--lost` / `--people`:
     xong (chưa build; 106 unit test + 9 benchmark thuần pass trên Linux).
-  - GĐ 7–8 — màn ngang, dọn dẹp: chưa làm.
+  - GĐ 7 — màn ngang (`CameraLandscapeLayout` xoay theo hướng máy, giữ tỉ lệ đã chọn, khung căn ngang suy từ bảng 1:1,
+    ảnh + Vision theo hướng máy, một preview layer dùng chung, `--landscape`): xong (chưa build; 119 unit test + 9 benchmark
+    thuần pass trên Linux).
+  - GĐ 8 — dọn dẹp: chưa làm.
   - Cho tới khi GĐ 8 xong, còn **phần cũ (v1)**: token/chuỗi đánh dấu `LEGACY` (Gradients, `Sizes.Silhouette`,
     `L10n.PoseLibrary`/`Mode`, …). Code v1 (thư viện dáng, `CameraMode`, `PoseMatcher`, component camera cũ) đã xoá ở GĐ 4.
     Đừng dùng lại token/chuỗi LEGACY.

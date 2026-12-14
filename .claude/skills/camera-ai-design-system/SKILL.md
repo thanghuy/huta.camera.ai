@@ -27,6 +27,7 @@ Nguồn giá trị:
 |---|---|
 | v1: token dạng const + L10n + chuyển view (GĐ A–C cũ) | xong — chưa build-verify trên Mac |
 | v2: dựng token theo design mới (GĐ 1 của plan) | xong — chưa build-verify trên Mac |
+| v2: token màn ngang (`AppLayout.CameraLandscape`, `Sizes.Thumbnail.landscape`, `Radius.landscape*`, GĐ 7) | xong — chưa build-verify trên Mac |
 | v2: xoá token LEGACY, Inter, Gradients thừa (GĐ 8 của plan) | chưa làm |
 
 Trong lúc chuyển đổi, token v1 mà view cũ còn dùng được giữ lại và đánh dấu `// LEGACY – xoá ở GĐ 8`

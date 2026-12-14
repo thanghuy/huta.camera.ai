@@ -68,12 +68,13 @@ builds the screen — check `RootView` for what exists right now.
 | `--countdown auto\|timer` | Countdown overlay, held on its first number (never captures) | 5 |
 | `--review unsaved\|saved`, `--save-error storage\|auth` | Open Review with a placeholder photo / error dialog | 5 |
 | `--lost`, `--people <n>` | Lost-subject sheet / fake person count (group suggestion) | 6 |
-| `--landscape` | Force the landscape camera layout | 7 |
+| `--landscape [left\|right]` | Pin the landscape camera layout (`left` = top of the phone on the left, design 20) | 7 |
 | `--perf` | Pipeline performance overlay: avg / p95 ms, detections/s, dropped frames (device) | 4 |
 
 `--grid` writes the grid preference (it persists, like toggling it in the "…" menu); so does
-`--countdown` for AUTO / timer. `--countdown`, `--review`, `--save-error`, `--lost` and `--people` open the
-camera on their own. `--lost` shows the sheet at once (the flow is told 10 s have passed); `--people 3` shows the
+`--countdown` for AUTO / timer. `--countdown`, `--review`, `--save-error`, `--lost`, `--people` and `--landscape`
+open the camera on their own. A simulator does not rotate the layout for `--landscape` screenshots: the
+screenshot is portrait-shaped with the layout turned (as on a phone held sideways). `--lost` shows the sheet at once (the flow is told 10 s have passed); `--people 3` shows the
 group toast after 1.5 s in any non-group mode. Simulator
 screenshots of the v2 camera: e.g. `--camera --match-state close --mode halfBody --ratio 16:9 --grid`.
 
@@ -113,7 +114,7 @@ is normal noise.
 - The prime test surface is the PURE files listed in rule 4 of `CLAUDE.md`
   (`FrameMatcher`, `PreviewMapping`, `MatchSmoother`, `LightMeter`, `SpeechPacer`, `CaptureFlow`,
   `AppPhase`, `SaveErrorClassifier`, `ShotMode`/`GuideFrame`/`BodyCoverage`, `AspectRatio`,
-  `PoseSnapshot`). Keep them free of UIKit/AVFoundation/Vision/SwiftUI imports and keep the
+  `DeviceOrientation`, `PoseSnapshot`). Keep them free of UIKit/AVFoundation/Vision/SwiftUI imports and keep the
   `// PURE` header line (the Linux script finds them by it). Each pure type is covered by a
   `<Type>Tests.swift` (small models share `ShotModeTests`).
 - Time-based logic (`CaptureFlow`, `MatchSmoother`, `LightMeter`) takes `now: TimeInterval`
@@ -202,7 +203,10 @@ trim it to what changed. Core items:
 5. Couple (2 people) / group (≥ 3) score; 3 people in another mode → group suggestion.
 6. Dark room → low-light state; flash works on the back camera; front camera hides flash and 0.5.
 7. Nobody in frame for 10s → lost sheet. Voice guidance speaks in the selected language.
-8. Rotate to landscape → landscape layout; landscape photos saved upright.
+8. Rotate left and right → landscape layout turns with the phone (status bar hidden, notch side padded); lying the
+   phone flat keeps the layout. Preview upright on back and front camera (front mirrored), guide frame and % still
+   work sideways, arrows point the right way; photo saved upright, landscape, cropped to the ratio; "…" menu opens
+   beside the tools; flip the camera while sideways and the preview stays upright.
 9. English, Increase Contrast, Reduce Motion, large Dynamic Type don't break layouts.
 
 The user runs from Xcode (needs their signing team; `DEVELOPMENT_TEAM` is
