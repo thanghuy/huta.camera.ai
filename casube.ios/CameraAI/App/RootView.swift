@@ -117,6 +117,8 @@ struct RootView: View {
     /// - `--phase onboarding|permission|denied|camera` (`--camera` = `--phase camera`)
     /// - `--onboarding-page 1|2|3`
     /// - `--match-state none|far|close|perfect|lowlight` (same as the dev switch)
+    /// - `--mode fullBody|halfBody|closeUp|couple|group`, `--ratio 4:3|16:9|1:1`
+    /// - `--menu more|ratio`, `--grid`, `--perf`
     private func applyLaunchArguments() {
         let args = CommandLine.arguments
         func value(after flag: String) -> String? {
@@ -133,6 +135,15 @@ struct RootView: View {
         if let raw = value(after: "--match-state"), let state = MatchState(rawValue: raw) {
             store.manualMatchState = state
         }
+        if let raw = value(after: "--mode"), let mode = ShotMode(rawValue: raw) { store.shotMode = mode }
+        if let raw = value(after: "--ratio"), let ratio = AspectRatio(rawValue: raw) { store.aspectRatio = ratio }
+        switch value(after: "--menu") {
+        case "more": store.openMenu = .more
+        case "ratio": store.openMenu = .aspectRatio
+        default: break
+        }
+        if args.contains("--grid") { store.preferences.grid = true }
+        if args.contains("--perf") { store.showsPerf = true }
     }
     #endif
 }

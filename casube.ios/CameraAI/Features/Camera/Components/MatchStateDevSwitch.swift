@@ -1,36 +1,31 @@
 #if DEBUG
 import SwiftUI
 
-/// DEBUG-only strip to force a match state and eyeball all four visual states.
-/// "AI" returns control to the real pipeline (M4). Not compiled into Release.
+/// DEBUG-only strip under the shutter row to force a match state on a device.
+/// "AI" hands control back to the pipeline. Not compiled into Release.
 struct MatchStateDevSwitch: View {
     @Binding var manualState: MatchState?
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: Spacing.sm) {
-                chip(label: L10n.Match.Dev.ai, isSelected: manualState == nil) { manualState = nil }
+            HStack(spacing: Spacing.s6) {
+                chip(L10n.Match.Dev.ai, isSelected: manualState == nil) { manualState = nil }
                 ForEach(MatchState.allCases) { state in
-                    chip(label: state.devLabel, isSelected: manualState == state) {
-                        manualState = state
-                    }
+                    chip(state.devLabel, isSelected: manualState == state) { manualState = state }
                 }
             }
-            .padding(.horizontal, AppLayout.Camera.controlsHorizontal)
+            .padding(.horizontal, AppLayout.Screen.gutter)
         }
     }
 
-    private func chip(label: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
+    private func chip(_ label: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(verbatim: label)
-                .textStyle(.caption)
-                .foregroundStyle(isSelected ? AppColor.Foreground.onInk : AppColor.Foreground.primary)
-                .padding(.vertical, Spacing.md)
-                .padding(.horizontal, Spacing.lg)
-                .background(
-                    isSelected ? AppColor.Surface.chipSelected : AppColor.Surface.chip,
-                    in: Capsule()
-                )
+                .textStyle(.badge)
+                .foregroundStyle(isSelected ? AppColor.Accent.on : AppColor.Text.secondary)
+                .padding(.horizontal, Spacing.s10)
+                .frame(minHeight: Sizes.Button.small)
+                .background(isSelected ? AppColor.Accent.base : AppColor.Control.fill, in: Capsule())
         }
         .buttonStyle(.plain)
     }

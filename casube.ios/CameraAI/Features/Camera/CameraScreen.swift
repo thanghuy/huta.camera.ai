@@ -1,277 +1,200 @@
 import SwiftUI
 import UIKit
 
-/// Frame 04 — live pose camera: permission gate, viewfinder + AI overlay,
-/// zoom/aspect/mode controls, pose library, shutter → crop → save.
+/// The camera (portrait): top bar, preview box with the guide frame, shot-mode strip,
+/// shutter row. `RootView` shows it only with camera access.
+///
+/// GĐ 4: the shutter captures, crops to the ratio and saves straight away; AUTO capture,
+/// the countdown and the review screen (where saving moves to) arrive in GĐ 5.
 struct CameraScreen: View {
     @Environment(CameraStore.self) private var store
-
-    private enum Permission {
-        case checking, granted, denied
-    }
-
-    @State private var permission: Permission = .checking
-    @State private var controller = CameraController()
-    @State private var detector = PoseDetector()
-    @State private var toastDismissTask: Task<Void, Never>?
+    @Environment(\.locale) private var locale
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var pipeline: CameraPipeline?
 
     var body: some View {
         @Bindable var store = store
-        ZStack {
-            AppColor.Surface.camera.ignoresSafeArea()
+        VStack(spacing: 0) {
+            CameraTopBar()
 
-            VStack(spacing: 0) {
-                topBar
-
-                Viewfinder(
-                    state: store.displayMatchState,
-                    mode: store.mode,
-                    aspectRatio: store.aspectRatio
-                ) {
-                    viewfinderContent
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .padding(AppLayout.Camera.viewfinderPadding)
-
-                ZoomSelector(zoom: $store.zoom)
-                    .padding(.bottom, Spacing.xl)
-
-                actionRow
-                    .padding(.top, Spacing.xs)
-                    .padding(.horizontal, AppLayout.Camera.actionRowHorizontal)
-                    .padding(.bottom, Spacing.lg)
-
-                ModeSelector(mode: $store.mode) {
-                    store.isPoseLibraryOpen = true
-                }
-                .padding(.horizontal, AppLayout.Camera.controlsHorizontal)
-                .padding(.bottom, Spacing.md)
-
-                #if DEBUG
-                MatchStateDevSwitch(manualState: $store.manualMatchState)
-                    .padding(.bottom, Spacing.sm)
-                #endif
+            Viewfinder(aspectRatio: store.aspectRatio) {
+                preview
             }
+            .animation(frameAnimation, value: store.aspectRatio)
 
-            if store.showSavedToast {
-                SavedToast()
-                    .frame(maxHeight: .infinity, alignment: .bottom)
-                    .padding(.bottom, AppLayout.Camera.toastBottom)
-            }
+            ModeCarousel(selection: $store.shotMode)
+                .padding(.horizontal, AppLayout.Camera.modeStripHorizontal)
+                .padding(.top, AppLayout.Camera.modeStripTop)
+                .padding(.bottom, AppLayout.Camera.modeStripBottom)
+
+            ShutterRow(
+                state: store.displayMatchState,
+                lastPhoto: store.lastPhoto,
+                onOpenGallery: nil,
+                onShutter: capture,
+                onFlip: { pipeline?.controller.flip() }
+            )
+
+            #if DEBUG
+            MatchStateDevSwitch(manualState: $store.manualMatchState)
+                .padding(.bottom, Spacing.s4)
+            #endif
         }
+        .background(AppColor.Surface.base.ignoresSafeArea())
+        .overlay { menus }
         .preferredColorScheme(.dark)
-        // Tap-outside closes the aspect popup; keyed as overlay so it sits above all chrome.
-        .overlay {
-            if store.isAspectMenuOpen {
-                Color.clear
-                    .contentShape(Rectangle())
-                    .onTapGesture {
-                        withAnimation(Motion.menu) { store.isAspectMenuOpen = false }
-                    }
-                    .overlay(alignment: .topTrailing) {
-                        AspectRatioMenu(aspectRatio: $store.aspectRatio, isMenuOpen: $store.isAspectMenuOpen)
-                            .padding(.top, AppLayout.Camera.aspectMenuTop)
-                            .padding(.trailing, AppLayout.Camera.aspectMenuTrailing)
-                    }
-            }
-        }
-        .sheet(isPresented: $store.isPoseLibraryOpen) {
-            PoseLibrarySheet().environment(store)
-        }
-        .sheet(isPresented: $store.isPhotoLibraryOpen) {
-            PhotoLibrarySheet()
-        }
         .sheet(isPresented: $store.isSettingsOpen) {
             SettingsSheet()
+                .environment(\.locale, locale)
         }
-        .task { await startCamera() }
-        .onDisappear { controller.stop() }
-        .onChange(of: store.zoom) { _, newZoom in
-            controller.setZoom(newZoom)
+        .fullScreenCover(isPresented: $store.isGuideReplayOpen) {
+            OnboardingFlow { store.isGuideReplayOpen = false }
+                .environment(store)
+                .environment(\.locale, locale)
         }
-        .onChange(of: store.mode) { _, newMode in
-            if newMode == .nhom { store.matchState = .none }
+        .onAppear(perform: startCamera)
+        .onDisappear { pipeline?.stop() }
+        // The camera pauses while the guide is replayed full screen.
+        .onChange(of: store.isGuideReplayOpen) { _, isOpen in
+            if isOpen { pipeline?.stop() } else { startCamera() }
         }
-        .animation(Motion.fade, value: store.showSavedToast)
+        .onChange(of: store.zoom) { _, zoom in pipeline?.controller.setZoom(zoom) }
+        .onChange(of: store.preferences.flash) { _, isOn in pipeline?.controller.setFlash(isOn) }
+        .onChange(of: store.shotMode) { _, mode in pipeline?.configure(mode: mode, ratio: store.aspectRatio) }
+        .onChange(of: store.aspectRatio) { _, ratio in pipeline?.configure(mode: store.shotMode, ratio: ratio) }
+        #if DEBUG
+        // `--perf` may be applied after the pipeline was created.
+        .onChange(of: store.showsPerf) { _, isOn in pipeline?.setMeasuresPerformance(isOn) }
+        #endif
     }
 
-    // MARK: - Sections
+    // MARK: - Preview
 
-    private var topBar: some View {
-        HStack {
-            HStack(spacing: Spacing.xl) {
-                Image(systemName: Icon.flash)
-                    .iconStyle(.toolbar)
-                    .foregroundStyle(AppColor.Foreground.accent)
-                Image(systemName: Icon.gridToggle)
-                    .iconStyle(.toolbar)
-                    .foregroundStyle(AppColor.Foreground.accent)
-                Button {
-                    store.isSettingsOpen = true
-                } label: {
-                    Image(systemName: Icon.settings)
-                        .iconStyle(.toolbar)
-                        .foregroundStyle(AppColor.Foreground.accent)
-                        // Grow the hit area toward the HIG target without shifting the layout.
-                        .contentShape(Rectangle().inset(by: -Spacing.lg))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text(L10n.Camera.settingsButton))
-            }
-            Spacer()
-            HStack(spacing: Spacing.md) {
-                HStack(spacing: Spacing.sm) {
-                    Image(systemName: Icon.layers)
-                        .iconStyle(.inline)
-                        .foregroundStyle(AppColor.Foreground.onDark)
-                    Text(verbatim: L10n.Camera.layerCountPlaceholder)
-                        .textStyle(.label)
-                        .foregroundStyle(AppColor.Foreground.onDark)
-                }
-                .padding(.vertical, Spacing.sm)
-                .padding(.horizontal, Spacing.md)
-                .background(AppColor.Overlay.controlFill, in: RoundedRectangle(cornerRadius: Radius.control))
-
-                AspectRatioButton(
-                    aspectRatio: Bindable(store).aspectRatio,
-                    isMenuOpen: Bindable(store).isAspectMenuOpen
-                )
-            }
-        }
-        .padding(.horizontal, AppLayout.Camera.topBarHorizontal)
-        .padding(.top, AppLayout.Camera.topBarTop)
+    private var frameAnimation: Animation {
+        Motion.resolve(Motion.frame, reduceMotion: reduceMotion)
     }
 
+    private var preview: some View {
+        @Bindable var store = store
+        let match = store.displayMatch
+        let guide = store.shotMode.guideFrame(for: store.aspectRatio).rect
+        return ZStack {
+            if let pipeline {
+                CameraPreview(session: pipeline.controller.session)
+            }
+            GuideMask(frame: guide)
+            if store.preferences.grid {
+                GridOverlay()
+            }
+            GuideFrameOverlay(frame: guide, state: match.state, direction: match.direction)
+        }
+        .animation(frameAnimation, value: guide)
+        .animation(Motion.fade, value: match.state)
+        .overlay(alignment: .top) {
+            StatusPill(
+                state: match.state,
+                percent: match.percent,
+                direction: match.direction,
+                hint: store.hint.text
+            )
+            .padding(.top, AppLayout.Camera.statusPillTop)
+            .animation(Motion.fade, value: match.state)
+        }
+        .overlay(alignment: .bottomLeading) {
+            ZoomPill(options: store.zoomOptions, selection: $store.zoom)
+                .padding(AppLayout.Camera.zoomInset)
+        }
+        #if DEBUG
+        .overlay(alignment: .topLeading) {
+            if store.showsPerf {
+                PerfOverlay(stats: store.perfStats)
+                    .padding(AppLayout.Camera.zoomInset)
+            }
+        }
+        #endif
+    }
+
+    // MARK: - Menus
+
+    /// The open menu under the top bar, over a tap-catcher that closes it.
     @ViewBuilder
-    private var viewfinderContent: some View {
-        switch permission {
-        case .granted:
-            CameraPreview(session: controller.session)
-        case .checking:
-            AppColor.Surface.viewfinder
-        case .denied:
-            VStack(spacing: Spacing.lg) {
-                Image(systemName: Icon.cameraDenied)
-                    .iconStyle(.hero)
-                    .foregroundStyle(AppColor.Foreground.secondary)
-                Text(L10n.Camera.permissionTitle)
-                    .textStyle(.bodyEmphasis)
-                    .foregroundStyle(AppColor.Foreground.onDark)
-                Text(L10n.Camera.permissionMessage)
-                    .textStyle(.footnote)
-                    .foregroundStyle(AppColor.Foreground.secondary)
-                Button {
-                    if let url = URL(string: UIApplication.openSettingsURLString) {
-                        UIApplication.shared.open(url)
+    private var menus: some View {
+        if let menu = store.openMenu {
+            Color.clear
+                .contentShape(Rectangle())
+                .onTapGesture { closeMenu() }
+                .accessibilityAction(.escape) { closeMenu() }
+                .overlay(alignment: menu == .more ? .topLeading : .topTrailing) {
+                    Group {
+                        switch menu {
+                        case .more: MoreMenu()
+                        case .aspectRatio: AspectRatioMenu()
+                        }
                     }
-                } label: {
-                    Text(L10n.Camera.openSettings)
-                        .textStyle(.callout)
-                        .foregroundStyle(AppColor.Foreground.onPrimary)
-                        .padding(.vertical, Spacing.md)
-                        .padding(.horizontal, Spacing.xxl)
-                        .background(AppColor.Surface.selected, in: Capsule())
+                    .padding(.top, Sizes.topBar)
+                    .padding(.horizontal, AppLayout.Camera.menuEdge)
                 }
-                .buttonStyle(.plain)
-            }
-            .multilineTextAlignment(.center)
-            .padding(Spacing.xxxl)
+                .transition(.opacity)
         }
     }
 
-    private var actionRow: some View {
-        HStack {
-            Button {
-                store.isPhotoLibraryOpen = true
-            } label: {
-                ZStack(alignment: .bottomTrailing) {
-                    RoundedRectangle(cornerRadius: Radius.button)
-                        .fill(Gradients.photoButton)
-                    Image(systemName: Icon.photoLibrary)
-                        .iconStyle(.button)
-                        .foregroundStyle(AppColor.Foreground.accent)
-                        .padding(Spacing.sm)
-                }
-                .frame(width: Sizes.actionButton, height: Sizes.actionButton)
-            }
-            .buttonStyle(.plain)
-
-            Spacer()
-
-            ShutterButton(state: store.displayMatchState) {
-                capturePhoto()
-            }
-
-            Spacer()
-
-            Button {
-                controller.flip()
-            } label: {
-                Image(systemName: Icon.flipCamera)
-                    .iconStyle(.toolbar)
-                    .foregroundStyle(AppColor.Foreground.onDark)
-                    .frame(width: Sizes.actionButton, height: Sizes.actionButton)
-                    .background(Gradients.glass, in: RoundedRectangle(cornerRadius: Radius.button))
-            }
-            .buttonStyle(.plain)
-        }
+    private func closeMenu() {
+        withAnimation(Motion.fade) { store.openMenu = nil }
     }
 
-    // MARK: - Camera / AI pipeline
+    // MARK: - Camera
 
-    private func startCamera() async {
-        let granted = await CameraController.requestPermission()
-        permission = granted ? .granted : .denied
-        guard granted else { return }
+    private func startCamera() {
+        let pipeline = self.pipeline ?? makePipeline()
+        self.pipeline = pipeline
+        pipeline.start()
+    }
 
+    private func makePipeline() -> CameraPipeline {
         let store = store
-        let detector = detector
-        controller.onFrame = { pixelBuffer, orientation in
-            // Group mode is UI-only (no real multi-person scoring in the MVP).
-            guard store.mode != .nhom else { return }
-            guard let live = detector.detect(in: pixelBuffer, orientation: orientation) else { return }
-
-            let reference = store.selectedPose?.keypoints ?? .standing()
-            let target = store.mode == .can ? reference.upperBody : reference
-            let result = PoseMatcher.match(live: live, reference: target)
-
-            DispatchQueue.main.async {
-                store.matchState = result.state
-            }
-        }
-        controller.start()
-        controller.setZoom(store.zoom)
+        let pipeline = CameraPipeline(mode: store.shotMode, ratio: store.aspectRatio)
+        pipeline.onOutput = { store.apply($0) }
+        pipeline.controller.onCapabilitiesChange = { store.apply($0) }
+        pipeline.controller.setZoom(store.zoom)
+        pipeline.controller.setFlash(store.preferences.flash)
+        #if DEBUG
+        pipeline.setMeasuresPerformance(store.showsPerf)
+        pipeline.onPerf = { store.perfStats = $0 }
+        #endif
+        return pipeline
     }
 
-    private func capturePhoto() {
+    /// GĐ 4 interim: capture → crop → save to Photos. GĐ 5 replaces this with
+    /// capture → review, saving only on "LƯU ẢNH".
+    private func capture() {
+        guard let pipeline else { return }
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         let ratio = store.aspectRatio
-        controller.capturePhoto { image in
-            guard let image else { return }
+        let store = store
+        pipeline.controller.capturePhoto { image in
+            guard let image else {
+                UINotificationFeedbackGenerator().notificationOccurred(.error)
+                return
+            }
             Task {
+                let cropped = await Task.detached(priority: .userInitiated) {
+                    PhotoSaver.crop(image, to: ratio)
+                }.value
+                store.lastPhoto = cropped
                 do {
-                    try await PhotoSaver.save(image, croppedTo: ratio)
+                    try await PhotoSaver.save(cropped)
                     UINotificationFeedbackGenerator().notificationOccurred(.success)
-                    showToast()
                 } catch {
                     UINotificationFeedbackGenerator().notificationOccurred(.error)
                 }
             }
         }
     }
-
-    private func showToast() {
-        toastDismissTask?.cancel()
-        store.showSavedToast = true
-        toastDismissTask = Task {
-            try? await Task.sleep(for: Motion.Timing.toastVisible)
-            guard !Task.isCancelled else { return }
-            store.showSavedToast = false
-        }
-    }
 }
 
+#if DEBUG
 #Preview {
     CameraScreen()
         .environment(CameraStore())
 }
+#endif
