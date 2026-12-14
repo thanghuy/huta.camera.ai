@@ -15,10 +15,10 @@ ROOT="$(git rev-parse --show-toplevel)/casube.ios"
 IMAGE="${SWIFT_IMAGE:-swift:6.0-noble}"
 OUT="$ROOT/build/verify"
 LOG="$OUT/linux-test.log"
-# v1 code that goes away in GĐ 8 (depends on non-pure v1 models).
-SKIP_SOURCES=" PoseMatcher.swift "
+# Pure-marked sources that must not be compiled on Linux (none at the moment).
+SKIP_SOURCES=" "
 # Tests that need UIKit / Vision / the app's SwiftUI types.
-SKIP_TESTS=" AppLanguageTests.swift PoseMatcherTests.swift PhotoCropBenchmarks.swift PoseDetectorBenchmarks.swift "
+SKIP_TESTS=" AppLanguageTests.swift PhotoCropBenchmarks.swift PoseDetectorBenchmarks.swift "
 
 docker info >/dev/null 2>&1 || { echo "Docker daemon not running (in a cloud container: dockerd > /dev/null 2>&1 &)"; exit 1; }
 
