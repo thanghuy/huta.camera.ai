@@ -38,6 +38,15 @@ enum AppColor {
         static let fillStrong = Color(Palette.white.opacity(0.16), highContrast: Palette.white.opacity(0.28))
         /// Unselected list rows (shot-mode list in onboarding).
         static let row = Color(Palette.white.opacity(0.06), highContrast: Palette.white.opacity(0.12))
+        /// Round button whose menu is open ("…").
+        static let fillActive = Color(Palette.white.opacity(0.32), highContrast: Palette.white.opacity(0.44))
+    }
+
+    /// The shutter button's white core.
+    enum Shutter {
+        static let core = Palette.white
+        /// Gap ring between the core and the match ring; the checkmark when matched.
+        static let coreRing = Palette.graphite900
     }
 
     /// Text and icons on dark surfaces.
@@ -113,6 +122,10 @@ enum AppColor {
         static let scrim = Palette.black.opacity(0.6)
         /// Darkened (and blurred) preview outside the guide frame.
         static let viewfinderMask = Palette.black.opacity(0.8)
+        /// Blur under `viewfinderMask` (design: blur 16 behind 80% black).
+        static let viewfinderBlur: Material = .ultraThinMaterial
+        /// Shadow that keeps the bobbing guide arrow readable on any background.
+        static let arrowShadow = Palette.black.opacity(0.8)
         /// 3×3 grid over the preview.
         static let grid = Color(Palette.white.opacity(0.35), highContrast: Palette.white.opacity(0.55))
         /// Popover and toast drop shadows.

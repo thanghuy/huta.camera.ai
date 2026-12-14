@@ -36,6 +36,8 @@ enum Sizes {
         static let innerStop: CGFloat = 30
         /// Thickness of the conic match ring (outer − idle core, halved).
         static let ring: CGFloat = 9
+        /// Dark gap between the ring and the white core.
+        static let coreGap: CGFloat = 3
     }
 
     enum Thumbnail {
@@ -82,10 +84,24 @@ enum Sizes {
     }
 
     enum Viewfinder {
-        /// Blur radius of the preview outside the guide frame.
-        static let maskBlur: CGFloat = 16
         /// How far the "move this way" arrow bobs.
         static let nudge: CGFloat = 5
+    }
+
+    /// Minimum width of a zoom chip's visible face (height: `chip`).
+    static let chipMinWidth: CGFloat = 36
+
+    /// Seconds badge on the timer button.
+    enum Badge {
+        static let height: CGFloat = 14
+        static let minWidth: CGFloat = 16
+    }
+
+    enum Menu {
+        /// Aspect-ratio menu.
+        static let ratioMinWidth: CGFloat = 120
+        /// "…" menu.
+        static let moreWidth: CGFloat = 236
     }
 
     // MARK: - LEGACY (v1) – xoá ở GĐ 8

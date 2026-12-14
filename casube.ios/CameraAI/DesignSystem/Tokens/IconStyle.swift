@@ -38,9 +38,15 @@ extension IconStyle {
     static let feature = IconStyle(size: IconSize.xxl, weight: .medium)
     /// 50pt buttons beside the shutter (gallery, flip).
     static let sideButton = IconStyle(size: IconSize.xxxl, weight: .medium)
-    /// Direction arrows around the guide frame.
-    static let guide = IconStyle(size: IconSize.xl, weight: .bold)
-    /// Checkmark in the shutter core when matched; dialog / sheet illustration glyphs.
+    /// Four "come closer" arrows inside the guide frame.
+    static let guide = IconStyle(size: IconSize.xxxl, weight: .bold)
+    /// The single bobbing "move this way" arrow on the guide frame's edge.
+    static let guideNudge = IconStyle(size: IconSize.hero, weight: .bold)
+    /// Checkmark in the shutter core when matched.
+    static let shutterCheck = IconStyle(size: IconSize.xxxl, weight: .bold)
+    /// Checkmark on toggled menu rows.
+    static let menuCheck = IconStyle(size: IconSize.lg, weight: .bold)
+    /// Dialog / sheet illustration glyphs.
     static let hero = IconStyle(size: IconSize.hero, weight: .semibold)
     /// Permission / denied illustration.
     static let badge = IconStyle(size: IconSize.badge, weight: .regular)

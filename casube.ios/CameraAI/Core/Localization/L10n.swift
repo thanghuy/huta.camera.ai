@@ -36,6 +36,8 @@ enum L10n {
         static let later: LocalizedStringKey = "Để sau"
         static let retry: LocalizedStringKey = "THỬ LẠI"
         static let openSettings: LocalizedStringKey = "MỞ CÀI ĐẶT"
+        /// VoiceOver label of round close (×) buttons.
+        static let close: LocalizedStringKey = "Đóng"
     }
 
     enum Onboarding {
@@ -163,6 +165,26 @@ enum L10n {
             static let replayGuide: LocalizedStringKey = "Xem lại hướng dẫn"
         }
 
+        /// Zoom chips (numbers, not translated): "0.5", "1×", "2".
+        enum Zoom {
+            static func label(_ zoom: CameraAI.Zoom) -> String {
+                switch zoom {
+                case .x0_5: "0.5"
+                case .x1: "1×"
+                case .x2: "2"
+                }
+            }
+
+            /// The factor read out by VoiceOver ("Thu phóng 0.5 lần").
+            static func spoken(_ zoom: CameraAI.Zoom) -> String {
+                switch zoom {
+                case .x0_5: "0.5"
+                case .x1: "1"
+                case .x2: "2"
+                }
+            }
+        }
+
         /// Seconds badge on the timer button, e.g. "10s".
         static func timerBadge(_ seconds: Int) -> LocalizedStringKey { "\(seconds)s" }
 
@@ -206,6 +228,13 @@ enum L10n {
             static let shutter: LocalizedStringKey = "Chụp ảnh"
             static let shutterMatched: LocalizedStringKey = "Chụp ảnh, đã khớp khung"
             static let stop: LocalizedStringKey = "Dừng chụp"
+        }
+
+        /// DEBUG-only readouts (not translated).
+        enum Dev {
+            static func perf(average: Double, p95: Double, perSecond: Double, dropped: Int) -> String {
+                String(format: "avg %.1f ms · p95 %.1f ms\n%.0f det/s · %d dropped", average, p95, perSecond, dropped)
+            }
         }
 
         // LEGACY (v1 CameraScreen) – xoá ở GĐ 8

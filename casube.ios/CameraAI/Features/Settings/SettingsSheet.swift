@@ -13,7 +13,7 @@ struct SettingsSheet: View {
 
             Text(L10n.Settings.languageSection)
                 .textStyle(.eyebrow)
-                .foregroundStyle(AppColor.Foreground.secondary)
+                .foregroundStyle(AppColor.Text.secondary)
                 .padding(.horizontal, AppLayout.Sheet.horizontal)
                 .padding(.top, AppLayout.Settings.sectionTop)
                 .padding(.bottom, AppLayout.Settings.sectionBottom)
@@ -22,25 +22,26 @@ struct SettingsSheet: View {
                 ForEach(AppLanguage.allCases) { option in
                     if option != AppLanguage.allCases.first {
                         Rectangle()
-                            .fill(AppColor.Border.hairline)
+                            .fill(AppColor.Border.subtle)
                             .frame(height: Sizes.Stroke.hairline)
                             .padding(.leading, AppLayout.Settings.rowHorizontal)
                     }
                     row(option)
                 }
             }
-            .background(AppColor.Surface.chip, in: RoundedRectangle(cornerRadius: Radius.group))
+            .background(AppColor.Control.row, in: RoundedRectangle(cornerRadius: Radius.row, style: .continuous))
             .padding(.horizontal, AppLayout.Settings.groupHorizontal)
 
             Text(L10n.Settings.restartNote)
-                .textStyle(.footnote)
-                .foregroundStyle(AppColor.Foreground.secondary)
+                .textStyle(.micro)
+                .foregroundStyle(AppColor.Text.tertiary)
                 .padding(.horizontal, AppLayout.Sheet.horizontal)
                 .padding(.top, AppLayout.Settings.noteTop)
 
             Spacer(minLength: 0)
         }
         .sheetChrome(detent: .medium)
+        .preferredColorScheme(.dark)
     }
 
     private func row(_ option: AppLanguage) -> some View {
@@ -52,30 +53,30 @@ struct SettingsSheet: View {
             option.applyToBundle()
             withAnimation(Motion.fade) { language = option }
         } label: {
-            HStack(spacing: Spacing.lg) {
-                VStack(alignment: .leading, spacing: Spacing.xxs) {
+            HStack(spacing: Spacing.s12) {
+                VStack(alignment: .leading, spacing: Spacing.s2) {
                     if option == .system {
                         Text(L10n.Settings.followSystem)
-                            .textStyle(.bodyEmphasis)
-                            .foregroundStyle(AppColor.Foreground.primary)
+                            .textStyle(.body)
+                            .foregroundStyle(AppColor.Text.primary)
                         Text(verbatim: AppLanguage.systemResolved().nativeName)
-                            .textStyle(.footnote)
-                            .foregroundStyle(AppColor.Foreground.secondary)
+                            .textStyle(.micro)
+                            .foregroundStyle(AppColor.Text.secondary)
                     } else {
                         Text(verbatim: option.nativeName)
-                            .textStyle(.bodyEmphasis)
-                            .foregroundStyle(AppColor.Foreground.primary)
+                            .textStyle(.body)
+                            .foregroundStyle(AppColor.Text.primary)
                     }
                 }
                 Spacer()
                 Image(systemName: Icon.checkmark)
-                    .iconStyle(.button)
-                    .foregroundStyle(AppColor.Foreground.primary)
+                    .iconStyle(.menuCheck)
+                    .foregroundStyle(AppColor.Accent.base)
                     .opacity(isSelected ? 1 : 0)
             }
             .padding(.horizontal, AppLayout.Settings.rowHorizontal)
             .padding(.vertical, AppLayout.Settings.rowVertical)
-            .frame(minHeight: Sizes.actionButton)
+            .frame(minHeight: Sizes.menuItem)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

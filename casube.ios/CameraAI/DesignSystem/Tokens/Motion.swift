@@ -31,8 +31,8 @@ enum Motion {
     static let mode = Animation.easeOut(duration: Timing.mode)
     /// Shutter core shape change.
     static let shutter = Animation.easeInOut(duration: Timing.shutter)
-    /// Arrow bob, repeating.
-    static let nudge = Animation.easeInOut(duration: Timing.nudge / 2).repeatForever(autoreverses: true)
+    /// Half of one arrow bob (out or back); a `PhaseAnimator` loops it (off with Reduce Motion).
+    static let nudge = Animation.easeInOut(duration: Timing.nudge / 2)
     /// Small appear/disappear: pills, menus, toasts, match-state color changes.
     static let fade = Animation.easeInOut(duration: Timing.fade)
     /// Onboarding mini viewfinder: holds each match state, then changes (loops; off with Reduce Motion).

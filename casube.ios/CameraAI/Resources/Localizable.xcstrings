@@ -1200,6 +1200,16 @@
         }
       }
     },
+    "Đóng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        }
+      }
+    },
     "Đóng, quay lại camera": {
       "localizations": {
         "en": {

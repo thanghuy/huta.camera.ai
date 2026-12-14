@@ -20,46 +20,56 @@ enum AppLayout {
         static let buttonPairGap = Spacing.s10
     }
 
-    // MARK: - LEGACY (v1) – xoá ở GĐ 8
-
+    /// Camera screen (portrait, design 390×844).
     enum Camera {
-        static let topBarHorizontal = Spacing.xxxl
-        static let topBarTop = Spacing.sm
-        static let viewfinderPadding = Spacing.lg
-        static let controlsHorizontal = Spacing.xxl
-        static let actionRowHorizontal = Spacing.huge
-        /// Aspect-ratio popup position below the top-bar button.
-        static let aspectMenuTop: CGFloat = 40
-        static let aspectMenuTrailing = topBarHorizontal
-        /// "Đã lưu" toast distance from the bottom edge (sits above the shutter).
-        static let toastBottom: CGFloat = 220
+        /// Horizontal padding of the top bar.
+        static let topBarHorizontal = Spacing.s10
+        /// Viewfinder box margin: sides / top and bottom.
+        static let viewfinderHorizontal = Spacing.s12
+        static let viewfinderVertical = Spacing.s2
+        /// Floating menus: distance from the screen edge.
+        static let menuEdge = Spacing.s12
+        /// Status pill below the top of the preview.
+        static let statusPillTop = Spacing.s10
+        /// Zoom pill from the preview's bottom-left corner.
+        static let zoomInset = Spacing.s6
+        /// Arrows inside the guide frame, from its edges.
+        static let arrowInset = Spacing.s8
+        /// Shot-mode strip padding (top / bottom) and side margin.
+        static let modeStripTop = Spacing.s8
+        static let modeStripBottom = Spacing.s4
+        static let modeStripHorizontal = Spacing.s12
+        /// Shot-mode items visible across the strip; the selected one sits in the middle.
+        static let modeStripVisibleItems = 5
+        /// Finger travel before a swipe on the strip changes the mode (design: 30).
+        static let modeSwipeThreshold = Spacing.s32
+        /// How many copies of the five modes the endless strip lays out.
+        static let modeStripCopies = 7
+        /// Shutter row padding (top / bottom); sides use `Screen.wide`.
+        static let shutterRowTop = Spacing.s4
+        static let shutterRowBottom = Spacing.s16
+        /// AUTO / ratio pills: label padding, and the extra hit margin around each pill.
+        static let pillHorizontal = Spacing.s10
+        static let pillHitMargin = Spacing.s2
     }
 
-    enum Viewfinder {
-        /// Edge arrows: distance from top/bottom edge.
-        static let arrowVerticalInset: CGFloat = 54
-        /// Edge + side arrows: distance from left/right edge.
-        static let arrowHorizontalInset = Spacing.xxxl
-        /// Badge (top) and hint (bottom) inset.
-        static let chromeInset = Spacing.xl
-    }
-
+    /// Bottom sheets (language sheet).
     enum Sheet {
         /// Height as a fraction of the screen.
         static let detent: CGFloat = 0.78
-        static let horizontal = Spacing.xxl
-        static let bottom = Spacing.xxxl
-        static let gridSpacing = Spacing.md
-        static let cardGridSpacing = Spacing.lg
+        static let horizontal = Screen.sheet
+        static let bottom = Spacing.s24
     }
+
+    /// Language sheet rows.
     enum Settings {
         /// Section caption above the grouped rows.
-        static let sectionTop = Spacing.xl
-        static let sectionBottom = Spacing.md
+        static let sectionTop = Spacing.s16
+        static let sectionBottom = Spacing.s8
         /// Inset of the grouped rows from the sheet edge.
-        static let groupHorizontal = Spacing.xl
-        static let rowHorizontal = Spacing.xl
-        static let rowVertical = Spacing.md
-        static let noteTop = Spacing.lg
+        static let groupHorizontal = Spacing.s16
+        static let rowHorizontal = Spacing.s16
+        static let rowVertical = Spacing.s8
+        static let noteTop = Spacing.s12
     }
 }

@@ -8,28 +8,20 @@ struct SheetHeader: View {
     var body: some View {
         VStack(spacing: 0) {
             Capsule()
-                .fill(AppColor.Border.hairline)
+                .fill(AppColor.Border.strong)
                 .frame(width: Sizes.Grabber.width, height: Sizes.Grabber.height)
-                .padding(.top, Spacing.lg)
-                .padding(.bottom, Spacing.xs)
+                .padding(.top, Spacing.s10)
+                .padding(.bottom, Spacing.s4)
 
             HStack {
                 Text(title)
-                    .textStyle(.title)
-                    .foregroundStyle(AppColor.Foreground.primary)
+                    .textStyle(.titleS)
+                    .foregroundStyle(AppColor.Text.primary)
                 Spacer()
-                Button(action: onClose) {
-                    Image(systemName: Icon.close)
-                        .iconStyle(.control)
-                        .foregroundStyle(AppColor.Foreground.primary)
-                        .frame(width: Sizes.closeButton, height: Sizes.closeButton)
-                        .background(AppColor.Surface.chip, in: Circle())
-                }
-                .buttonStyle(.plain)
+                IconCircleButton(systemName: Icon.close, label: L10n.Common.close, action: onClose)
             }
             .padding(.horizontal, AppLayout.Sheet.horizontal)
-            .padding(.top, Spacing.lg)
-            .padding(.bottom, Spacing.xs)
+            .padding(.top, Spacing.s4)
         }
     }
 }

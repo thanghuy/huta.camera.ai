@@ -18,6 +18,8 @@ extension Elevation {
     static let popover = Elevation(color: AppColor.Overlay.shadow, radius: 12, y: 8)
     /// Hint toast over the preview.
     static let toast = Elevation(color: AppColor.Overlay.shadow, radius: 12, y: 8)
+    /// Guide arrow on the frame edge (CSS `drop-shadow(0 0 3px)`).
+    static let arrow = Elevation(color: AppColor.Overlay.arrowShadow, radius: 1.5)
     /// Onboarding illustration card.
     static let card = Elevation(color: AppColor.Overlay.shadowStrong, radius: 24, y: 24)
 

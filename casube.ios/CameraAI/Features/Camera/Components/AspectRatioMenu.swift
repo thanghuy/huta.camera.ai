@@ -1,35 +1,43 @@
 import SwiftUI
 
-/// Popup listing 4:3 / 16:9 / 1:1 below the aspect-ratio button.
+/// 4:3 / 16:9 / 1:1 under the ratio pill; the selected row is filled with the accent.
+/// Picking a ratio closes the menu; the preview box and guide frame animate to it.
 struct AspectRatioMenu: View {
-    @Binding var aspectRatio: AspectRatio
-    @Binding var isMenuOpen: Bool
+    @Environment(CameraStore.self) private var store
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.xxs) {
+        MenuCard {
             ForEach(AspectRatio.allCases) { ratio in
-                let isSelected = aspectRatio == ratio
-                Button {
-                    aspectRatio = ratio
-                    withAnimation(Motion.menu) { isMenuOpen = false }
-                } label: {
-                    Text(ratio.rawValue)
-                        .textStyle(.callout)
-                        .foregroundStyle(isSelected ? AppColor.Foreground.onPrimary : AppColor.Foreground.onDark)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.vertical, Spacing.md)
-                        .padding(.horizontal, Spacing.xl)
-                        .background(
-                            isSelected ? AppColor.Surface.selected : Color.clear,
-                            in: RoundedRectangle(cornerRadius: Radius.control)
-                        )
-                }
-                .buttonStyle(.plain)
+                row(ratio)
             }
         }
-        .padding(Spacing.sm)
-        .frame(minWidth: Sizes.aspectMenuMinWidth)
-        .background(AppColor.Surface.menu, in: RoundedRectangle(cornerRadius: Radius.menu))
-        .elevation(.menu)
+        .frame(minWidth: Sizes.Menu.ratioMinWidth)
+        .fixedSize()
+    }
+
+    private func row(_ ratio: AspectRatio) -> some View {
+        let isSelected = store.aspectRatio == ratio
+        return Button {
+            withAnimation(Motion.resolve(Motion.frame, reduceMotion: reduceMotion)) {
+                store.aspectRatio = ratio
+            }
+            withAnimation(Motion.fade) { store.openMenu = nil }
+        } label: {
+            Text(verbatim: ratio.rawValue)
+                .textStyle(.control)
+                .foregroundStyle(isSelected ? AppColor.Accent.on : AppColor.Text.primary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Spacing.s16)
+                .frame(minHeight: Sizes.menuItem)
+                .background(
+                    isSelected ? AppColor.Accent.base : Color.clear,
+                    in: RoundedRectangle(cornerRadius: Radius.menuItem, style: .continuous)
+                )
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(L10n.Camera.A11y.aspectRatio(ratio.rawValue)))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
