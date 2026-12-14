@@ -10,6 +10,8 @@ enum AppLayout {
         static let contentBottom = Spacing.lg
         static let contentSpacing = Spacing.lg
         static let ctaTop = Spacing.xxl
+        /// Language button in the hero's top-trailing corner.
+        static let languageButtonTrailing = Spacing.lg
     }
 
     enum Camera {
@@ -41,5 +43,15 @@ enum AppLayout {
         static let bottom = Spacing.xxxl
         static let gridSpacing = Spacing.md
         static let cardGridSpacing = Spacing.lg
+    }
+    enum Settings {
+        /// Section caption above the grouped rows.
+        static let sectionTop = Spacing.xl
+        static let sectionBottom = Spacing.md
+        /// Inset of the grouped rows from the sheet edge.
+        static let groupHorizontal = Spacing.xl
+        static let rowHorizontal = Spacing.xl
+        static let rowVertical = Spacing.md
+        static let noteTop = Spacing.lg
     }
 }

@@ -1,8 +1,8 @@
-import CoreGraphics
+import SwiftUI
 
 struct ReferencePose: Identifiable {
     let id: Int
-    let name: String
+    let name: LocalizedStringKey
     let category: PoseCategory
     let difficulty: PoseDifficulty
     /// Normalized reference keypoints for the matcher (seed values, refined over time).

@@ -11,6 +11,9 @@ enum Icon {
     static let flipCamera = "arrow.triangle.2.circlepath"
     static let poseLibrary = "square.grid.2x2"
     static let cameraDenied = "video.slash"
+    static let settings = "gearshape"
+    // Onboarding
+    static let language = "globe"
 
     // Viewfinder guides
     static let arrowLeft = "arrow.left"

@@ -19,6 +19,7 @@ final class CameraStore {
     var isPoseLibraryOpen = false
     var isPhotoLibraryOpen = false
     var isAspectMenuOpen = false
+    var isSettingsOpen = false
     var showSavedToast = false
 
     /// Live match state. M1: set by the DEBUG dev switch. M4: written by

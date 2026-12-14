@@ -37,7 +37,8 @@ trong `CLAUDE.md` khi xong.
 1. **Gom về thang chung.** Giá trị lệch thang được làm tròn về bậc gần nhất; **cách đều
    thì lấy bậc lớn hơn**. Chấp nhận lệch 1–2pt so với mockup gốc. Không tạo token chỉ để
    giữ một con số lẻ. Kích thước component (`Sizes`) và màu giữ chính xác, không làm tròn.
-2. **Chuỗi dùng enum hằng số** (`L10n`), không dùng String Catalog (`.xcstrings`).
+2. **Chuỗi dùng enum hằng số** (`L10n`, kiểu `LocalizedStringKey`, key = tiếng Việt). Bản dịch
+   nằm ở `Resources/Localizable.xcstrings` (en); view không viết literal, chỉ đọc `L10n`.
 3. Một bộ màu duy nhất (màn camera ép `.preferredColorScheme(.dark)`), chưa làm light/dark
    theo hệ thống.
 

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Shared bottom-sheet header: grabber + title + round close button.
 struct SheetHeader: View {
-    var title: String
+    var title: LocalizedStringKey
     var onClose: () -> Void
 
     var body: some View {

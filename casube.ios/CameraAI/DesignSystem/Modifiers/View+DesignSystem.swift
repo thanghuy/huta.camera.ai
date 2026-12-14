@@ -19,10 +19,10 @@ extension View {
     }
 
     /// Shared bottom-sheet chrome: light surface, detent, corner radius.
-    func sheetChrome() -> some View {
+    func sheetChrome(detent: PresentationDetent = .fraction(AppLayout.Sheet.detent)) -> some View {
         padding(.bottom, AppLayout.Sheet.bottom)
             .background(AppColor.Surface.light)
-            .presentationDetents([.fraction(AppLayout.Sheet.detent)])
+            .presentationDetents([detent])
             .presentationDragIndicator(.hidden)
             .presentationCornerRadius(Radius.sheet)
     }

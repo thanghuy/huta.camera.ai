@@ -111,7 +111,7 @@ Expected simulator quirks (not bugs):
 Give the user a concrete checklist instead of guessing — camera + Vision never
 run on the simulator. Baseline checklist (trim to what changed):
 
-1. Onboarding hiển thị đúng; "Bắt đầu" đẩy sang camera; prompt quyền camera tiếng Việt.
+1. Onboarding hiển thị đúng; "Bắt đầu" đẩy sang camera; prompt quyền camera đúng ngôn ngữ; đổi ngôn ngữ trong Cài đặt → chữ đổi ngay.
 2. Preview live đúng theo từng tỉ lệ 4:3/16:9/1:1; tỉ lệ persist sau relaunch.
 3. Zoom chips (0.5x cần máy có ultra-wide), flip camera hoạt động.
 4. Chụp → ảnh crop đúng tỉ lệ trong Photos + haptic + toast "Đã lưu".

@@ -81,6 +81,9 @@ struct CameraScreen: View {
         .sheet(isPresented: $store.isPhotoLibraryOpen) {
             PhotoLibrarySheet()
         }
+        .sheet(isPresented: $store.isSettingsOpen) {
+            SettingsSheet()
+        }
         .task { await startCamera() }
         .onDisappear { controller.stop() }
         .onChange(of: store.zoom) { _, newZoom in
@@ -103,6 +106,17 @@ struct CameraScreen: View {
                 Image(systemName: Icon.gridToggle)
                     .iconStyle(.toolbar)
                     .foregroundStyle(AppColor.Foreground.accent)
+                Button {
+                    store.isSettingsOpen = true
+                } label: {
+                    Image(systemName: Icon.settings)
+                        .iconStyle(.toolbar)
+                        .foregroundStyle(AppColor.Foreground.accent)
+                        // Grow the hit area toward the HIG target without shifting the layout.
+                        .contentShape(Rectangle().inset(by: -Spacing.lg))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(L10n.Camera.settingsButton))
             }
             Spacer()
             HStack(spacing: Spacing.md) {
@@ -110,7 +124,7 @@ struct CameraScreen: View {
                     Image(systemName: Icon.layers)
                         .iconStyle(.inline)
                         .foregroundStyle(AppColor.Foreground.onDark)
-                    Text(L10n.Camera.layerCountPlaceholder)
+                    Text(verbatim: L10n.Camera.layerCountPlaceholder)
                         .textStyle(.label)
                         .foregroundStyle(AppColor.Foreground.onDark)
                 }

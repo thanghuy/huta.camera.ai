@@ -16,8 +16,8 @@ enum MatchState: String, CaseIterable, Identifiable {
         let color: Color
         let light: Color
         let percent: Int
-        let label: String
-        let hint: String
+        let label: LocalizedStringKey
+        let hint: LocalizedStringKey
         let arrows: Arrows
         let dashedBorder: Bool
     }
@@ -43,7 +43,7 @@ enum MatchState: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Vietnamese label for the DEBUG dev switch.
+    /// Vietnamese label for the DEBUG dev switch (not translated).
     var devLabel: String {
         switch self {
         case .none: L10n.Match.Dev.none

@@ -22,7 +22,7 @@ struct MatchStateDevSwitch: View {
 
     private func chip(label: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(label)
+            Text(verbatim: label)
                 .textStyle(.caption)
                 .foregroundStyle(isSelected ? AppColor.Foreground.onInk : AppColor.Foreground.primary)
                 .padding(.vertical, Spacing.md)

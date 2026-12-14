@@ -5,7 +5,8 @@ dáng mẫu → app phủ silhouette lên khung ngắm, chấm điểm độ kh�
 thực ("% khớp") và tô màu viền khung / vòng nút chụp theo mức khớp. Bấm chụp → ảnh
 được crop theo tỉ lệ đã chọn và lưu thẳng vào thư viện ảnh.
 
-**Toàn bộ chữ hiển thị cho người dùng là tiếng Việt.**
+**Ngôn ngữ gốc là tiếng Việt, có bản tiếng Anh.** Người dùng chọn ngôn ngữ trong sheet Cài đặt
+(Theo hệ thống / Tiếng Việt / English).
 
 Chi tiết kiến trúc, luồng dữ liệu, các lỗ hổng đã biết → skill `camera-ai-overview`.
 Design system → skill `camera-ai-design-system`. Build/test → skill `casube-ios-testing`.
@@ -33,6 +34,7 @@ Features/                 Mỗi màn/tính năng một thư mục: Screen + stat
                           AspectRatioButton/Menu, CameraPreview, MatchStateDevSwitch (DEBUG), ...
   PoseLibrary/            PoseLibrarySheet, PoseCard, CategoryChips
   PhotoLibrary/           PhotoLibrarySheet (placeholder)
+  Settings/               SettingsSheet (chọn ngôn ngữ), AppLanguage
 Models/                   Kiểu dữ liệu thuần: MatchState, CameraMode, AspectRatio, Zoom,
                           ReferencePose, PoseCategory, PoseDifficulty, PoseSnapshot (+ PoseJoint)
 Services/
@@ -44,9 +46,10 @@ DesignSystem/
   Modifiers/              View+DesignSystem (.textStyle, .iconStyle, .elevation, .sheetChrome)
   Components/             Component dùng chung nhiều feature: SheetHeader, SilhouetteShape/Figure
 Core/
-  Localization/           L10n — toàn bộ chuỗi tiếng Việt
+  Localization/           L10n — mọi chuỗi hiển thị (LocalizedStringKey, key = tiếng Việt)
   Extensions/             Color+Hex
-Resources/                Assets.xcassets, Fonts (Inter Regular/Medium + LICENSE)
+Resources/                Assets.xcassets, Fonts (Inter Regular/Medium + LICENSE),
+                          Localizable.xcstrings + InfoPlist.xcstrings (bản dịch en)
 CameraAITests/            XCTest: PoseMatcherTests (matcher + crop math)
 ```
 
@@ -57,7 +60,7 @@ Mockup HTML gốc đã bị xoá khỏi repo: **token trong `DesignSystem/Tokens
 
 ## Phạm vi (đã chốt — đừng tự mở rộng)
 
-- **Chỉ 2 màn hình:** Onboarding và Camera.
+- **Chỉ 2 màn hình:** Onboarding và Camera (cộng các sheet: thư viện dáng, thư viện ảnh, cài đặt).
 - Nút chụp: chụp → crop theo tỉ lệ → lưu vào Photos + haptic + toast "Đã lưu".
   **Không** có màn đếm ngược, màn "AI đang xử lý", màn kết quả, nút chia sẻ/chụp lại.
 - Chế độ `nhom` (chụp nhóm) **chỉ có UI**, không chấm điểm nhiều người.
@@ -68,7 +71,8 @@ Mockup HTML gốc đã bị xoá khỏi repo: **token trong `DesignSystem/Tokens
    bo góc, kích thước, opacity, animation, tên SF Symbol — tất cả lấy từ hằng số trong
    `DesignSystem/Tokens/`. Giá trị lệch được **gom về thang chung** (chấp nhận lệch 1–2pt so với mockup),
    không thêm token chỉ để giữ một con số lẻ. Thiếu token → thêm vào `DesignSystem/Tokens/` trước rồi mới dùng.
-2. **Chuỗi tiếng Việt nằm trong enum hằng số** (`L10n`), không viết literal trong view/model.
+2. **Chuỗi nằm trong enum hằng số** (`L10n`, kiểu `LocalizedStringKey`), không viết literal trong view/model.
+   Thêm chuỗi mới → thêm bản dịch tiếng Anh vào `Resources/Localizable.xcstrings`.
 3. **`MatchState` là nguồn duy nhất** cho mọi hiển thị theo độ khớp (viền, góc khung, badge,
    mũi tên, hint, vòng nút chụp). Đổi một chỗ → giữ đồng bộ tất cả. View đọc
    `store.displayMatchState`, không đọc `matchState` trực tiếp.

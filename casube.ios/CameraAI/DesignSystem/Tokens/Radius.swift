@@ -22,6 +22,8 @@ enum Radius {
     static let menu = md
     /// Image thumbnails (pose card art, photo grid).
     static let thumbnail = md
+    /// Grouped list (settings rows).
+    static let group = lg
     /// Pose cards.
     static let card = xl
     /// Bottom sheets.
