@@ -63,8 +63,8 @@ enum Sizes {
     static let countdownRing: CGFloat = 132
     /// Illustration circle on the permission screens.
     static let permissionBadge: CGFloat = 120
-    /// Illustration circle in sheets and dialogs.
-    static let sheetBadge: CGFloat = 56
+    /// Icon circle beside a bottom-sheet title ("Chưa thấy ai trong khung").
+    static let sheetBadge: CGFloat = 44
     /// Illustration circle of the save-error dialog.
     static let dialogBadge: CGFloat = 64
     /// Review screen header (close · title · share).
@@ -92,6 +92,12 @@ enum Sizes {
         static let nudge: CGFloat = 5
     }
 
+    /// Drag handle at the top of bottom sheets.
+    enum Grabber {
+        static let width: CGFloat = 36
+        static let height: CGFloat = 5
+    }
+
     /// Minimum width of a zoom chip's visible face (height: `chip`).
     static let chipMinWidth: CGFloat = 36
 
@@ -116,11 +122,6 @@ enum Sizes {
     static let matchDot: CGFloat = 6
     static let aspectMenuMinWidth: CGFloat = 76
     static let poseCardThumbHeight: CGFloat = 100
-
-    enum Grabber {
-        static let width: CGFloat = 36
-        static let height: CGFloat = 4
-    }
 
     enum Bracket {
         static let inset: CGFloat = 10

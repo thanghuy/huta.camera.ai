@@ -46,6 +46,8 @@ extension IconStyle {
     static let shutterCheck = IconStyle(size: IconSize.xxxl, weight: .bold)
     /// Checkmark on toggled menu rows.
     static let menuCheck = IconStyle(size: IconSize.lg, weight: .bold)
+    /// Glyph in the 44pt circle beside a bottom-sheet title.
+    static let sheetBadge = IconStyle(size: IconSize.xxxl, weight: .medium)
     /// Dialog / sheet illustration glyphs.
     static let hero = IconStyle(size: IconSize.hero, weight: .semibold)
     /// Permission / denied illustration.

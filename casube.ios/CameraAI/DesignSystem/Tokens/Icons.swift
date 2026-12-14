@@ -44,7 +44,8 @@ enum Icon {
     static let checkmark = "checkmark"
     /// Save-error dialog, both storage full and no permission (D12: same look).
     static let saveError = "exclamationmark.triangle"
-    static let personMissing = "person.crop.rectangle.badge.plus"
+    /// Lost-subject sheet: nobody found in the frame.
+    static let personMissing = "person.fill.questionmark"
 
     // MARK: - LEGACY (v1) – xoá ở GĐ 8
     static let flash = "bolt"

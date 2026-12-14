@@ -51,6 +51,27 @@ enum AppLayout {
         /// AUTO / ratio pills: label padding, and the extra hit margin around each pill.
         static let pillHorizontal = Spacing.s10
         static let pillHitMargin = Spacing.s2
+        /// Group-suggestion toast: above the zoom pill at the bottom of the preview.
+        static let toastBottom = Sizes.touchTarget + Spacing.s12
+        /// Toast text inset from its leading edge (the trailing × carries its own margin).
+        static let toastLeading = Spacing.s16
+        /// Gap between the toast's text, button and ×.
+        static let toastGap = Spacing.s4
+    }
+
+    /// "Chưa thấy ai trong khung" bottom sheet over the camera.
+    enum LostSheet {
+        /// Grabber from the top edge.
+        static let top = Spacing.s10
+        /// Bottom padding above the home indicator.
+        static let bottom = Spacing.s12
+        /// Gap between grabber, header, tips and buttons.
+        static let gap = Spacing.s16
+        /// Badge ↔ title block; title ↔ subtitle.
+        static let headerGap = Spacing.s12
+        static let titleGap = Spacing.s2
+        /// Between tips, and number ↔ tip text.
+        static let tipGap = Spacing.s10
     }
 
     /// Countdown card in the middle of the preview.
