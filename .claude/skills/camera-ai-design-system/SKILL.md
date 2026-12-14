@@ -82,7 +82,10 @@ DesignSystem/
     TextLinkStyle.swift       .buttonStyle(.textLink) — link chữ, vùng bấm 44
     CapsuleButtonBody.swift   thân capsule dùng chung (đọc isEnabled, mờ khi disabled)
   Components/
-    PrimaryButton, Eyebrow, IconBadge (vòng tròn icon minh hoạ), SheetHeader, SilhouetteShape/Figure
+    PrimaryButton, Eyebrow (key | verbatim), HeadingBlock (eyebrow + h1 + body), IconBadge, SheetHeader,
+    SilhouetteShape/Figure, FillingScrollView (cuộn khi màn thấp, cao tối thiểu = màn),
+    StatusPill + MatchStatusLine (pill trạng thái), GuideFrameOutline (viền khung theo MatchState),
+    GuideCutoutShape (mặt nạ khoét lỗ), GridLinesShape, ModeThumbnail + ModeFiguresShape
   Styles/              Phần hiển thị của model THUẦN (model không import SwiftUI):
     MatchState+Style.swift  color / lightColor / label / showsPercent / icon(direction:) /
                             hint(direction:autoCapture:) → SpokenText / arrows(direction:) / kiểu viền khung

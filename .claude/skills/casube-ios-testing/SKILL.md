@@ -48,7 +48,8 @@ for comparison. Output (screenshots + build logs) lands in `casube.ios/build/ver
 (gitignored). Prefer this; the manual steps below are for one-off checks and troubleshooting.
 
 The app is being rebuilt to design v2 (`docs/plan-new-flow-v2.md`). Until phase 8 of that plan
-updates it, `verify.sh` still shoots the v1 screens (onboarding + camera in four match states).
+updates it, `verify.sh` still shoots the v1 screen list (onboarding — now the v2 page 1 — + camera in four
+match states). To shoot the other v2 screens by hand, launch with `--phase` / `--onboarding-page` below.
 Phase 8 extends it to the v2 screen list in section 3 of the plan.
 
 ### DEBUG launch arguments
@@ -58,7 +59,7 @@ builds the screen — check `RootView` for what exists right now.
 
 | Argument | Effect | Phase |
 |---|---|---|
-| `--camera` | v1: skip onboarding. v2: alias for `--phase camera` | v1 |
+| `--camera` | Alias for `--phase camera` | v1 |
 | `--phase onboarding\|permission\|denied\|camera` | Force the root phase | 3 |
 | `--onboarding-page 1\|2\|3` | Open onboarding on that page | 3 |
 | `--match-state none\|far\|close\|perfect\|lowlight` | Override the displayed match state | v1 (+lowlight in 2) |
@@ -168,7 +169,8 @@ xcrun simctl io $SIM screenshot /path/to/shot.png
 
 Then **Read the screenshot** and check it against the design: the matching artboard
 described in `docs/plan-new-flow-v2.md` (appendices A–C) and the tokens in
-`DesignSystem/Tokens/`. Launch without `--camera` for the onboarding screen. Relaunch
+`DesignSystem/Tokens/`. Launch with `--phase onboarding|permission|denied` (or `--onboarding-page 2`)
+for the screens before the camera; a forced phase is cleared by the first tap. Relaunch
 between screens with `xcrun simctl terminate $SIM com.casube.cameraai` first.
 
 Expected simulator quirks (not bugs):

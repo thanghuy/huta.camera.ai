@@ -138,12 +138,13 @@ thì token là nguồn sự thật.
   - GĐ 1 — font Barlow, token v2 (có Increase Contrast), nút dùng chung, chuỗi v2 + tiếng Anh: xong (chưa build).
   - GĐ 2 — model + logic thuần (FrameMatcher, PreviewMapping, MatchSmoother, LightMeter, CaptureFlow,
     AppPhase, SaveErrorClassifier) + unit test + benchmark: xong (82 unit test + 9 benchmark thuần pass trên Linux; chưa build Xcode).
-  - GĐ 3–8 — onboarding & quyền, camera chrome, đếm ngược & Xem lại, trường hợp đặc biệt, màn ngang,
-    dọn dẹp: chưa làm. Logic GĐ 2 chưa được nối vào màn hình nào (GĐ 3–4 nối).
+  - GĐ 3 — onboarding 3 trang, màn xin quyền / chưa có quyền, router `RootView` theo `AppPhase`: xong (chưa build).
+  - GĐ 4–8 — camera chrome, đếm ngược & Xem lại, trường hợp đặc biệt, màn ngang, dọn dẹp: chưa làm.
+    FrameMatcher/MatchSmoother/LightMeter/CaptureFlow chưa được nối vào camera (GĐ 4 nối).
   - Cho tới khi GĐ 8 xong, code còn **phần cũ (v1)**: token/chuỗi đánh dấu `LEGACY`, `CameraMode` (3 chế độ),
     `PoseMatcher` so với dáng mẫu (+ `PoseMatcherTests`), `MatchState.config` (% cố định),
     `PoseDetector.detect` (1 người), thư viện dáng (`Features/PoseLibrary`, `ReferencePose`, `PoseCategory`,
-    `PoseDifficulty`), `PhotoLibrarySheet`, `OnboardingScreen` 1 màn, lưu thẳng + toast "Đã lưu".
+    `PoseDifficulty`), `PhotoLibrarySheet`, cổng xin quyền trong `CameraScreen`, lưu thẳng + toast "Đã lưu".
     Đừng mở rộng phần cũ; thay theo plan.
 - **Design system dạng const (v1)**: GĐ A–C xong; GĐ D (build/test/screenshot trên Mac) chưa làm.
   Gộp vào việc build-verify của plan v2.

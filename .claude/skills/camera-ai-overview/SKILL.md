@@ -31,12 +31,14 @@ nối với nhau** và **vì sao** — không lặp lại số liệu.
 ## Luồng màn hình
 
 ```
-RootView: switch AppPhase.resolve(onboardingSeen, cameraStatus)   (re-resolve khi scenePhase = active)
+RootView: switch AppPhase.resolve(onboardingSeen, camera, permissionDeferred, replayingIntro)
+          (phase suy ra, không lưu; đọc lại CameraPermission.status khi scenePhase = active)
   .onboarding  → OnboardingFlow: Giới thiệu → Chọn kiểu chụp → Tự động chụp
                  ("Bỏ qua" ở trang 1–2, "BẮT ĐẦU" ở trang 3) → .permission
   .permission  → PermissionScreen: "CHO PHÉP CAMERA" → requestAccess → .camera | .denied
-                 "Để sau" → .denied.  Tới màn này là đặt onboardingSeen = true.
-  .denied      → PermissionDeniedScreen: "MỞ CÀI ĐẶT" (openSettingsURL); quay lại app đã có quyền
+                 "Để sau" → .denied.  onboardingSeen = true đặt khi xong/bỏ qua onboarding.
+  .denied      → PermissionDeniedScreen: "MỞ CÀI ĐẶT" (openSettingsURL; nếu quyền còn notDetermined
+                 thì hỏi bằng hộp thoại hệ thống, vì Cài đặt chưa có công tắc); quay lại app đã có quyền
                  → tự vào .camera. "Xem lại giới thiệu" → onboarding trang 1.
   .camera      → CameraScreen (dọc) / CameraLandscapeLayout (máy xoay ngang)
                  chụp → ReviewScreen (fullScreenCover) → "CHỤP LẠI" / "CHỤP TIẾP" / X → camera
@@ -163,7 +165,7 @@ Danh sách đầy đủ Q1–Q8, D1–D13 ở mục 0 của `docs/plan-new-flow-
 
 - Ngưỡng `FrameMatcher.Tuning` và `LightMeter` là giá trị khởi điểm — phải chỉnh trên máy thật.
 - Mapping toạ độ camera trước (mirror) cần xác nhận trên máy thật.
-- Chưa build-verify bất kỳ thay đổi nào của v2 bằng Xcode. Logic thuần (GĐ 2) đã compile + 82 unit test + 9 benchmark pass
+- Chưa build-verify bất kỳ thay đổi nào của v2 bằng Xcode (GĐ 1–3). Logic thuần (GĐ 2) đã compile + 82 unit test + 9 benchmark pass
   trên Linux (`casube.ios/scripts/test-pure-linux.sh`, Docker); view SwiftUI / UIKit / Vision thì chưa.
 
 ## Kiểm tra

@@ -191,23 +191,34 @@ container bằng `casube.ios/scripts/test-pure-linux.sh` (Docker, Swift 6.0 Linu
   `Speed up the frame matcher and preview mapping`, `Add benchmarks and verify.sh --bench`, + docs.
 - Cần làm trên Mac: `verify.sh` (build + toàn bộ test) và `verify.sh --bench` (ghi số crop/simulator vào đây).
 
-### GĐ 3 — Onboarding + quyền camera + điều hướng ⬜
+### GĐ 3 — Onboarding + quyền camera + điều hướng ✅ (chưa build Xcode · 91 test thuần vẫn pass trên Linux)
 
-1. [ ] `CameraPermission` (AVFoundation): `status`, `request() async -> Bool`, `openSettings()`.
-2. [ ] `RootView`: `switch phase` (không dùng NavigationStack push nữa), `.environment(\.locale)` giữ nguyên;
-       `@AppStorage("cameraai.onboardingSeen")`; `scenePhase == .active` → resolve lại (quay về từ Cài đặt → tự vào Camera).
-3. [ ] `OnboardingFlow`: `TabView(.page)` ẩn chỉ báo, `ProgressDots` (22×4 active accent, 4×4 thường, radius-xs),
-       "Bỏ qua" (trang 1–2) → Permission; CTA "TIẾP TỤC" / "BẮT ĐẦU"; a11y "Bước n trên 3".
-   - Trang 1: `MiniViewfinder` (khung đổi đỏ→trắng→xanh + glow, pill "Chuẩn rồi · Giữ yên"; Reduce Motion → tĩnh màu xanh),
-     eyebrow, h1, body, `StepList` 01/02/03, footnote.
-   - Trang 2: 5 `ModeRow` (thumbnail 52 radius-md + tên + mô tả), chọn được → ghi `store.mode`; hàng chọn: `accent-tint` + `ring-selected`.
-   - Trang 3: 3 `StatusRowSample` (far/close/perfect), 3 `FeatureTile` (Giọng nói / Hẹn giờ / AUTO).
-4. [ ] `PermissionScreen`: `IconBadge` 120 + camera icon, eyebrow, h1, body, "CHO PHÉP CAMERA" (request → camera hoặc denied), "Để sau" → denied.
-       Đánh dấu `onboardingSeen = true` khi tới màn này.
-5. [ ] `PermissionDeniedScreen`: icon camera gạch màu `match-far`, eyebrow, h1, body, `NumberedSteps` 1–3, "MỞ CÀI ĐẶT", "Xem lại giới thiệu" → onboarding trang 1.
-6. [ ] Xoá `OnboardingScreen` cũ.
-7. [ ] DEBUG: `--phase onboarding|permission|denied|camera`, `--onboarding-page 1|2|3`.
-- Commit: `Add camera permission service and phase router`, `Build three-page onboarding`, `Add permission and denied screens`.
+1. [x] `Services/Camera/CameraPermission` (AVFoundation): `status` → `AppPhase.CameraAuthorization`, `request() async -> Bool`, `openSettings()`.
+2. [x] `RootView`: `switch phase` (không NavigationStack), phase **suy ra** từ `AppPhase.resolve` — không lưu;
+       `@AppStorage("cameraai.onboardingSeen")`; `scenePhase == .active` → đọc lại quyền (quay về từ Cài đặt → tự vào Camera);
+       crossfade `Motion.fade`; `.environment(\.locale)` giữ nguyên.
+3. [x] `OnboardingFlow`: `TabView(.page)` ẩn chỉ báo, mỗi trang trong `FillingScrollView` (màn thấp thì cuộn),
+       `ProgressDots`, "Bỏ qua" (trang 1–2), CTA "TIẾP TỤC" / "BẮT ĐẦU", a11y "Bước n trên 3".
+   - Trang 1: `MiniViewfinder` (`PhaseAnimator` far→close→perfect→close, nhịp `Motion.demo` 1,2s; Reduce Motion → tĩnh `perfect`),
+     `HeadingBlock`, `StepList` 01/02/03, footnote.
+   - Trang 2: 5 `ModeRow` (`ModeThumbnail` + tên + mô tả) → ghi `store.shotMode` (mới, lưu `UserDefaults` key `cameraai.shotMode`).
+   - Trang 3: 3 `StatusRowSample` (35% / 78% / Chuẩn rồi), 3 `FeatureTile` (Giọng nói / Hẹn giờ / AUTO).
+4. [x] `PermissionScreen`: `IconBadge` + camera, eyebrow, h1, body, "CHO PHÉP CAMERA" (request → camera | denied), "Để sau" → denied.
+5. [x] `PermissionDeniedScreen`: icon camera gạch (`AppColor.Danger`), `NumberedSteps` 1–3, "MỞ CÀI ĐẶT", "Xem lại giới thiệu" → onboarding trang 1.
+6. [x] Xoá `OnboardingScreen` cũ + token/chuỗi LEGACY chỉ nó dùng (`Gradients.hero`, `Opacity.heroFigure`,
+       `Sizes.Silhouette.onboarding*`, `AppLayout.Onboarding`, `L10n.Onboarding.title/subtitle/languageButton`).
+7. [x] DEBUG: `--phase onboarding|permission|denied|camera`, `--onboarding-page 1|2|3` (+ `--camera`, `--match-state` giữ nguyên).
+
+Ghi chú khi làm:
+- `onboardingSeen = true` đặt khi **xong/bỏ qua onboarding** (không đợi tới màn quyền) — kết quả như plan: không xem lại onboarding.
+- "MỞ CÀI ĐẶT" khi quyền còn `notDetermined` (người dùng bấm "Để sau") → gọi hộp thoại hệ thống thay vì mở Cài đặt,
+  vì Cài đặt chưa có công tắc Camera trước khi app hỏi lần đầu.
+- Component tách sẵn cho GĐ 4 (đặt ở `DesignSystem/Components/`): `StatusPill`, `MatchStatusLine`, `GuideFrameOutline`,
+  `GuideCutoutShape`, `GridLinesShape`, `ModeThumbnail` (+ `ModeFiguresShape`), `HeadingBlock`, `FillingScrollView`.
+- Lệch so với plan, theo file design: chấm progress thường 8×4 (plan ghi 4×4), màu `Border.strong`; lưới mini viewfinder `Border.subtle`.
+  Không có nút ngôn ngữ ở onboarding (ngôn ngữ nằm ở menu "…" của camera, theo Q5).
+- `AppPhase` thành `enum AppPhase: String` để parse `--phase`.
+- `CameraScreen` v1 vẫn còn cổng xin quyền riêng — GĐ 4 thay.
 
 ### GĐ 4 — Camera chrome mới ⬜
 
