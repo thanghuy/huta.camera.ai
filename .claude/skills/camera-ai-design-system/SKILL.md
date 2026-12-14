@@ -26,10 +26,11 @@ Nguồn giá trị:
 | Việc | Trạng thái |
 |---|---|
 | v1: token dạng const + L10n + chuyển view (GĐ A–C cũ) | xong — chưa build-verify trên Mac |
-| v2: dựng token theo design mới (GĐ 1 của plan) | chưa làm |
+| v2: dựng token theo design mới (GĐ 1 của plan) | xong — chưa build-verify trên Mac |
 | v2: xoá token LEGACY, Inter, Gradients thừa (GĐ 8 của plan) | chưa làm |
 
-Trong lúc chuyển đổi, token v1 mà view cũ còn dùng được giữ lại và đánh dấu `// LEGACY – xoá ở GĐ 8`.
+Trong lúc chuyển đổi, token v1 mà view cũ còn dùng được giữ lại và đánh dấu `// LEGACY – xoá ở GĐ 8`
+(phần lớn là alias trỏ tới token v2, nên màn v1 đã mang màu/font v2). Inter đã bị xoá ở GĐ 1.
 View mới **không** dùng token LEGACY.
 
 ## Quyết định đã chốt
@@ -39,8 +40,9 @@ View mới **không** dùng token LEGACY.
    (`Sizes`) và màu giữ chính xác, không làm tròn.
 2. **Chuỗi dùng enum hằng số** (`L10n`, `LocalizedStringKey`, key = tiếng Việt). Bản dịch ở
    `Resources/Localizable.xcstrings` (en). Chuỗi không dịch (brand "CAMERA.AI", "AUTO", nhãn DEBUG)
-   là `String`, hiển thị bằng `Text(verbatim:)`. Chuỗi cần đọc thành tiếng có thêm key `String`
-   để `L10n.resolve(key, language)` lấy đúng ngôn ngữ.
+   là `String`, hiển thị bằng `Text(verbatim:)`. Chuỗi cần đọc thành tiếng là `SpokenText`
+   (`Core/Localization/SpokenText.swift`): view dùng `.text`, giọng nói dùng `.resolved(languageCode:)`;
+   key của chúng trong catalog đánh dấu `"extractionState": "manual"`.
 3. **Một theme tối** + biến thể **Increase Contrast**: token có 2 giá trị dựng bằng
    `Color(UIColor { $0.accessibilityContrast == .high ? hc : base })` — tự đổi, view không cần biết.
 4. **Font:** Barlow Condensed (display, nút, nhãn, eyebrow, countdown) + Barlow (body, caption);
@@ -65,7 +67,7 @@ DesignSystem/
                        status, eyebrow, badge, body, bodyS, caption, micro (font, size, lineHeight,
                        tracking, uppercase)
     IconStyle.swift    IconSize + IconStyle
-    Spacing.swift      Thang khoảng cách của design v2
+    Spacing.swift      Thang khoảng cách s2·s4·s6·s8·s10·s12·s16·s20·s24·s28·s32 (tên theo token `space-N`)
     Radius.swift       Thang bo góc xs…3xl + pill (Capsule)
     Sizes.swift        Kích thước component: touch target, nút, icon button, chip, shutter, thumbnail…
     AppLayout.swift    Vị trí/inset theo màn (gutter, lề chữ onboarding, lề hàng shutter…)
@@ -74,13 +76,19 @@ DesignSystem/
     Icons.swift        enum Icon — tên SF Symbols theo vai trò
   Modifiers/
     View+DesignSystem.swift   .textStyle(_:), .iconStyle(_:), .elevation(_:), .sheetChrome()
-    *ButtonStyle.swift        PrimaryButtonStyle, SecondaryButtonStyle (outline), TextLinkStyle
+    ButtonScale.swift         large 56 / medium 50 / small 36 (chiều cao + kiểu chữ nút)
+    PrimaryButtonStyle.swift  .buttonStyle(.primary) / .primary(.medium) — capsule accent
+    SecondaryButtonStyle.swift .buttonStyle(.secondary) — capsule viền
+    TextLinkStyle.swift       .buttonStyle(.textLink) — link chữ, vùng bấm 44
+    CapsuleButtonBody.swift   thân capsule dùng chung (đọc isEnabled, mờ khi disabled)
   Components/
     PrimaryButton, Eyebrow, IconBadge (vòng tròn icon minh hoạ), SheetHeader, SilhouetteShape/Figure
 Core/
-  Localization/L10n.swift     Onboarding / Permission / Denied / ShotMode / Match / Camera / Countdown /
-                              Lost / SuggestGroup / Review / SaveError / A11y / Settings
-  Extensions/Color+Hex.swift  Color(hex:) — chỉ Palette dùng
+  Localization/L10n.swift     Common / Onboarding / ShotMode / Permission / PermissionDenied / Match /
+                              Camera (Menu, Countdown, SuggestGroup, Lost, A11y) / Review / SaveError / Settings
+                              (+ namespace LEGACY v1) + resolve(_:languageCode:)
+  Localization/SpokenText.swift  chuỗi vừa hiển thị vừa đọc thành tiếng
+  Extensions/Color+Hex.swift  Color(hex:) — chỉ Palette dùng; Color(_:highContrast:) — chỉ token dùng
 ```
 
 Tên `AppLayout` / `Elevation` được chọn để tránh trùng `Layout` / `ShadowStyle` của SwiftUI.
@@ -99,8 +107,8 @@ Tên `AppLayout` / `Elevation` được chọn để tránh trùng `Layout` / `S
 - **Nút:** nút chính dùng `PrimaryButton` / `PrimaryButtonStyle`; nút viền dùng `SecondaryButtonStyle`;
   link phụ ("Bỏ qua", "Để sau") dùng `TextLinkStyle`. Mọi vùng bấm ≥ `Sizes.touchTarget`.
 - **Chuỗi** có tham số → hàm tĩnh trong `L10n`.
-- Đặt tên theo **vai trò** cho token ngữ nghĩa (`AppColor.Surface.raised`), theo **bậc** cho thang
-  (`Spacing`, `Radius`).
+- Đặt tên theo **vai trò** cho token ngữ nghĩa (`AppColor.Surface.raised`, `Radius.guideFrame`), theo **bậc**
+  cho thang: `Spacing.s12` (bậc = giá trị, khớp token `space-12`), `Radius.xs…xxxl`, `IconSize.xs…badge`.
 
 ## Thêm token mới
 
@@ -120,7 +128,7 @@ Tên `AppLayout` / `Elevation` được chọn để tránh trùng `Layout` / `S
 | `AppColor.Match.*` (none xám, close vàng) | `AppColor.Match.*` theo v2 (none #7A746A, close #F2F2F2) + `Warning.lowlight` |
 | `Gradients.hero/cta/pill/scanline/card*` | bỏ (design v2 không dùng gradient, trừ vòng conic nút chụp) |
 | `TextStyle.headline/title/display/body/callout/label/labelCaps/eyebrow/footnote/caption` | `buttonL`/`titleS`/`displayL`/`body`/`bodyS`/`control`/`control`/`eyebrow`/`caption`/`micro` |
-| `Spacing.xxs…huge` | thang v2 (thêm bậc 10 và 28) |
+| `Spacing.xxs/xs/sm/md/lg/xl/xxl/xxxl/huge` | `Spacing.s2/s4/s6/s8/s12/s16/s20/s24/s32` (thêm `s10`, `s28`) |
 | `Radius` 8·12·16·20·24 | 2·8·10·12·14·22·24 + pill |
 | `Motion.menu/fade/state/pulse/scanline` | `frame/mode/shutter/nudge/fade` |
 

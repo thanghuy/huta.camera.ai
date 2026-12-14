@@ -58,15 +58,16 @@ Services/
 DesignSystem/
   Tokens/                 Hằng số thiết kế: Palette, AppColor, AppFont, TextStyle, IconStyle, Spacing,
                           Radius, Sizes, AppLayout, Opacity, Motion, Elevation, Icons
-  Modifiers/              View+DesignSystem (.textStyle, .iconStyle, .elevation, .sheetChrome), ButtonStyle
+  Modifiers/              View+DesignSystem (.textStyle, .iconStyle, .elevation, .sheetChrome),
+                          ButtonScale + Primary/Secondary/TextLink ButtonStyle
   Components/             Component dùng chung ≥ 2 feature: PrimaryButton, Eyebrow, IconBadge,
                           SheetHeader, SilhouetteShape/Figure
 Core/
-  Localization/           L10n — mọi chuỗi hiển thị (LocalizedStringKey, key = tiếng Việt)
+  Localization/           L10n — mọi chuỗi hiển thị (LocalizedStringKey, key = tiếng Việt), SpokenText
   Extensions/             Color+Hex
 Resources/                Assets.xcassets, Fonts (Barlow Condensed/Barlow + OFL),
                           Localizable.xcstrings + InfoPlist.xcstrings (bản dịch en)
-CameraAITests/            XCTest cho mọi file THUẦN + AppLanguageTests
+CameraAITests/            XCTest cho mọi file THUẦN + AppLanguageTests; Benchmarks/ (hiệu năng, mục 2b của plan)
 ```
 
 Đặt file mới: component chỉ một màn dùng → `Features/<Màn>/Components/`; dùng ≥ 2 feature →
@@ -126,9 +127,10 @@ thì token là nguồn sự thật.
 
 - **Làm lại app theo design v2** — `docs/plan-new-flow-v2.md` (trạng thái từng giai đoạn ghi trong file đó):
   - GĐ 0 — tài liệu/bộ nhớ: xong.
-  - GĐ 1–8 — token & font, logic thuần, onboarding & quyền, camera chrome, đếm ngược & Xem lại,
+  - GĐ 1 — font Barlow, token v2 (có Increase Contrast), nút dùng chung, chuỗi v2 + tiếng Anh: xong (chưa build).
+  - GĐ 2–8 — logic thuần + benchmark, onboarding & quyền, camera chrome, đếm ngược & Xem lại,
     trường hợp đặc biệt, màn ngang, dọn dẹp: chưa làm.
-  - Cho tới khi GĐ 8 xong, code còn **phần cũ (v1)**: font Inter, `CameraMode` (3 chế độ),
+  - Cho tới khi GĐ 8 xong, code còn **phần cũ (v1)**: token/chuỗi đánh dấu `LEGACY`, `CameraMode` (3 chế độ),
     `PoseMatcher` so với dáng mẫu, thư viện dáng (`Features/PoseLibrary`, `ReferencePose`, `PoseCategory`,
     `PoseDifficulty`), `PhotoLibrarySheet`, `OnboardingScreen` 1 màn, lưu thẳng + toast "Đã lưu".
     Đừng mở rộng phần cũ; thay theo plan.

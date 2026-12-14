@@ -60,6 +60,7 @@ builds the screen — check `RootView` for what exists right now.
 | `--review unsaved\|saved`, `--save-error storage\|auth` | Open Review with a placeholder photo / error dialog | 5 |
 | `--lost`, `--people <n>` | Lost-subject sheet / fake person count (group suggestion) | 6 |
 | `--landscape` | Force the landscape camera layout | 7 |
+| `--perf` | Pipeline performance overlay (device) | 4 |
 
 Language and accessibility on the simulator: launch with `-AppleLanguages "(en)"` for English;
 toggle Increase Contrast / Reduce Motion with
@@ -108,6 +109,23 @@ is normal noise.
 - Camera/Vision/UI behavior is NOT unit-testable here (no camera on
   simulators; no XCUITest target). Verify those via the smoke test + device
   checklist below instead of forcing brittle tests.
+
+## Benchmarks (performance)
+
+Plan: section 2b of `docs/plan-new-flow-v2.md` (added in plan phase 2, runtime signposts in phase 4).
+
+- Live in `casube.ios/CameraAITests/Benchmarks/<Subject>Benchmarks.swift` (same test target — no pbxproj edit).
+- Each benchmark does two things: `measure(metrics: [XCTClockMetric(), XCTCPUMetric(), XCTMemoryMetric()])`
+  for the Xcode report, and a budget check (average over N runs with `ContinuousClock`, then
+  `XCTAssertLessThan`) so a large regression fails the test. Budgets are generous because simulators are
+  slow and noisy; don't record Xcode baselines (they live inside the `.xcodeproj`).
+- Inputs are built in code (synthetic `PoseSnapshot`s, a generated 4032×3024 image). The Vision benchmark
+  needs real photos in `CameraAITests/Fixtures/` and calls `XCTSkip` when there are none.
+- Run only benchmarks: `casube.ios/scripts/verify.sh --bench` (once phase 2 adds it), or
+  `xcodebuild … test -only-testing:CameraAITests/FrameMatcherBenchmarks`.
+- On a device: DEBUG launch argument `--perf` shows a pipeline overlay (avg / p95 ms, detections per
+  second, dropped frames); signposts (category `pipeline`) show up in Instruments › Points of Interest.
+  Report the numbers to the user; the simulator can't measure camera/Vision performance.
 
 ## Simulator smoke test (visual verification)
 

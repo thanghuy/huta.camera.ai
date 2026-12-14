@@ -116,31 +116,32 @@ Không có Xcode trong container → mỗi giai đoạn kết thúc ở ✅ "ch�
 - [x] Skill `casube-ios-testing`: cờ DEBUG mới, danh sách screenshot mới, checklist máy thật mới.
 - Commit: `Document new-flow v2 scope and plan`.
 
-### GĐ 1 — Design tokens, font, L10n ⬜
+### GĐ 1 — Design tokens, font, L10n ✅ (chưa build)
 
-1. **Font**
-   - [ ] Tải `BarlowCondensed-Regular.ttf`, `Barlow-Regular.ttf` + `OFL.txt` từ `github.com/google/fonts` (ofl/barlowcondensed, ofl/barlow) vào `Resources/Fonts/`.
-   - [ ] `AppFont.Face`: `.display = "BarlowCondensed-Regular"`, `.body = "Barlow-Regular"`; `.system` cho status/badge.
-         Dùng `Font.custom(_:size:relativeTo:)` để theo Dynamic Type.
-   - [ ] Inter: giữ tới GĐ 8 (view cũ còn dùng) rồi xoá.
-2. **Màu** (phụ lục B.1)
-   - [ ] `Palette`: hex/rgba thô.
-   - [ ] `AppColor` theo nhóm `Surface`, `Control`, `Text`, `Border`, `Accent`, `Match`, `Warning`, `Scrim`, `Mask`, `Grid`, `Figure`.
-         Token có 2 giá trị (dark / dark-hc) dựng bằng `Color(UIColor { $0.accessibilityContrast == .high ? hc : base })`
-         → tự đổi khi bật Increase Contrast, không cần environment.
-3. **Chữ** — `TextStyle` (phụ lục B.2): `countdown, displayL, title, titleS, buttonL, button, nav, control, status, eyebrow,
-   badge, body, bodyS, caption, micro`; mỗi style có font, size, lineHeight (→ `lineSpacing`), tracking, `uppercase`.
-4. **Thang** — `Spacing` (2·4·6·8·10·12·16·20·24·28·32), `Radius` (2·8·10·12·14·22·24 + pill),
-   `Sizes` (phụ lục B.3), `Elevation` (popover, toast, card, glowMatch, ringSelected), `Motion` (frame 0.35 cubic(.2,.8,.2,1),
-   mode 0.3, shutter 0.25, nudge 1.2, fade 0.2) + helper `Motion.resolve(_:reduceMotion:)` → crossfade 0.2 khi Reduce Motion.
-5. **Icon** — `Icons`: thêm SF Symbol cho bolt/bolt.slash, timer, ellipsis, checkmark, xmark, exclamationmark,
-   sun.max, arrow.up/down/left/right, camera, camera.slash (hoặc `video.slash`), square.and.arrow.up, photo,
-   arrow.triangle.2.circlepath.camera, grid, speaker.wave.2, questionmark.circle, globe, person.2, person.3.
-6. **Component chung** — `PrimaryButton` (56, accent, chữ `buttonL` hoa, icon mũi tên tuỳ chọn), `SecondaryButtonStyle`
-   (viền `border-strong`), `TextLinkStyle` (`nav`, `text-secondary`), `Eyebrow`, `IconBadge` (vòng tròn `accent-badge` 44–120).
-7. **L10n** — thêm toàn bộ chuỗi phụ lục C (namespace `Onboarding, Permission, Denied, ShotMode, Match, Camera, Countdown,
-   Lost, SuggestGroup, Review, SaveError, A11y`) + bản tiếng Anh trong `Localizable.xcstrings`.
-   Chuỗi nào cần đọc thành tiếng (hint) lưu thêm dạng key `String` để `VoiceGuide` dùng `L10n.resolve`.
+1. **Font** ✅ — `BarlowCondensed-Regular.ttf`, `Barlow-Regular.ttf` + `OFL.txt` (google/fonts) trong `Resources/Fonts/`.
+   `AppFont.Face`: `.display`, `.body`, `.system`; `AppFont.font(_:size:relativeTo:)` theo Dynamic Type.
+   **Inter đã xoá ngay** (không đợi GĐ 8): mọi `TextStyle` v1 giờ là alias tới style v2.
+2. **Màu** ✅ — `Palette` (yellow, ink, graphite, mist, stone, red/green/amber) + LEGACY v1;
+   `AppColor`: `Surface, Control, Text, Border, Accent, Match, Warning, Overlay, figure` (+ LEGACY `Brand, Foreground`).
+   Token 2 giá trị dùng `Color(_:highContrast:)` (Core/Extensions/Color+Hex) — tự đổi khi bật Increase Contrast.
+   `AppColor.Match` đã theo v2 (close trắng, perfect #5FD68F) → màn v1 cũng đổi màu theo.
+3. **Chữ** ✅ — `TextStyle`: `countdown, displayL, title, titleS, buttonL, button, nav, control, eyebrow, status, badge,
+   body, bodyS, caption, micro` (face, size, lineHeight → `lineSpacing`, tracking, relativeTo). Chuỗi đã viết hoa sẵn
+   trong L10n nên không cần cờ `uppercase`.
+4. **Thang** ✅ — `Spacing.s2…s32` (tên theo token `space-N`; tên v1 `xxs…huge` là alias), `Radius.xs…xxxl` + semantic,
+   `Sizes` (touchTarget, iconButton, chip, sideButton, topBar, Button.large/medium/small, Shutter, Thumbnail, ProgressDot,
+   Stroke, Viewfinder.maskBlur/nudge…), `Elevation.popover/toast/card` (vòng mảnh vẽ bằng stroke trong component),
+   `Motion.frame/mode/shutter/nudge/fade` + `resolve(_:reduceMotion:)` + `loops(reduceMotion:)`, `Opacity.unselectedMode/disabled`,
+   `AppLayout.Screen` (gutter 20, text 28, wide 32, sheet 24…).
+5. **Icon** ✅ — `Icon` v2 (flash on/off, timer, more, grid, voice, language, replayGuide, photoLibrary, flipCamera,
+   match none/far/perfect, lowLight, arrows, camera, cameraDenied, next, voiceGuide, close, share, storageFull, personMissing).
+6. **Component chung** ✅ — `ButtonScale` (large 56 / medium 50 / small 36), `PrimaryButtonStyle` (`.primary`),
+   `SecondaryButtonStyle` (`.secondary`), `TextLinkStyle` (`.textLink`), `CapsuleButtonBody`; `PrimaryButton`, `Eyebrow`, `IconBadge`.
+7. **L10n** ✅ — namespace `Common, Onboarding(.Intro/.Modes/.AutoCapture), ShotMode(.Detail), Permission, PermissionDenied,
+   Match(.Label/.Hint/.Dev), Camera(.Menu/.Countdown/.SuggestGroup/.Lost/.A11y), Review(.A11y), SaveError, Settings`.
+   Hint là `SpokenText` (key `String` + `.text`), `L10n.resolve(_:languageCode:)` đọc đúng bảng ngôn ngữ cho giọng nói.
+   Catalog: 127 key khớp 1-1 với L10n (đã kiểm bằng script), key `SpokenText` đánh dấu `extractionState: manual`;
+   đã xoá 8 key v1 bị thay.
 - Commit: `Add Barlow fonts`, `Add v2 color, type and spacing tokens`, `Add shared v2 button components`, `Add v2 strings with English translations`.
 
 ### GĐ 2 — Model + logic thuần + unit test ⬜
@@ -178,6 +179,9 @@ Không có Xcode trong container → mỗi giai đoạn kết thúc ở ✅ "ch�
 13. [ ] Tests (`CameraAITests/`): `GuideFrameTests`, `PreviewMappingTests`, `FrameMatcherTests`, `MatchSmootherTests`,
         `LightMeterTests`, `CaptureFlowTests`, `AppPhaseTests`, `SaveErrorClassifierTests`, `AspectRatioCropTests`
         (chuyển phần crop khỏi `PoseMatcherTests`). Giữ `AppLanguageTests`.
+14. [ ] **Benchmark** (`CameraAITests/Benchmarks/`, xem mục 2b): `FrameMatcherBenchmarks`, `PreviewMappingBenchmarks`,
+        `FrameGuidanceBenchmarks` (smoother + light meter + CaptureFlow theo chuỗi frame), `PhotoCropBenchmarks`,
+        `PoseDetectorBenchmarks` (cần ảnh mẫu, tự bỏ qua nếu thiếu). Thêm `verify.sh --bench`.
 - Commit: theo từng nhóm (`Add ShotMode and guide frame table`, `Add FrameMatcher with tests`, `Add CaptureFlow state machine with tests`, …).
 
 ### GĐ 3 — Onboarding + quyền camera + điều hướng ⬜
@@ -222,6 +226,8 @@ Không có Xcode trong container → mỗi giai đoạn kết thúc ở ✅ "ch�
      lõi trắng 58 → 50 + ✓ khi perfect → vuông bo 30 khi đếm ngược, `Motion.shutter`), `FlipButton` 50.
 6. [ ] Xoá khỏi màn: `MatchBadge`, `SavedToast`, `Scanline`, `CornerBrackets`, `ModeSelector`, `ZoomSelector`, sheet thư viện dáng/ảnh.
 7. [ ] DEBUG: `--match-state <none|far|close|perfect|lowlight>`, `--mode <fullBody|…>`, `--ratio`, `--menu more|ratio`, `--grid`.
+8. [ ] Đo hiệu năng lúc chạy (mục 2b): `os_signpost` cho từng bước pipeline (`detect`, `map+match`, `frame`), `PerfStats`
+       (trung bình / p95 ms, fps phát hiện, frame bị bỏ) + overlay DEBUG bật bằng `--perf`.
 - Commit: theo cụm component (`Rebuild camera top bar`, `Add guide frame, mask and status pill`, `Add mode carousel`, `Rebuild shutter row`, …).
 
 ### GĐ 5 — Đếm ngược → chụp → Xem lại → Lưu ⬜
@@ -268,13 +274,44 @@ Không có Xcode trong container → mỗi giai đoạn kết thúc ở ✅ "ch�
       `ModeSelector`, `ZoomSelector`, `DirectionArrows`), token `// LEGACY`, `Gradients` thừa, font Inter, chuỗi L10n không còn dùng (cả trong xcstrings).
 - [ ] Chạy 3 lệnh rà soát literal của skill design-system → phải ra 0/0/0.
 - [ ] Rà lại: mỗi file một kiểu chính, `#Preview` trong `#if DEBUG`, file thuần không import UIKit/AVFoundation/Vision/SwiftUI.
-- [ ] Cập nhật `scripts/verify.sh`: danh sách screenshot ở mục 3.
+- [ ] Cập nhật `scripts/verify.sh`: danh sách screenshot ở mục 3; `--bench` ghi kết quả benchmark ra `build/verify/bench.txt`.
 - [ ] Cập nhật CLAUDE.md + 3 skill lần cuối.
 - Commit: `Remove pose library and legacy camera components`, `Update verify script for v2 screens`.
+
+## 2b. Benchmark (hiệu năng)
+
+Mục tiêu: chấm điểm theo thời gian thực không làm giật preview, không nóng máy, chụp → Xem lại nhanh.
+
+**Benchmark tự động (XCTest, chạy trên simulator / máy Mac):**
+
+| Test | Đo gì | Ngân sách (giả định, chỉnh sau lần đo đầu) |
+|---|---|---|
+| `FrameMatcherBenchmarks` | `FrameMatcher.match` với 1 / 2 / 5 người, mỗi kiểu chụp × tỉ lệ | < 0.2 ms / lần |
+| `PreviewMappingBenchmarks` | đổi toạ độ 5 người × 18 khớp | < 0.05 ms / frame |
+| `FrameGuidanceBenchmarks` | chuỗi 10 000 frame giả (smoother + light meter + CaptureFlow) | < 0.05 ms / frame |
+| `PhotoCropBenchmarks` | `PhotoSaver.crop` ảnh 4032×3024 sang 4:3 / 16:9 / 1:1 | < 250 ms, bộ nhớ đỉnh < 150 MB |
+| `PoseDetectorBenchmarks` | Vision trên ảnh mẫu trong `CameraAITests/Fixtures/` (người dùng tự thêm; thiếu → `XCTSkip`) | ghi số liệu, không chặn |
+
+- Dùng `measure(metrics: [XCTClockMetric(), XCTCPUMetric(), XCTMemoryMetric()])` để có số liệu trong báo cáo Xcode,
+  **và** một phép kiểm ngân sách riêng (trung bình qua N lần bằng `ContinuousClock`) để test fail khi chậm đi nhiều.
+  Ngân sách đặt rộng (simulator chậm và dao động); không lưu baseline của Xcode (nằm trong `.xcodeproj`).
+- Benchmark nằm trong target `CameraAITests` (không cần sửa pbxproj); `verify.sh --bench` chạy riêng bằng
+  `-only-testing:CameraAITests/<Tên>Benchmarks`, `verify.sh` thường vẫn chạy chúng (đủ nhanh, < 10 s tổng).
+- Không có benchmark khởi động app / cuộn UI vì `XCTApplicationLaunchMetric` cần target UI test (phải sửa pbxproj).
+  Thay bằng signpost "time to first preview frame" đo trên máy thật.
+
+**Đo trên máy thật (không tự động):**
+- Signpost (`OSLog` category `pipeline`, Instruments › Points of Interest): `detect`, `map+match`, `frame`, `capture→review`,
+  `launch→first preview frame`.
+- Overlay DEBUG `--perf`: ms trung bình / p95 của pipeline, số lần phát hiện mỗi giây, frame camera bị bỏ.
+- Ngưỡng chấp nhận (iPhone 12 trở lên): pipeline p95 < 40 ms; phát hiện ổn định ~8 lần/giây (throttle 0.12 s);
+  preview không giật; chụp → Xem lại < 600 ms; chạy 5 phút không quá "fair" về nhiệt (`ProcessInfo.thermalState`).
 
 ## 3. Kiểm tra
 
 **Unit test** (Mac, `xcodebuild test`): toàn bộ test ở GĐ 2 + `AppLanguageTests`.
+
+**Benchmark** (`verify.sh --bench`): các test ở mục 2b; trên máy thật thêm số liệu signpost + overlay `--perf`.
 
 **Screenshot simulator** (`verify.sh`, cờ DEBUG): onboarding 1/2/3, permission, denied, camera × {none, far, close, perfect, lowlight},
 menu tỉ lệ, menu "…", AUTO tắt + perfect, hẹn giờ 10s, nhóm 16:9, đếm ngược, review chưa lưu, đã lưu, bộ nhớ đầy, mất người, gợi ý nhóm,
@@ -292,6 +329,8 @@ màn ngang, tiếng Anh (`-AppleLanguages (en)`), Increase Contrast.
 9. Giọng nói bật → đọc gợi ý tiếng Việt / tiếng Anh theo cài đặt; không cắt nhạc đang phát.
 10. Xoay ngang → layout ngang; ảnh chụp ngang đúng chiều.
 11. Bật Reduce Motion / Increase Contrast / Dynamic Type lớn: không vỡ layout.
+12. Hiệu năng: bật `--perf` (bản DEBUG từ Xcode), đứng trước máy 1 phút ở mỗi kiểu chụp → ghi lại ms p95, fps phát hiện,
+    nhiệt độ; chụp 10 ảnh liên tiếp → thời gian chụp → Xem lại.
 
 ---
 
