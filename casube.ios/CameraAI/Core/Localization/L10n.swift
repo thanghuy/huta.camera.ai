@@ -45,6 +45,8 @@ enum L10n {
         static let start: LocalizedStringKey = "BẮT ĐẦU"
         /// Accessibility label of the progress dots, e.g. "Bước 2 trên 3".
         static func step(_ index: Int, of total: Int) -> LocalizedStringKey { "Bước \(index) trên \(total)" }
+        /// Two-digit step number in the intro's step list ("01"); not translated.
+        static func stepNumber(_ index: Int) -> String { String(format: "%02d", index) }
 
         /// Page 1 — introduction.
         enum Intro {
@@ -74,11 +76,6 @@ enum L10n {
             static let featureTimer: LocalizedStringKey = "Hẹn giờ 3s / 10s"
             static let featureAutoNote: LocalizedStringKey = "Tắt để tự bấm máy"
         }
-
-        // LEGACY (v1 OnboardingScreen) – xoá ở GĐ 8
-        static let title = Intro.title
-        static let subtitle = Intro.body
-        static let languageButton = Settings.language
     }
 
     /// Shot types (strip above the shutter, onboarding list, review subtitle).

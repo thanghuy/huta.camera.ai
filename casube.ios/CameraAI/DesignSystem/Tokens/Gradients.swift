@@ -5,13 +5,6 @@ import SwiftUI
 /// Named gradients. Stops reference `Palette`; alphas here are part of the
 /// gradient's definition (the one place literal opacities are allowed besides `Opacity`).
 enum Gradients {
-    /// Onboarding hero: linear-gradient(160deg, #FFC72C, #F0AE00)
-    static let hero = LinearGradient(
-        colors: [Palette.yellow500, Palette.yellow600],
-        startPoint: UnitPoint(x: 0.33, y: 0),
-        endPoint: UnitPoint(x: 0.67, y: 1)
-    )
-
     /// Dark CTA: linear-gradient(135deg, #2A2A24, #0E0E0C)
     static let cta = LinearGradient(
         colors: [Palette.charcoal800, Palette.charcoal950],

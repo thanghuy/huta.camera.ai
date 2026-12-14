@@ -6,6 +6,13 @@ import Observation
 @Observable
 final class CameraStore {
     private static let aspectRatioKey = "cameraai.aspectRatio"
+    private static let shotModeKey = "cameraai.shotMode"
+
+    /// v2 shot mode (picked in onboarding page 2 and, from GĐ 4, the mode strip).
+    /// Replaces `mode: CameraMode` in GĐ 4.
+    var shotMode: ShotMode {
+        didSet { UserDefaults.standard.set(shotMode.rawValue, forKey: Self.shotModeKey) }
+    }
 
     var mode: CameraMode = .nguoi
     var zoom: Zoom = .x1
@@ -46,6 +53,7 @@ final class CameraStore {
     }
 
     init() {
+        shotMode = UserDefaults.standard.string(forKey: Self.shotModeKey).flatMap(ShotMode.init(rawValue:)) ?? .fullBody
         if let raw = UserDefaults.standard.string(forKey: Self.aspectRatioKey),
            let saved = AspectRatio(rawValue: raw) {
             aspectRatio = saved

@@ -17,6 +17,8 @@ enum Motion {
         static let nudge: Double = 1.2
         /// Crossfades — also the Reduce Motion replacement for everything above.
         static let fade: Double = 0.2
+        /// One step of the onboarding demo (far → close → perfect): half hold, half change.
+        static let demoStep: Double = 1.2
 
         // LEGACY (v1) – xoá ở GĐ 8
         static let scanline: Double = 2.6
@@ -33,6 +35,8 @@ enum Motion {
     static let nudge = Animation.easeInOut(duration: Timing.nudge / 2).repeatForever(autoreverses: true)
     /// Small appear/disappear: pills, menus, toasts, match-state color changes.
     static let fade = Animation.easeInOut(duration: Timing.fade)
+    /// Onboarding mini viewfinder: holds each match state, then changes (loops; off with Reduce Motion).
+    static let demo = Animation.easeInOut(duration: Timing.demoStep / 2).delay(Timing.demoStep / 2)
 
     /// The animation to use given the Reduce Motion setting: anything that moves
     /// becomes a crossfade.

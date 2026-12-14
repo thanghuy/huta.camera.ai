@@ -94,6 +94,13 @@ enum AppColor {
         static let perfectGlow = Palette.green500.opacity(0.28)
     }
 
+    /// Something is blocked: the camera-denied illustration.
+    enum Danger {
+        static let base = Palette.red500
+        /// Circle behind the denied illustration.
+        static let badge = Palette.red500.opacity(0.16)
+    }
+
     /// Low light: guide frame, sun icon, the suggested flash button.
     enum Warning {
         static let lowlight = Palette.amber500

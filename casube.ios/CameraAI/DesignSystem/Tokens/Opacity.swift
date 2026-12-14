@@ -16,5 +16,4 @@ enum Opacity {
     static let dimmed: Double = 0.35
     static let scanline: Double = 0.5
     static let thumbIcon: Double = 0.85
-    static let heroFigure: Double = 0.95
 }

@@ -22,16 +22,6 @@ enum AppLayout {
 
     // MARK: - LEGACY (v1) – xoá ở GĐ 8
 
-    enum Onboarding {
-        static let contentTop = Spacing.huge
-        static let contentHorizontal = Spacing.huge
-        static let contentBottom = Spacing.lg
-        static let contentSpacing = Spacing.lg
-        static let ctaTop = Spacing.xxl
-        /// Language button in the hero's top-trailing corner.
-        static let languageButtonTrailing = Spacing.lg
-    }
-
     enum Camera {
         static let topBarHorizontal = Spacing.xxxl
         static let topBarTop = Spacing.sm

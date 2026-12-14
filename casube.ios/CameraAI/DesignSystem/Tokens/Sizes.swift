@@ -49,8 +49,13 @@ enum Sizes {
 
     enum ProgressDot {
         static let activeWidth: CGFloat = 22
+        static let inactiveWidth: CGFloat = 8
+        /// Height of every dot.
         static let size: CGFloat = 4
     }
+
+    /// Onboarding page 1: animated mini viewfinder card.
+    static let demoCard = CGSize(width: 236, height: 296)
 
     /// Countdown ring around the digits.
     static let countdownRing: CGFloat = 132
@@ -109,8 +114,6 @@ enum Sizes {
     }
 
     enum Silhouette {
-        static let onboarding = CGSize(width: 140, height: 252)
-        static let onboardingLineWidth: CGFloat = 6
         static let card = CGSize(width: 48, height: 86)
         static let cardLineWidth: CGFloat = 10
         static let guideLineWidth: CGFloat = 4
