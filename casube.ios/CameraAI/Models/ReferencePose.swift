@@ -1,19 +1,10 @@
 import CoreGraphics
 
-enum PoseCategory: String, CaseIterable, Identifiable {
-    case chanDung = "Chân dung"
-    case toanThan = "Toàn thân"
-    case doi = "Đôi"
-    case yoga = "Yoga"
-
-    var id: String { rawValue }
-}
-
 struct ReferencePose: Identifiable {
     let id: Int
     let name: String
     let category: PoseCategory
-    let difficulty: String
+    let difficulty: PoseDifficulty
     /// Normalized reference keypoints for the matcher (seed values, refined over time).
     let keypoints: PoseSnapshot
 }
@@ -22,17 +13,17 @@ extension ReferencePose {
     /// The 6 seed poses from the design. Keypoints are hand-authored plausible
     /// skeletons in normalized frame coordinates (0…1, y down).
     static let all: [ReferencePose] = [
-        ReferencePose(id: 1, name: "Nghiêng nhẹ", category: .chanDung, difficulty: "Dễ",
+        ReferencePose(id: 1, name: L10n.PoseLibrary.PoseName.slightTilt, category: .chanDung, difficulty: .easy,
                       keypoints: .standing(headOffset: CGPoint(x: 0.03, y: 0.005))),
-        ReferencePose(id: 2, name: "Tay chống cằm", category: .chanDung, difficulty: "Dễ",
+        ReferencePose(id: 2, name: L10n.PoseLibrary.PoseName.handOnChin, category: .chanDung, difficulty: .easy,
                       keypoints: .handOnChin),
-        ReferencePose(id: 3, name: "Bước đi", category: .toanThan, difficulty: "Vừa",
+        ReferencePose(id: 3, name: L10n.PoseLibrary.PoseName.walking, category: .toanThan, difficulty: .medium,
                       keypoints: .walking),
-        ReferencePose(id: 4, name: "Xoay người", category: .toanThan, difficulty: "Vừa",
+        ReferencePose(id: 4, name: L10n.PoseLibrary.PoseName.turned, category: .toanThan, difficulty: .medium,
                       keypoints: .turned),
-        ReferencePose(id: 5, name: "Tựa vai", category: .doi, difficulty: "Dễ",
+        ReferencePose(id: 5, name: L10n.PoseLibrary.PoseName.leaning, category: .doi, difficulty: .easy,
                       keypoints: .leaning),
-        ReferencePose(id: 6, name: "Chiến binh II", category: .yoga, difficulty: "Khó",
+        ReferencePose(id: 6, name: L10n.PoseLibrary.PoseName.warriorII, category: .yoga, difficulty: .hard,
                       keypoints: .warriorII),
     ]
 

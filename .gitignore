@@ -1,4 +1,2 @@
 .DS_Store
 
-# Skill eval scratch workspace (duplicated project fixtures, not app source)
-.claude/skills/casube-ios-testing-workspace/

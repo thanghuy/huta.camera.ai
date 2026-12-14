@@ -1,12 +1,20 @@
 ---
 name: casube-ios-testing
-description: How to build, test, and verify the native iOS Camera.AI app (SwiftUI, under casube.ios/). Use this skill whenever the task involves running or writing tests for the iOS app, verifying a Swift/SwiftUI change works, running xcodebuild, checking the build, smoke-testing on the iOS simulator, taking simulator screenshots, or validating camera/pose behavior — even if the user just says "chạy test", "kiểm tra app", "verify thay đổi", or "app còn build được không". Also use it before claiming any iOS change is done, and alongside casube-camera-ai-overview when editing code under casube.ios/.
+description: How to build, test, and verify the native iOS Camera.AI app (SwiftUI, under casube.ios/). Use this skill whenever the task involves running or writing tests for the iOS app, verifying a Swift/SwiftUI change works, running xcodebuild, checking the build, smoke-testing on the iOS simulator, taking simulator screenshots, or validating camera/pose behavior — even if the user just says "chạy test", "kiểm tra app", "verify thay đổi", or "app còn build được không". Also use it before claiming any iOS change is done, and alongside camera-ai-overview when editing code under casube.ios/.
 ---
 
 # Testing the Camera.AI iOS app
 
 Everything below applies to the Xcode project at `casube.ios/CameraAI.xcodeproj`
 (app target `CameraAI`, test target `CameraAITests`, shared scheme `CameraAI`).
+
+## Where this can run
+
+Everything here needs **macOS with Xcode**. Claude's cloud sessions run in a Linux
+container with no Xcode/simulator, so builds and tests cannot run there: either do the
+work from a session on the user's Mac, or hand the user the exact commands/checklist
+and say plainly that the change is not build-verified yet. Never claim a Swift change
+builds without having run the build.
 
 ## Environment setup (required — commands fail without this)
 
@@ -24,10 +32,19 @@ the shared Xcode cache — especially when multiple agents/build jobs may run:
 DD=/tmp/cameraai-dd-$$   # or a scratchpad path
 ```
 
+## One-shot verification script
+
+`casube.ios/scripts/verify.sh` does build + unit tests + simulator screenshots in one go
+(onboarding, and the camera in all four match states via the DEBUG launch argument
+`--match-state <none|far|close|perfect>`). Add `--before` to also build `origin/main` in a
+temporary worktree and capture "before" shots for comparison. Output (screenshots + build
+logs) lands in `casube.ios/build/verify/` (gitignored). Prefer this; the manual steps
+below are for one-off checks and troubleshooting.
+
 ## Build and unit tests
 
 ```bash
-cd /Users/huythang/Desktop/Camera/casube.ios
+cd "$(git rev-parse --show-toplevel)/casube.ios"
 
 # Pick a simulator (no code signing needed). Names/OS versions drift, so query:
 xcodebuild -scheme CameraAI -showdestinations 2>/dev/null | grep "iOS Simulator" | head
@@ -54,7 +71,7 @@ is normal noise.
   `@testable import CameraAI`. New `.swift` files there are picked up
   automatically (filesystem-synchronized groups — never edit the pbxproj).
 - The prime test surface is pure logic: `PoseMatcher`, `PoseSnapshot`,
-  `AspectRatio.cropRect`, `MatchState` config. Keep `ML/PoseMatcher.swift` free
+  `AspectRatio.cropRect`, `MatchState` config. Keep `Services/PoseDetection/PoseMatcher.swift` and `Models/PoseSnapshot.swift` free
   of UIKit/Vision imports so this stays device-independent.
 - Follow the existing style in `PoseMatcherTests.swift`: descriptive
   `testXxx` names, `XCTAssertEqual(_:accuracy:)` for floating point, small
@@ -79,15 +96,15 @@ sleep 3
 xcrun simctl io $SIM screenshot /path/to/shot.png
 ```
 
-Then **Read the screenshot** and check it against the design
-(`design-reference/Camera.AI - standalone.html`, or the casube-camera-ai-overview
-skill's spec). Launch without `--camera` for the onboarding screen. Relaunch
+Then **Read the screenshot** and check it against the design (the tokens in
+`DesignSystem/Tokens/` and the camera-ai-design-system / camera-ai-overview skills; the HTML
+mockup is no longer in the repo). Launch without `--camera` for the onboarding screen. Relaunch
 between screens with `xcrun simctl terminate $SIM com.casube.cameraai` first.
 
 Expected simulator quirks (not bugs):
 - No camera hardware → preview is dark and match state stays "Không nhận diện".
-- The DEBUG-only dev switch strip (bottom) lets states be eyeballed on device,
-  but simctl can't tap; force states in code only for throwaway verification.
+- The DEBUG-only dev switch strip (bottom) lets states be eyeballed on device;
+  simctl can't tap, so on the simulator pass `--match-state <state>` at launch instead.
 
 ## What can only be verified on a real device
 
