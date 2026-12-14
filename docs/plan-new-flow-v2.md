@@ -370,16 +370,26 @@ Ghi chú khi làm GĐ 7:
   sheet 480), `Sizes.Thumbnail.landscape` 32, `Radius.landscapeThumbnail` (sm 8, design 7), `Radius.landscapeModeRow` (md 10).
   Cột chụp design cách 26 → 28 (thang chung).
 
-### GĐ 8 — Dọn dẹp + rà soát ⬜
+### GĐ 8 — Dọn dẹp + rà soát ✅ (chưa build)
 
-- [ ] Xoá: `Features/PoseLibrary/*`, `Features/PhotoLibrary/*`, `Models/ReferencePose`, `PoseCategory`, `PoseDifficulty`, `CameraMode`,
-      `Services/PoseDetection/PoseMatcher` + `PoseMatcherTests`, component cũ (`MatchBadge`, `SavedToast`, `Scanline`, `CornerBrackets`,
-      `ModeSelector`, `ZoomSelector`, `DirectionArrows`), token `// LEGACY`, `Gradients` thừa, font Inter, chuỗi L10n không còn dùng (cả trong xcstrings).
-- [ ] Chạy 3 lệnh rà soát literal của skill design-system → phải ra 0/0/0.
-- [ ] Rà lại: mỗi file một kiểu chính, `#Preview` trong `#if DEBUG`, file thuần không import UIKit/AVFoundation/Vision/SwiftUI.
-- [ ] Cập nhật `scripts/verify.sh`: danh sách screenshot ở mục 3; `--bench` ghi kết quả benchmark ra `build/verify/bench.txt`.
-- [ ] Cập nhật CLAUDE.md + 3 skill lần cuối.
-- Commit: `Remove pose library and legacy camera components`, `Update verify script for v2 screens`.
+- [x] Code v1 (`Features/PoseLibrary`, `Features/PhotoLibrary`, `ReferencePose`, `PoseCategory`, `PoseDifficulty`, `CameraMode`,
+      `PoseMatcher` + test, component camera cũ) đã xoá từ GĐ 4; font Inter xoá ở GĐ 1.
+- [x] Xoá mọi token `// LEGACY` (Palette sáng v1, `AppColor.Brand/Foreground/photoPlaceholders`, alias Spacing/Radius/TextStyle/
+      IconStyle/Motion/Elevation cũ, `Sizes.Silhouette/Bracket/…`, Opacity v1, Icon v1); `Gradients` chỉ còn `shutterRing`
+      (nút chụp dùng nó thay vì tự dựng `AngularGradient`). Xoá thêm token không còn chỗ dùng: `Icon.voiceGuide`, `Sizes.Shutter.ring`.
+- [x] Xoá chuỗi L10n v1 (`Mode`, `PoseLibrary`, `PhotoLibrary`, `Match.notDetected`, phần v1 của `Camera`) và 20 key thừa trong
+      `Localizable.xcstrings` (chỉ xoá, không đổi thứ tự key). Mọi `LocalizedStringKey` của L10n đều có bản `en`.
+- [x] 3 lệnh rà soát literal → 0/0/0 (lệnh 2 sửa để không bắt nhầm `Spacing.s12`).
+- [x] Rà lại: `#Preview` đều trong `#if DEBUG`; 22 file THUẦN không import UIKit/SwiftUI/AVFoundation/Vision. Mỗi file một kiểu
+      chính — còn vài kiểu phụ đi kèm có chủ ý (`PoseJoint` + `PoseSnapshot`, `SaveFailure` + `SaveErrorClassifier`,
+      `IconSize` + `IconStyle`, `CapsuleButtonColors` + `CapsuleButtonBody`).
+- [x] `scripts/verify.sh`: chụp đủ danh sách màn ở mục 3 (mỗi lần cài lại app để cài đặt lưu không lan sang lần sau);
+      `--bench` ghi `build/verify/bench.txt` (đã có từ GĐ 2). DEBUG thêm `--auto on|off`, `--timer 0|3|10`.
+- [x] Cập nhật CLAUDE.md + 3 skill.
+- Commit: `Remove legacy v1 tokens and strings`, `Shoot the full v2 screen list in verify.sh`, docs.
+
+**Việc còn lại sau GĐ 8:** build + test + screenshot trên Mac (`verify.sh`, `verify.sh --bench`), sửa lỗi compile nếu có,
+rồi checklist máy thật ở mục 3.
 
 ## 2b. Benchmark (hiệu năng)
 

@@ -9,9 +9,9 @@ thái / vòng nút chụp theo mức khớp. Khớp khung → app **tự đếm 
 **Ngôn ngữ gốc là tiếng Việt, có bản tiếng Anh.** Người dùng chọn ngôn ngữ trong menu "…" của
 camera → sheet Ngôn ngữ (Theo hệ thống / Tiếng Việt / English).
 
-> **Đang chuyển sang design v2.** Plan chi tiết, quyết định đã chốt và toàn bộ thông số/chuỗi của
-> design nằm ở `docs/plan-new-flow-v2.md` — **đọc trước khi code**. File này mô tả **trạng thái đích**;
-> phần code chưa chuyển xong được liệt kê ở mục "Việc đang dở".
+> **Design v2 đã code xong (GĐ 0–8) nhưng chưa build lần nào trong Xcode.** Plan chi tiết, quyết định đã chốt
+> và toàn bộ thông số/chuỗi của design nằm ở `docs/plan-new-flow-v2.md` — **đọc trước khi code**. Việc còn lại
+> (build-verify trên Mac, checklist máy thật) ở mục "Việc đang dở".
 
 Chi tiết kiến trúc, luồng dữ liệu, quyết định đã chốt → skill `camera-ai-overview`.
 Design system → skill `camera-ai-design-system`. Build/test → skill `casube-ios-testing`.
@@ -152,9 +152,8 @@ thì token là nguồn sự thật.
   - GĐ 7 — màn ngang (`CameraLandscapeLayout` xoay theo hướng máy, giữ tỉ lệ đã chọn, khung căn ngang suy từ bảng 1:1,
     ảnh + Vision theo hướng máy, một preview layer dùng chung, `--landscape`): xong (chưa build; 119 unit test + 9 benchmark
     thuần pass trên Linux).
-  - GĐ 8 — dọn dẹp: chưa làm.
-  - Cho tới khi GĐ 8 xong, còn **phần cũ (v1)**: token/chuỗi đánh dấu `LEGACY` (Gradients, `Sizes.Silhouette`,
-    `L10n.PoseLibrary`/`Mode`, …). Code v1 (thư viện dáng, `CameraMode`, `PoseMatcher`, component camera cũ) đã xoá ở GĐ 4.
-    Đừng dùng lại token/chuỗi LEGACY.
-- **Design system dạng const (v1)**: GĐ A–C xong; GĐ D (build/test/screenshot trên Mac) chưa làm.
-  Gộp vào việc build-verify của plan v2.
+  - GĐ 8 — dọn dẹp: xong. Đã xoá hết token/chuỗi `LEGACY` v1 (và key thừa trong `Localizable.xcstrings`);
+    `Gradients` chỉ còn vòng conic nút chụp; `verify.sh` chụp đủ danh sách màn ở mục 3 của plan.
+  - **Còn lại:** build + unit test + screenshot trên Mac (`casube.ios/scripts/verify.sh`, `verify.sh --bench`) — chưa
+    lần nào build được trong Xcode, nên lần build đầu có thể còn lỗi compile; sau đó chạy checklist máy thật (mục 3 của plan).
+- **Design system dạng const (v1)**: GĐ A–C xong; GĐ D (build/test/screenshot trên Mac) gộp vào việc build-verify ở trên.

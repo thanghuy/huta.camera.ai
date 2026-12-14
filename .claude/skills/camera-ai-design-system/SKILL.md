@@ -28,11 +28,9 @@ Nguồn giá trị:
 | v1: token dạng const + L10n + chuyển view (GĐ A–C cũ) | xong — chưa build-verify trên Mac |
 | v2: dựng token theo design mới (GĐ 1 của plan) | xong — chưa build-verify trên Mac |
 | v2: token màn ngang (`AppLayout.CameraLandscape`, `Sizes.Thumbnail.landscape`, `Radius.landscape*`, GĐ 7) | xong — chưa build-verify trên Mac |
-| v2: xoá token LEGACY, Inter, Gradients thừa (GĐ 8 của plan) | chưa làm |
+| v2: xoá token LEGACY, Inter, Gradients thừa (GĐ 8 của plan) | xong — chưa build-verify trên Mac |
 
-Trong lúc chuyển đổi, token v1 mà view cũ còn dùng được giữ lại và đánh dấu `// LEGACY – xoá ở GĐ 8`
-(phần lớn là alias trỏ tới token v2, nên màn v1 đã mang màu/font v2). Inter đã bị xoá ở GĐ 1.
-View mới **không** dùng token LEGACY.
+Không còn token v1: mọi tên trong `DesignSystem/Tokens/` là tên v2. `Gradients` chỉ còn `shutterRing`.
 
 ## Quyết định đã chốt
 
@@ -96,7 +94,7 @@ DesignSystem/
 Core/
   Localization/L10n.swift     Common / Onboarding / ShotMode / Permission / PermissionDenied / Match /
                               Camera (Menu, Countdown, SuggestGroup, Lost, A11y) / Review / SaveError / Settings
-                              (+ namespace LEGACY v1) + resolve(_:languageCode:)
+                              + resolve(_:languageCode:)
   Localization/SpokenText.swift  chuỗi vừa hiển thị vừa đọc thành tiếng
   Extensions/Color+Hex.swift  Color(hex:) — chỉ Palette dùng; Color(_:highContrast:) — chỉ token dùng
 ```
@@ -128,21 +126,6 @@ Tên `AppLayout` / `Elevation` được chọn để tránh trùng `Layout` / `S
 3. Màu: thêm vào `Palette` trước (cả giá trị dark-hc nếu có), rồi ánh xạ ngữ nghĩa trong `AppColor`.
 4. Không thêm token "dự phòng" chưa có chỗ dùng.
 
-## Quy đổi token v1 → v2 (khi thay view cũ)
-
-| v1 | v2 |
-|---|---|
-| `AppColor.Brand/Surface.selected` (vàng) | `AppColor.Accent.base`, chữ trên nó `AppColor.Accent.on` |
-| `AppColor.Surface.camera/viewfinder` | `AppColor.Surface.base` / `.viewfinder` / `.preview` |
-| `AppColor.Overlay.controlFill`, `Gradients.glass/photoButton` | `AppColor.Control.fill` / `.fillStrong` |
-| `AppColor.Foreground.onDark/secondary` | `AppColor.Text.primary` / `.secondary` / `.tertiary` |
-| `AppColor.Match.*` (none xám, close vàng) | `AppColor.Match.*` theo v2 (none #7A746A, close #F2F2F2) + `Warning.lowlight` |
-| `Gradients.hero/cta/pill/scanline/card*` | bỏ (design v2 không dùng gradient, trừ vòng conic nút chụp) |
-| `TextStyle.headline/title/display/body/callout/label/labelCaps/eyebrow/footnote/caption` | `buttonL`/`titleS`/`displayL`/`body`/`bodyS`/`control`/`control`/`eyebrow`/`caption`/`micro` |
-| `Spacing.xxs/xs/sm/md/lg/xl/xxl/xxxl/huge` | `Spacing.s2/s4/s6/s8/s12/s16/s20/s24/s32` (thêm `s10`, `s28`) |
-| `Radius` 8·12·16·20·24 | 2·8·10·12·14·22·24 + pill |
-| `Motion.menu/fade/state/pulse/scanline` | `frame/mode/shutter/nudge/fade` |
-
 ## Lệnh rà soát literal
 
 Chạy ở `casube.ios/CameraAI`; kết quả ngoài `DesignSystem/Tokens/` và `Core/` là chỗ cần chuyển:
@@ -152,8 +135,10 @@ grep -rnE 'Color\(hex|Color\.(white|black)|\.opacity\([0-9.]+\)' --include=*.swi
 ```
 
 ```bash
-grep -rnE '\.(padding|frame|font|shadow|blur)\([^)]*[0-9]|cornerRadius: ?[0-9]|spacing: ?[1-9]|duration: ?[0-9]|lineWidth: ?[0-9]' --include=*.swift . | grep -vE '^\./(DesignSystem/Tokens|Core)/'
+P='\.(padding|frame|font|shadow|blur)\([^)]*[0-9]|cornerRadius: ?[0-9]|spacing: ?[1-9]|duration: ?[0-9]|lineWidth: ?[0-9]'
+grep -rnE "$P" --include=*.swift . | grep -vE '^\./(DesignSystem/Tokens|Core)/' | sed -E 's/Spacing\.s[0-9]+/Spacing.sN/g' | grep -E "$P"
 ```
+(`Spacing.s12` có chữ số nhưng là token: lệnh thay tên thang trước khi lọc lại.)
 
 ```bash
 grep -rnE 'systemName: ?"|Text\("|"[^"]*[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđĐ]' --include=*.swift . | grep -vE '^\./(DesignSystem/Tokens|Core)/'
