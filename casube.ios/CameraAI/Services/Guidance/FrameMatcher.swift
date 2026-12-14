@@ -41,16 +41,23 @@ enum FrameMatcher {
     }
 
     static func match(persons: [PoseSnapshot], mode: ShotMode, frame: GuideFrame) -> MatchResult {
-        let personCount = persons.filter { visibleJoints(of: $0).count >= Tuning.minJointsPerPerson }.count
+        var personCount = 0
+        var boxes: [CGRect] = []
+        boxes.reserveCapacity(persons.count)
+        for person in persons {
+            let visible = visibleJoints(of: person)
+            if visible.count >= Tuning.minJointsPerPerson { personCount += 1 }
+            if let box = subjectBox(visible: visible, coverage: mode.coverage) { boxes.append(box) }
+        }
 
-        let boxes = persons.compactMap { subjectBox(of: $0, coverage: mode.coverage) }
         guard boxes.count >= mode.requiredPeople else {
             return MatchResult(state: .none, percent: 0, direction: nil, personCount: personCount)
         }
-        let scored = mode.scoresEveryone
-            ? boxes
-            : Array(boxes.sorted { $0.area > $1.area }.prefix(mode.requiredPeople))
-        let subject = scored.dropFirst().reduce(scored[0]) { $0.union($1) }
+        if !mode.scoresEveryone, boxes.count > mode.requiredPeople {
+            boxes.sort { $0.area > $1.area }
+            boxes.removeLast(boxes.count - mode.requiredPeople)
+        }
+        let subject = boxes.dropFirst().reduce(boxes[0]) { $0.union($1) }
 
         return score(subject: subject, frame: frame.rect, personCount: personCount)
     }
@@ -85,31 +92,47 @@ enum FrameMatcher {
     /// The box a person occupies in preview space, or nil when the body parts the
     /// coverage needs aren't all visible.
     static func subjectBox(of person: PoseSnapshot, coverage: BodyCoverage) -> CGRect? {
-        let visible = visibleJoints(of: person)
-        for group in coverage.requiredJointGroups where group.isDisjoint(with: visible.keys) {
+        subjectBox(visible: visibleJoints(of: person), coverage: coverage)
+    }
+
+    private static func subjectBox(visible: [PoseJoint: CGPoint], coverage: BodyCoverage) -> CGRect? {
+        for group in coverage.requiredJointGroups where !group.contains(where: { visible[$0] != nil }) {
             return nil
         }
 
-        let boxPoints = visible.filter { coverage.boxJoints.contains($0.key) }.map(\.value)
-        guard let minX = boxPoints.map(\.x).min(), let maxX = boxPoints.map(\.x).max() else { return nil }
+        let boxJoints = coverage.boxJoints
+        var minX = CGFloat.infinity, maxX = -CGFloat.infinity, minY = CGFloat.infinity
+        for (joint, point) in visible where boxJoints.contains(joint) {
+            minX = min(minX, point.x)
+            maxX = max(maxX, point.x)
+            minY = min(minY, point.y)
+        }
+        guard minX <= maxX else { return nil }
 
-        let shoulders = [visible[.leftShoulder], visible[.rightShoulder]].compactMap { $0 }
-        let shoulderWidth = shoulders.count == 2 ? abs(shoulders[0].x - shoulders[1].x) : 0
-        let shoulderY = shoulders.map(\.y).reduce(0, +) / CGFloat(max(shoulders.count, 1))
-        let neck = visible[.neck] ?? (shoulders.count == 2 ? CGPoint(x: (shoulders[0].x + shoulders[1].x) / 2, y: shoulderY) : nil)
+        let left = visible[.leftShoulder], right = visible[.rightShoulder]
+        let shoulderWidth = left.flatMap { l in right.map { abs(l.x - $0.x) } } ?? 0
+        let shoulderY: CGFloat
+        switch (left, right) {
+        case let (l?, r?): shoulderY = (l.y + r.y) / 2
+        case let (l?, nil): shoulderY = l.y
+        case let (nil, r?): shoulderY = r.y
+        case (nil, nil): shoulderY = minY
+        }
+        let neckY = visible[.neck]?.y ?? (shoulderWidth > 0 ? shoulderY : nil)
+        let noseY = visible[.nose]?.y
 
         var headUnit = Tuning.headUnitFromShoulders * shoulderWidth
-        if let nose = visible[.nose], let neck { headUnit = abs(neck.y - nose.y) }
-        let headY = visible[.nose]?.y ?? neck?.y ?? shoulderY
-        let top = min(boxPoints.map(\.y).min() ?? headY, headY - Tuning.headTopFactor * headUnit)
+        if let noseY, let neckY { headUnit = abs(neckY - noseY) }
+        let headY = noseY ?? neckY ?? shoulderY
+        let top = min(minY, headY - Tuning.headTopFactor * headUnit)
 
         let bottom: CGFloat
         switch coverage {
         case .fullBody:
-            let feet = [visible[.leftAnkle], visible[.rightAnkle]].compactMap { $0?.y }.max() ?? shoulderY
+            let feet = max(visible[.leftAnkle]?.y ?? -.infinity, visible[.rightAnkle]?.y ?? -.infinity)
             bottom = feet + Tuning.footFactor * (feet - top)
         case .halfBody:
-            bottom = [visible[.leftHip], visible[.rightHip]].compactMap { $0?.y }.max() ?? shoulderY
+            bottom = max(visible[.leftHip]?.y ?? -.infinity, visible[.rightHip]?.y ?? -.infinity)
         case .headAndShoulders:
             bottom = shoulderY + Tuning.chestFactor * headUnit
         }
@@ -120,11 +143,15 @@ enum FrameMatcher {
 
     /// Confident joints inside the preview (± a small margin).
     static func visibleJoints(of person: PoseSnapshot) -> [PoseJoint: CGPoint] {
-        let range = -Tuning.edgeMargin...(1 + Tuning.edgeMargin)
-        return person.points.filter { joint, point in
-            person.confidence(of: joint) >= Tuning.minJointConfidence
-                && range.contains(point.x) && range.contains(point.y)
+        let low = -Tuning.edgeMargin, high = 1 + Tuning.edgeMargin
+        var visible: [PoseJoint: CGPoint] = [:]
+        visible.reserveCapacity(person.points.count)
+        for (joint, point) in person.points
+        where point.x >= low && point.x <= high && point.y >= low && point.y <= high
+            && person.confidence(of: joint) >= Tuning.minJointConfidence {
+            visible[joint] = point
         }
+        return visible
     }
 
     /// 1 inside the tolerance, falling linearly to 0 over `range` beyond it.

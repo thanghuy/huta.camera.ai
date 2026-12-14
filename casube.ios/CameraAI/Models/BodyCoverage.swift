@@ -11,17 +11,10 @@ enum BodyCoverage: Equatable {
 
     /// Every group must have at least one confidently detected joint.
     var requiredJointGroups: [Set<PoseJoint>] {
-        let head: Set<PoseJoint> = [.nose, .neck]
-        let leftShoulder: Set<PoseJoint> = [.leftShoulder]
-        let rightShoulder: Set<PoseJoint> = [.rightShoulder]
-        let hips: Set<PoseJoint> = [.leftHip, .rightHip]
-        let ankles: Set<PoseJoint> = [.leftAnkle, .rightAnkle]
-        let nose: Set<PoseJoint> = [.nose]
-        let eyes: Set<PoseJoint> = [.leftEye, .rightEye]
         switch self {
-        case .fullBody: return [head, leftShoulder, rightShoulder, hips, ankles]
-        case .halfBody: return [head, leftShoulder, rightShoulder, hips]
-        case .headAndShoulders: return [nose, eyes, leftShoulder, rightShoulder]
+        case .fullBody: Self.fullBodyGroups
+        case .halfBody: Self.halfBodyGroups
+        case .headAndShoulders: Self.headAndShouldersGroups
         }
     }
 
@@ -29,9 +22,28 @@ enum BodyCoverage: Equatable {
     /// e.g. knees don't stretch a half-body box).
     var boxJoints: Set<PoseJoint> {
         switch self {
-        case .fullBody: Set(PoseJoint.allCases)
-        case .halfBody: Set(PoseJoint.allCases).subtracting([.leftKnee, .rightKnee, .leftAnkle, .rightAnkle])
-        case .headAndShoulders: [.nose, .neck, .leftEye, .rightEye, .leftEar, .rightEar, .leftShoulder, .rightShoulder]
+        case .fullBody: Self.fullBodyBox
+        case .halfBody: Self.halfBodyBox
+        case .headAndShoulders: Self.headAndShouldersBox
         }
     }
+
+    // Built once: these are read for every person on every frame.
+    private static let head: Set<PoseJoint> = [.nose, .neck]
+    private static let leftShoulder: Set<PoseJoint> = [.leftShoulder]
+    private static let rightShoulder: Set<PoseJoint> = [.rightShoulder]
+    private static let hips: Set<PoseJoint> = [.leftHip, .rightHip]
+    private static let ankles: Set<PoseJoint> = [.leftAnkle, .rightAnkle]
+    private static let nose: Set<PoseJoint> = [.nose]
+    private static let eyes: Set<PoseJoint> = [.leftEye, .rightEye]
+
+    private static let fullBodyGroups = [head, leftShoulder, rightShoulder, hips, ankles]
+    private static let halfBodyGroups = [head, leftShoulder, rightShoulder, hips]
+    private static let headAndShouldersGroups = [nose, eyes, leftShoulder, rightShoulder]
+
+    private static let fullBodyBox = Set(PoseJoint.allCases)
+    private static let halfBodyBox = fullBodyBox.subtracting([.leftKnee, .rightKnee, .leftAnkle, .rightAnkle])
+    private static let headAndShouldersBox: Set<PoseJoint> = [
+        .nose, .neck, .leftEye, .rightEye, .leftEar, .rightEar, .leftShoulder, .rightShoulder,
+    ]
 }

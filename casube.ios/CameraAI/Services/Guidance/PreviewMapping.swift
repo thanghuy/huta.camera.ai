@@ -43,9 +43,7 @@ struct PreviewMapping: Equatable {
 
     func map(_ pose: PoseSnapshot) -> PoseSnapshot {
         var out = pose
-        for (joint, point) in pose.points {
-            out.points[joint] = map(point)
-        }
+        out.points = pose.points.mapValues { self.map($0) }
         return out
     }
 
