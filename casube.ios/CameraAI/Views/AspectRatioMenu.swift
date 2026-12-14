@@ -9,20 +9,20 @@ struct AspectRatioButton: View {
 
     var body: some View {
         Button {
-            withAnimation(.easeOut(duration: 0.15)) { isMenuOpen.toggle() }
+            withAnimation(Motion.menu) { isMenuOpen.toggle() }
         } label: {
-            HStack(spacing: 4) {
+            HStack(spacing: Spacing.xs) {
                 Text(aspectRatio.rawValue)
-                    .font(AppFont.medium(12))
-                    .foregroundStyle(.white)
-                Image(systemName: "chevron.down")
-                    .font(.system(size: 9, weight: .bold))
-                    .foregroundStyle(.white)
+                    .textStyle(.label)
+                    .foregroundStyle(AppColor.Foreground.onDark)
+                Image(systemName: Icon.chevronDown)
+                    .iconStyle(.chevron)
+                    .foregroundStyle(AppColor.Foreground.onDark)
                     .rotationEffect(.degrees(isMenuOpen ? 180 : 0))
             }
-            .padding(.vertical, 5)
-            .padding(.horizontal, 9)
-            .background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 8))
+            .padding(.vertical, Spacing.sm)
+            .padding(.horizontal, Spacing.md)
+            .background(AppColor.Overlay.controlFill, in: RoundedRectangle(cornerRadius: Radius.control))
         }
         .buttonStyle(.plain)
     }
@@ -33,29 +33,30 @@ struct AspectRatioMenu: View {
     @Binding var isMenuOpen: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Spacing.xxs) {
             ForEach(AspectRatio.allCases) { ratio in
+                let isSelected = aspectRatio == ratio
                 Button {
                     aspectRatio = ratio
-                    withAnimation(.easeOut(duration: 0.15)) { isMenuOpen = false }
+                    withAnimation(Motion.menu) { isMenuOpen = false }
                 } label: {
                     Text(ratio.rawValue)
-                        .font(AppFont.medium(13))
-                        .foregroundStyle(aspectRatio == ratio ? Tokens.ink : .white)
+                        .textStyle(.callout)
+                        .foregroundStyle(isSelected ? AppColor.Foreground.onPrimary : AppColor.Foreground.onDark)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.vertical, 9)
-                        .padding(.horizontal, 14)
+                        .padding(.vertical, Spacing.md)
+                        .padding(.horizontal, Spacing.xl)
                         .background(
-                            aspectRatio == ratio ? Tokens.yellow : Color.clear,
-                            in: RoundedRectangle(cornerRadius: 8)
+                            isSelected ? AppColor.Surface.selected : Color.clear,
+                            in: RoundedRectangle(cornerRadius: Radius.control)
                         )
                 }
                 .buttonStyle(.plain)
             }
         }
-        .padding(6)
-        .frame(minWidth: 76)
-        .background(Tokens.menuBackground, in: RoundedRectangle(cornerRadius: 12))
-        .shadow(color: .black.opacity(0.4), radius: 12, y: 8)
+        .padding(Spacing.sm)
+        .frame(minWidth: Sizes.aspectMenuMinWidth)
+        .background(AppColor.Surface.menu, in: RoundedRectangle(cornerRadius: Radius.menu))
+        .elevation(.menu)
     }
 }

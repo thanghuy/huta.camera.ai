@@ -89,7 +89,8 @@ trạng thái trên simulator / khi demo); bản Release chỉ dùng `matchState
 ## Design system
 
 Xem skill `camera-ai-design-system` (token hằng số trong `Theme/`, chuỗi trong `L10n`,
-quy tắc gom về thang chung). Đang refactor — xem mục "Việc đang dở" trong `CLAUDE.md`.
+quy tắc gom về thang chung). `PoseCategory.label` / `PoseDifficulty.label` cung cấp chữ hiển thị
+(raw value của enum chỉ là khoá, không hiển thị).
 
 ## Kiểm tra
 

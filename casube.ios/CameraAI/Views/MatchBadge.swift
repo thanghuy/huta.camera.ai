@@ -5,16 +5,16 @@ struct MatchBadge: View {
     var state: MatchState
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: Spacing.sm) {
             Circle()
                 .fill(state.config.color)
-                .frame(width: 6, height: 6)
+                .frame(width: Sizes.matchDot, height: Sizes.matchDot)
             Text(state.config.label)
-                .font(AppFont.medium(11))
-                .foregroundStyle(.white)
+                .textStyle(.caption)
+                .foregroundStyle(AppColor.Foreground.onDark)
         }
-        .padding(.vertical, 5)
-        .padding(.horizontal, 12)
-        .background(Tokens.pillGradient, in: RoundedRectangle(cornerRadius: 12))
+        .padding(.vertical, Spacing.sm)
+        .padding(.horizontal, Spacing.lg)
+        .background(Gradients.pill, in: Capsule())
     }
 }

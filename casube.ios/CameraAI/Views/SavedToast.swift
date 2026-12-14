@@ -3,17 +3,17 @@ import SwiftUI
 /// Small "Đã lưu" confirmation shown after a photo is saved to the library.
 struct SavedToast: View {
     var body: some View {
-        HStack(spacing: 6) {
-            Image(systemName: "checkmark")
-                .font(.system(size: 12, weight: .bold))
-                .foregroundStyle(Tokens.yellow)
-            Text("Đã lưu")
-                .font(AppFont.medium(13))
-                .foregroundStyle(.white)
+        HStack(spacing: Spacing.sm) {
+            Image(systemName: Icon.checkmark)
+                .iconStyle(.control)
+                .foregroundStyle(AppColor.Foreground.accent)
+            Text(L10n.Camera.saved)
+                .textStyle(.callout)
+                .foregroundStyle(AppColor.Foreground.onDark)
         }
-        .padding(.vertical, 9)
-        .padding(.horizontal, 16)
-        .background(Tokens.pillGradient, in: Capsule())
-        .transition(.opacity.combined(with: .scale(scale: 0.9)))
+        .padding(.vertical, Spacing.md)
+        .padding(.horizontal, Spacing.xl)
+        .background(Gradients.pill, in: Capsule())
+        .transition(Motion.toastTransition)
     }
 }

@@ -1,23 +1,21 @@
 import SwiftUI
 
-/// The yellow scanline sweeping down the viewfinder on a 2.6s loop.
+/// The yellow scanline sweeping down the viewfinder on a loop (`Motion.scanline`).
 struct Scanline: View {
     @State private var progress: CGFloat = 0
 
     var body: some View {
         GeometryReader { geo in
-            LinearGradient(
-                colors: [.clear, Tokens.yellow, .clear],
-                startPoint: .leading,
-                endPoint: .trailing
-            )
-            .frame(height: 2)
-            .offset(y: -2 + (geo.size.height + 4) * progress)
-            .opacity(0.5)
+            let thickness = Sizes.Stroke.regular
+            Gradients.scanline
+                .frame(height: thickness)
+                // Start just above the top edge, end just below the bottom edge.
+                .offset(y: -thickness + (geo.size.height + thickness * 2) * progress)
+                .opacity(Opacity.scanline)
         }
         .allowsHitTesting(false)
         .onAppear {
-            withAnimation(.linear(duration: 2.6).repeatForever(autoreverses: false)) {
+            withAnimation(Motion.scanline) {
                 progress = 1
             }
         }

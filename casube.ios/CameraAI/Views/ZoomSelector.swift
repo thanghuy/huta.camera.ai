@@ -5,24 +5,22 @@ struct ZoomSelector: View {
     @Binding var zoom: Zoom
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: Spacing.xs) {
             ForEach(Zoom.allCases) { z in
+                let isSelected = zoom == z
                 Button {
                     zoom = z
                 } label: {
                     Text(z.rawValue)
-                        .font(AppFont.medium(12))
-                        .foregroundStyle(zoom == z ? Tokens.ink : .white)
-                        .padding(.vertical, 6)
-                        .padding(.horizontal, 10)
-                        .background(
-                            zoom == z ? Tokens.yellow : Color.clear,
-                            in: RoundedRectangle(cornerRadius: 14)
-                        )
+                        .textStyle(.label)
+                        .foregroundStyle(isSelected ? AppColor.Foreground.onPrimary : AppColor.Foreground.onDark)
+                        .padding(.vertical, Spacing.sm)
+                        .padding(.horizontal, Spacing.lg)
+                        .background(isSelected ? AppColor.Surface.selected : Color.clear, in: Capsule())
                 }
                 .buttonStyle(.plain)
             }
         }
-        .padding(6)
+        .padding(Spacing.sm)
     }
 }

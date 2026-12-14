@@ -24,12 +24,6 @@ enum AppFont {
     }
 
     static func font(_ face: Face, size: CGFloat) -> Font { .custom(face.rawValue, size: size) }
-
-    // Legacy helpers — kept while views migrate to `TextStyle` (phase C), then removed.
-    static func regular(_ size: CGFloat) -> Font { font(.regular, size: size) }
-    static func medium(_ size: CGFloat) -> Font { font(.medium, size: size) }
-    static func semibold(_ size: CGFloat) -> Font { font(.semibold, size: size) }
-    static func bold(_ size: CGFloat) -> Font { font(.bold, size: size) }
 }
 
 /// The type scale. Off-scale sizes from the mockup are snapped to the nearest step

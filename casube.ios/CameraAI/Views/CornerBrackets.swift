@@ -1,12 +1,12 @@
 import SwiftUI
 
-/// The four 24×24 corner brackets inside the viewfinder, colored by match state.
+/// The four corner brackets inside the viewfinder, colored by match state.
 struct CornerBrackets: View {
     var color: Color
-    var inset: CGFloat = 10
-    var size: CGFloat = 24
-    var thickness: CGFloat = 3
-    var cornerRadius: CGFloat = 6
+    var inset: CGFloat = Sizes.Bracket.inset
+    var size: CGFloat = Sizes.Bracket.length
+    var thickness: CGFloat = Sizes.Bracket.thickness
+    var cornerRadius: CGFloat = Sizes.Bracket.cornerRadius
 
     var body: some View {
         GeometryReader { geo in

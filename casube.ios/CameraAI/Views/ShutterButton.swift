@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 76pt shutter: conic ring colored by match state around a white disc.
+/// Shutter: conic ring colored by match state around a white disc.
 /// Pulses when the match is perfect.
 struct ShutterButton: View {
     var state: MatchState
@@ -12,29 +12,21 @@ struct ShutterButton: View {
         Button(action: action) {
             ZStack {
                 Circle()
-                    .fill(
-                        AngularGradient(
-                            colors: [config.color, config.light, config.color],
-                            center: .center,
-                            angle: .degrees(180)
-                        )
-                    )
-                    .frame(width: 76, height: 76)
+                    .fill(Gradients.shutterRing(color: config.color, light: config.light))
+                    .frame(width: Sizes.Shutter.outer, height: Sizes.Shutter.outer)
                 Circle()
-                    .fill(.white)
-                    .frame(width: 58, height: 58)
+                    .fill(AppColor.Surface.light)
+                    .frame(width: Sizes.Shutter.inner, height: Sizes.Shutter.inner)
             }
-            .opacity(pulsing ? 0.35 : 1)
+            .opacity(pulsing ? Opacity.dimmed : 1)
         }
         .buttonStyle(.plain)
-        .animation(.easeInOut(duration: 0.3), value: state)
+        .animation(Motion.state, value: state)
         .onChange(of: state == .perfect, initial: true) { _, isPerfect in
             if isPerfect {
-                withAnimation(.easeInOut(duration: 0.5).repeatForever(autoreverses: true)) {
-                    pulsing = true
-                }
+                withAnimation(Motion.pulse) { pulsing = true }
             } else {
-                withAnimation(.easeInOut(duration: 0.2)) { pulsing = false }
+                withAnimation(Motion.fade) { pulsing = false }
             }
         }
     }

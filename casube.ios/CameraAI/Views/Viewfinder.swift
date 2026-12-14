@@ -11,6 +11,7 @@ struct Viewfinder<Preview: View>: View {
 
     var body: some View {
         let config = state.config
+        let frameShape = RoundedRectangle(cornerRadius: Radius.viewfinder)
         ZStack {
             preview
 
@@ -21,46 +22,48 @@ struct Viewfinder<Preview: View>: View {
             // Silhouette guide (1 figure, or 3 small ones in group mode)
             HStack(spacing: mode.figureGap) {
                 ForEach(0..<mode.figureCount, id: \.self) { _ in
-                    SilhouetteFigure(color: config.color, lineWidth: 4, viewBox: mode.figureViewBox)
+                    SilhouetteFigure(color: config.color, viewBox: mode.figureViewBox)
                         .frame(width: mode.figureSize.width, height: mode.figureSize.height)
                 }
             }
-            .opacity(state == .perfect ? 0.18 : 1)
+            .opacity(state == .perfect ? Opacity.matchedGuide : 1)
 
             CornerBrackets(color: config.color)
             DirectionArrows(state: state)
 
             VStack {
                 MatchBadge(state: state)
-                    .padding(.top, 14)
+                    .padding(.top, AppLayout.Viewfinder.chromeInset)
                 Spacer()
                 Text(config.hint)
-                    .font(AppFont.medium(12))
+                    .textStyle(.label)
                     .foregroundStyle(config.color)
-                    .padding(.vertical, 7)
-                    .padding(.horizontal, 14)
-                    .background(Tokens.pillGradient, in: RoundedRectangle(cornerRadius: 14))
-                    .padding(.bottom, 14)
+                    .padding(.vertical, Spacing.md)
+                    .padding(.horizontal, Spacing.xl)
+                    .background(Gradients.pill, in: Capsule())
+                    .padding(.bottom, AppLayout.Viewfinder.chromeInset)
             }
         }
         .aspectRatio(aspectRatio.previewRatio, contentMode: .fit)
-        .background(Tokens.viewfinderInner)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .background(AppColor.Surface.viewfinder)
+        .clipShape(frameShape)
         .overlay {
-            RoundedRectangle(cornerRadius: 12)
-                .strokeBorder(
-                    config.color,
-                    style: StrokeStyle(lineWidth: 2, dash: config.dashedBorder ? [7, 5] : [])
+            frameShape.strokeBorder(
+                config.color,
+                style: StrokeStyle(
+                    lineWidth: Sizes.Stroke.regular,
+                    dash: config.dashedBorder ? Sizes.Stroke.dash : []
                 )
+            )
         }
-        .animation(.easeInOut(duration: 0.3), value: state)
-        .animation(.easeInOut(duration: 0.3), value: aspectRatio)
+        .animation(Motion.state, value: state)
+        .animation(Motion.state, value: aspectRatio)
     }
 
-    /// Faint 40pt grid (repeating-linear-gradient in the mockup).
+    /// Faint background grid (repeating-linear-gradient in the mockup).
     private var gridOverlay: some View {
         Canvas { context, size in
-            let step: CGFloat = 40
+            let step = Sizes.Viewfinder.gridStep
             var path = Path()
             var x: CGFloat = step
             while x < size.width {
@@ -74,7 +77,7 @@ struct Viewfinder<Preview: View>: View {
                 path.addLine(to: CGPoint(x: size.width, y: y))
                 y += step
             }
-            context.stroke(path, with: .color(.white.opacity(0.04)), lineWidth: 1)
+            context.stroke(path, with: .color(AppColor.Overlay.gridLine), lineWidth: Sizes.Stroke.hairline)
         }
         .allowsHitTesting(false)
     }
@@ -89,7 +92,7 @@ struct Viewfinder<Preview: View>: View {
                 path.move(to: CGPoint(x: 0, y: size.height * f))
                 path.addLine(to: CGPoint(x: size.width, y: size.height * f))
             }
-            context.stroke(path, with: .color(.white.opacity(0.35)), lineWidth: 1)
+            context.stroke(path, with: .color(AppColor.Overlay.thirdsLine), lineWidth: Sizes.Stroke.hairline)
         }
         .allowsHitTesting(false)
     }

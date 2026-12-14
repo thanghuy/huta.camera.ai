@@ -62,7 +62,7 @@ struct SilhouetteShape: Shape {
 /// Convenience stroked silhouette view.
 struct SilhouetteFigure: View {
     var color: Color
-    var lineWidth: CGFloat = 4
+    var lineWidth: CGFloat = Sizes.Silhouette.guideLineWidth
     var viewBox: CGRect = CGRect(x: 0, y: 0, width: 200, height: 360)
 
     var body: some View {

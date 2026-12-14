@@ -25,20 +25,20 @@ enum MatchState: String, CaseIterable, Identifiable {
     var config: Config {
         switch self {
         case .none:
-            Config(color: Tokens.matchNone, light: Tokens.matchNoneLight, percent: 0,
-                   label: "Không nhận diện", hint: "Di chuyển vào khung hình",
+            Config(color: AppColor.Match.none, light: AppColor.Match.noneLight, percent: 0,
+                   label: L10n.Match.notDetected, hint: L10n.Match.Hint.none,
                    arrows: .edges, dashedBorder: true)
         case .far:
-            Config(color: Tokens.matchFar, light: Tokens.matchFarLight, percent: 35,
-                   label: "35% khớp", hint: "Tiến gần hơn để lấp đầy khung",
+            Config(color: AppColor.Match.far, light: AppColor.Match.farLight, percent: 35,
+                   label: L10n.Match.percent(35), hint: L10n.Match.Hint.far,
                    arrows: .edges, dashedBorder: false)
         case .close:
-            Config(color: Tokens.matchClose, light: Tokens.matchCloseLight, percent: 78,
-                   label: "78% khớp", hint: "Dịch chuyển sang phải một chút",
+            Config(color: AppColor.Match.close, light: AppColor.Match.closeLight, percent: 78,
+                   label: L10n.Match.percent(78), hint: L10n.Match.Hint.close,
                    arrows: .side, dashedBorder: false)
         case .perfect:
-            Config(color: Tokens.matchPerfect, light: Tokens.matchPerfectLight, percent: 97,
-                   label: "97% khớp", hint: "Đã khớp! Đang tự động chụp...",
+            Config(color: AppColor.Match.perfect, light: AppColor.Match.perfectLight, percent: 97,
+                   label: L10n.Match.percent(97), hint: L10n.Match.Hint.perfect,
                    arrows: .none, dashedBorder: false)
         }
     }
@@ -46,10 +46,10 @@ enum MatchState: String, CaseIterable, Identifiable {
     /// Vietnamese label for the DEBUG dev switch.
     var devLabel: String {
         switch self {
-        case .none: "Không nhận diện"
-        case .far: "Lệch xa"
-        case .close: "Gần khớp"
-        case .perfect: "Khớp hoàn hảo"
+        case .none: L10n.Match.Dev.none
+        case .far: L10n.Match.Dev.far
+        case .close: L10n.Match.Dev.close
+        case .perfect: L10n.Match.Dev.perfect
         }
     }
 }

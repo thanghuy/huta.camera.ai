@@ -18,7 +18,7 @@ struct CameraScreen: View {
     var body: some View {
         @Bindable var store = store
         ZStack {
-            Tokens.cameraBackground.ignoresSafeArea()
+            AppColor.Surface.camera.ignoresSafeArea()
 
             VStack(spacing: 0) {
                 topBar
@@ -31,32 +31,32 @@ struct CameraScreen: View {
                     viewfinderContent
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .padding(12)
+                .padding(AppLayout.Camera.viewfinderPadding)
 
                 ZoomSelector(zoom: $store.zoom)
-                    .padding(.bottom, 14)
+                    .padding(.bottom, Spacing.xl)
 
                 actionRow
-                    .padding(.top, 4)
-                    .padding(.horizontal, 28)
-                    .padding(.bottom, 12)
+                    .padding(.top, Spacing.xs)
+                    .padding(.horizontal, AppLayout.Camera.actionRowHorizontal)
+                    .padding(.bottom, Spacing.lg)
 
                 ModeSelector(mode: $store.mode) {
                     store.isPoseLibraryOpen = true
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 8)
+                .padding(.horizontal, AppLayout.Camera.controlsHorizontal)
+                .padding(.bottom, Spacing.md)
 
                 #if DEBUG
                 MatchStateDevSwitch(manualState: $store.manualMatchState)
-                    .padding(.bottom, 6)
+                    .padding(.bottom, Spacing.sm)
                 #endif
             }
 
             if store.showSavedToast {
                 SavedToast()
                     .frame(maxHeight: .infinity, alignment: .bottom)
-                    .padding(.bottom, 220)
+                    .padding(.bottom, AppLayout.Camera.toastBottom)
             }
         }
         .preferredColorScheme(.dark)
@@ -66,12 +66,12 @@ struct CameraScreen: View {
                 Color.clear
                     .contentShape(Rectangle())
                     .onTapGesture {
-                        withAnimation(.easeOut(duration: 0.15)) { store.isAspectMenuOpen = false }
+                        withAnimation(Motion.menu) { store.isAspectMenuOpen = false }
                     }
                     .overlay(alignment: .topTrailing) {
                         AspectRatioMenu(aspectRatio: $store.aspectRatio, isMenuOpen: $store.isAspectMenuOpen)
-                            .padding(.top, 40)
-                            .padding(.trailing, 22)
+                            .padding(.top, AppLayout.Camera.aspectMenuTop)
+                            .padding(.trailing, AppLayout.Camera.aspectMenuTrailing)
                     }
             }
         }
@@ -89,34 +89,34 @@ struct CameraScreen: View {
         .onChange(of: store.mode) { _, newMode in
             if newMode == .nhom { store.matchState = .none }
         }
-        .animation(.easeInOut(duration: 0.18), value: store.showSavedToast)
+        .animation(Motion.fade, value: store.showSavedToast)
     }
 
     // MARK: - Sections
 
     private var topBar: some View {
         HStack {
-            HStack(spacing: 14) {
-                Image(systemName: "bolt")
-                    .font(.system(size: 16, weight: .medium))
-                    .foregroundStyle(Tokens.yellow)
-                Image(systemName: "grid")
-                    .font(.system(size: 16, weight: .medium))
-                    .foregroundStyle(Tokens.yellow)
+            HStack(spacing: Spacing.xl) {
+                Image(systemName: Icon.flash)
+                    .iconStyle(.toolbar)
+                    .foregroundStyle(AppColor.Foreground.accent)
+                Image(systemName: Icon.gridToggle)
+                    .iconStyle(.toolbar)
+                    .foregroundStyle(AppColor.Foreground.accent)
             }
             Spacer()
-            HStack(spacing: 8) {
-                HStack(spacing: 5) {
-                    Image(systemName: "square.3.layers.3d")
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundStyle(.white)
-                    Text("4")
-                        .font(AppFont.medium(12))
-                        .foregroundStyle(.white)
+            HStack(spacing: Spacing.md) {
+                HStack(spacing: Spacing.sm) {
+                    Image(systemName: Icon.layers)
+                        .iconStyle(.inline)
+                        .foregroundStyle(AppColor.Foreground.onDark)
+                    Text(L10n.Camera.layerCountPlaceholder)
+                        .textStyle(.label)
+                        .foregroundStyle(AppColor.Foreground.onDark)
                 }
-                .padding(.vertical, 5)
-                .padding(.horizontal, 9)
-                .background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 8))
+                .padding(.vertical, Spacing.sm)
+                .padding(.horizontal, Spacing.md)
+                .background(AppColor.Overlay.controlFill, in: RoundedRectangle(cornerRadius: Radius.control))
 
                 AspectRatioButton(
                     aspectRatio: Bindable(store).aspectRatio,
@@ -124,8 +124,8 @@ struct CameraScreen: View {
                 )
             }
         }
-        .padding(.horizontal, 22)
-        .padding(.top, 6)
+        .padding(.horizontal, AppLayout.Camera.topBarHorizontal)
+        .padding(.top, AppLayout.Camera.topBarTop)
     }
 
     @ViewBuilder
@@ -134,34 +134,34 @@ struct CameraScreen: View {
         case .granted:
             CameraPreview(session: controller.session)
         case .checking:
-            Tokens.viewfinderInner
+            AppColor.Surface.viewfinder
         case .denied:
-            VStack(spacing: 12) {
-                Image(systemName: "video.slash")
-                    .font(.system(size: 28))
-                    .foregroundStyle(Tokens.muted)
-                Text("Camera.AI cần quyền truy cập camera")
-                    .font(AppFont.medium(14))
-                    .foregroundStyle(.white)
-                Text("Vào Cài đặt để cấp quyền camera cho ứng dụng.")
-                    .font(AppFont.regular(12))
-                    .foregroundStyle(Tokens.muted)
+            VStack(spacing: Spacing.lg) {
+                Image(systemName: Icon.cameraDenied)
+                    .iconStyle(.hero)
+                    .foregroundStyle(AppColor.Foreground.secondary)
+                Text(L10n.Camera.permissionTitle)
+                    .textStyle(.bodyEmphasis)
+                    .foregroundStyle(AppColor.Foreground.onDark)
+                Text(L10n.Camera.permissionMessage)
+                    .textStyle(.footnote)
+                    .foregroundStyle(AppColor.Foreground.secondary)
                 Button {
                     if let url = URL(string: UIApplication.openSettingsURLString) {
                         UIApplication.shared.open(url)
                     }
                 } label: {
-                    Text("Mở Cài đặt")
-                        .font(AppFont.medium(13))
-                        .foregroundStyle(Tokens.ink)
-                        .padding(.vertical, 9)
-                        .padding(.horizontal, 18)
-                        .background(Tokens.yellow, in: Capsule())
+                    Text(L10n.Camera.openSettings)
+                        .textStyle(.callout)
+                        .foregroundStyle(AppColor.Foreground.onPrimary)
+                        .padding(.vertical, Spacing.md)
+                        .padding(.horizontal, Spacing.xxl)
+                        .background(AppColor.Surface.selected, in: Capsule())
                 }
                 .buttonStyle(.plain)
             }
             .multilineTextAlignment(.center)
-            .padding(24)
+            .padding(Spacing.xxxl)
         }
     }
 
@@ -171,14 +171,14 @@ struct CameraScreen: View {
                 store.isPhotoLibraryOpen = true
             } label: {
                 ZStack(alignment: .bottomTrailing) {
-                    RoundedRectangle(cornerRadius: 10)
-                        .fill(Tokens.photoButtonGradient)
-                    Image(systemName: "photo")
-                        .font(.system(size: 13, weight: .medium))
-                        .foregroundStyle(Tokens.yellow)
-                        .padding(6)
+                    RoundedRectangle(cornerRadius: Radius.button)
+                        .fill(Gradients.photoButton)
+                    Image(systemName: Icon.photoLibrary)
+                        .iconStyle(.button)
+                        .foregroundStyle(AppColor.Foreground.accent)
+                        .padding(Spacing.sm)
                 }
-                .frame(width: 44, height: 44)
+                .frame(width: Sizes.actionButton, height: Sizes.actionButton)
             }
             .buttonStyle(.plain)
 
@@ -193,11 +193,11 @@ struct CameraScreen: View {
             Button {
                 controller.flip()
             } label: {
-                Image(systemName: "arrow.triangle.2.circlepath")
-                    .font(.system(size: 16, weight: .medium))
-                    .foregroundStyle(.white)
-                    .frame(width: 44, height: 44)
-                    .background(Tokens.glassGradient, in: RoundedRectangle(cornerRadius: 10))
+                Image(systemName: Icon.flipCamera)
+                    .iconStyle(.toolbar)
+                    .foregroundStyle(AppColor.Foreground.onDark)
+                    .frame(width: Sizes.actionButton, height: Sizes.actionButton)
+                    .background(Gradients.glass, in: RoundedRectangle(cornerRadius: Radius.button))
             }
             .buttonStyle(.plain)
         }
@@ -250,7 +250,7 @@ struct CameraScreen: View {
         toastDismissTask?.cancel()
         store.showSavedToast = true
         toastDismissTask = Task {
-            try? await Task.sleep(for: .seconds(1.6))
+            try? await Task.sleep(for: Motion.Timing.toastVisible)
             guard !Task.isCancelled else { return }
             store.showSavedToast = false
         }

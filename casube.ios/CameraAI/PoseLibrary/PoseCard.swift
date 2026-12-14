@@ -7,42 +7,38 @@ struct PoseCard: View {
     var onSelect: () -> Void
 
     var body: some View {
+        let cardShape = RoundedRectangle(cornerRadius: Radius.card)
         Button(action: onSelect) {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: Spacing.md) {
                 ZStack {
-                    Tokens.cardThumbGradient
-                    LinearGradient(
-                        stops: [
-                            .init(color: .clear, location: 0.55),
-                            .init(color: Tokens.ink.opacity(0.16), location: 1),
-                        ],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                    SilhouetteFigure(color: Tokens.ink, lineWidth: 10)
-                        .frame(width: 48, height: 86)
+                    Gradients.cardThumb
+                    Gradients.cardThumbShade
+                    SilhouetteFigure(color: AppColor.Brand.ink, lineWidth: Sizes.Silhouette.cardLineWidth)
+                        .frame(width: Sizes.Silhouette.card.width, height: Sizes.Silhouette.card.height)
                 }
-                .frame(height: 100)
-                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .frame(height: Sizes.poseCardThumbHeight)
+                .clipShape(RoundedRectangle(cornerRadius: Radius.thumbnail))
 
                 Text(pose.name)
-                    .font(AppFont.medium(13.5))
-                    .foregroundStyle(Tokens.ink)
+                    .textStyle(.callout)
+                    .foregroundStyle(AppColor.Foreground.primary)
 
-                Text("\(pose.category.rawValue) · \(pose.difficulty)")
-                    .font(AppFont.medium(11))
-                    .foregroundStyle(Tokens.muted)
+                Text(L10n.PoseLibrary.cardSubtitle(category: pose.category.label, difficulty: pose.difficulty.label))
+                    .textStyle(.caption)
+                    .foregroundStyle(AppColor.Foreground.secondary)
             }
-            .padding(.vertical, 14)
-            .padding(.horizontal, 12)
+            .padding(.vertical, Spacing.xl)
+            .padding(.horizontal, Spacing.lg)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
-                AnyShapeStyle(isSelected ? Tokens.cardSelectedGradient : Tokens.cardIdleGradient),
-                in: RoundedRectangle(cornerRadius: 18)
+                AnyShapeStyle(isSelected ? Gradients.cardSelected : Gradients.cardIdle),
+                in: cardShape
             )
             .overlay {
-                RoundedRectangle(cornerRadius: 18)
-                    .strokeBorder(isSelected ? Tokens.yellow : Color.clear, lineWidth: 2)
+                cardShape.strokeBorder(
+                    isSelected ? AppColor.Border.selected : Color.clear,
+                    lineWidth: Sizes.Stroke.regular
+                )
             }
         }
         .buttonStyle(.plain)

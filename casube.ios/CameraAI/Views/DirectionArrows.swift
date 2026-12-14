@@ -8,6 +8,9 @@ struct DirectionArrows: View {
     var state: MatchState
     @State private var pulsing = false
 
+    private let vInset = AppLayout.Viewfinder.arrowVerticalInset
+    private let hInset = AppLayout.Viewfinder.arrowHorizontalInset
+
     var body: some View {
         let config = state.config
         ZStack {
@@ -15,28 +18,26 @@ struct DirectionArrows: View {
             case .edges:
                 GeometryReader { geo in
                     arrow(config.color)
-                        .position(x: geo.size.width / 2, y: 54)
+                        .position(x: geo.size.width / 2, y: vInset)
                     arrow(config.color)
                         .rotationEffect(.degrees(90))
-                        .position(x: 24, y: geo.size.height / 2)
+                        .position(x: hInset, y: geo.size.height / 2)
                     arrow(config.color)
                         .rotationEffect(.degrees(-90))
-                        .position(x: geo.size.width - 24, y: geo.size.height / 2)
+                        .position(x: geo.size.width - hInset, y: geo.size.height / 2)
                     arrow(config.color)
                         .rotationEffect(.degrees(180))
-                        .position(x: geo.size.width / 2, y: geo.size.height - 54)
+                        .position(x: geo.size.width / 2, y: geo.size.height - vInset)
                 }
             case .side:
                 GeometryReader { geo in
-                    Image(systemName: "arrow.right")
-                        .font(.system(size: 20, weight: .bold))
+                    Image(systemName: Icon.arrowRight)
+                        .iconStyle(.guide)
                         .foregroundStyle(config.color)
-                        .opacity(pulsing ? 0.35 : 1)
-                        .position(x: 26, y: geo.size.height / 2)
+                        .opacity(pulsing ? Opacity.dimmed : 1)
+                        .position(x: hInset, y: geo.size.height / 2)
                         .onAppear {
-                            withAnimation(.easeInOut(duration: 0.5).repeatForever(autoreverses: true)) {
-                                pulsing = true
-                            }
+                            withAnimation(Motion.pulse) { pulsing = true }
                         }
                         .onDisappear { pulsing = false }
                 }
@@ -48,8 +49,8 @@ struct DirectionArrows: View {
     }
 
     private func arrow(_ color: Color) -> some View {
-        Image(systemName: "arrow.left")
-            .font(.system(size: 17, weight: .bold))
+        Image(systemName: Icon.arrowLeft)
+            .iconStyle(.guide)
             .foregroundStyle(color)
     }
 }

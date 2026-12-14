@@ -62,8 +62,8 @@ Thiết kế gốc: `design-reference/Camera.AI - standalone.html` (mockup HTML,
    được không cần thiết bị.
 5. Mỗi `#Preview` / code chỉ dành cho dev đặt trong `#if DEBUG`.
 
-> Trạng thái: quy tắc 1–2 là **mục tiêu**, code hiện tại chưa tuân thủ hết (đang refactor —
-> xem "Việc đang dở"). Code mới phải tuân thủ ngay.
+> Code hiện tại đã tuân thủ quy tắc 1–2 (lệnh rà soát trong skill `camera-ai-design-system`
+> cho kết quả 0). Giữ nguyên như vậy.
 
 ## Kiểm tra thay đổi
 
@@ -82,5 +82,5 @@ Thiết kế gốc: `design-reference/Camera.AI - standalone.html` (mockup HTML,
 - **Refactor design system dạng const** (kế hoạch: skill `camera-ai-design-system`):
   - Giai đoạn A — tài liệu/bộ nhớ: xong.
   - Giai đoạn B — dựng các file token trong `Theme/` + `L10n/`: xong (chưa build-verify trên Mac).
-  - Giai đoạn C — chuyển từng view sang dùng token, xoá literal: chưa làm.
+  - Giai đoạn C — chuyển từng view sang dùng token, xoá literal: xong (chưa build-verify trên Mac).
   - Giai đoạn D — build, test, so screenshot trước/sau trên Mac: chưa làm.

@@ -6,32 +6,29 @@ struct ModeSelector: View {
     var openLibrary: () -> Void
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: Spacing.sm) {
             ForEach(CameraMode.allCases) { m in
+                let isSelected = mode == m
                 Button {
                     mode = m
                 } label: {
                     Text(m.label)
-                        .font(AppFont.medium(12))
-                        .kerning(0.24)
+                        .textStyle(.labelCaps)
                         .lineLimit(1)
-                        .foregroundStyle(mode == m ? Tokens.ink : .white)
+                        .foregroundStyle(isSelected ? AppColor.Foreground.onPrimary : AppColor.Foreground.onDark)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
-                        .background(
-                            mode == m ? Tokens.yellow : Color.clear,
-                            in: RoundedRectangle(cornerRadius: 18)
-                        )
+                        .padding(.vertical, Spacing.lg)
+                        .background(isSelected ? AppColor.Surface.selected : Color.clear, in: Capsule())
                 }
                 .buttonStyle(.plain)
             }
 
             Button(action: openLibrary) {
-                Image(systemName: "square.grid.2x2")
-                    .font(.system(size: 15, weight: .medium))
-                    .foregroundStyle(Tokens.yellow)
-                    .frame(width: 38, height: 38)
-                    .background(Tokens.glassGradient, in: Circle())
+                Image(systemName: Icon.poseLibrary)
+                    .iconStyle(.toolbar)
+                    .foregroundStyle(AppColor.Foreground.accent)
+                    .frame(width: Sizes.libraryButton, height: Sizes.libraryButton)
+                    .background(Gradients.glass, in: Circle())
             }
             .buttonStyle(.plain)
         }

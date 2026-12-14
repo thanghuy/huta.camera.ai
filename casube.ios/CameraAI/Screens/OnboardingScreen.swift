@@ -7,46 +7,48 @@ struct OnboardingScreen: View {
     var body: some View {
         VStack(spacing: 0) {
             ZStack {
-                Tokens.heroGradient
-                SilhouetteFigure(color: Tokens.ink, lineWidth: 6)
-                    .frame(width: 140, height: 252)
-                    .opacity(0.95)
+                Gradients.hero
+                SilhouetteFigure(color: AppColor.Brand.ink, lineWidth: Sizes.Silhouette.onboardingLineWidth)
+                    .frame(width: Sizes.Silhouette.onboarding.width, height: Sizes.Silhouette.onboarding.height)
+                    .opacity(Opacity.heroFigure)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .ignoresSafeArea(edges: .top)
 
-            VStack(alignment: .leading, spacing: 12) {
-                Text("CAMERA.AI")
-                    .font(AppFont.medium(12))
-                    .kerning(1.0)
-                    .foregroundStyle(Tokens.deepYellow)
+            VStack(alignment: .leading, spacing: AppLayout.Onboarding.contentSpacing) {
+                Text(L10n.Onboarding.brand)
+                    .textStyle(.eyebrow)
+                    .foregroundStyle(AppColor.Foreground.eyebrow)
 
-                Text("Chụp đúng dáng, đẹp mọi khung hình")
-                    .font(AppFont.medium(30))
-                    .lineSpacing(30 * 0.15)
-                    .foregroundStyle(Tokens.ink)
+                Text(L10n.Onboarding.title)
+                    .textStyle(.display)
+                    .foregroundStyle(AppColor.Foreground.primary)
 
-                Text("Chọn một tư thế mẫu, khung xương AI sẽ dẫn bạn căn đúng vị trí trước khi bấm chụp.")
-                    .font(AppFont.regular(15))
-                    .lineSpacing(15 * 0.5)
-                    .foregroundStyle(Tokens.muted)
-                    .padding(.top, 2)
+                Text(L10n.Onboarding.subtitle)
+                    .textStyle(.body)
+                    .foregroundStyle(AppColor.Foreground.secondary)
+                    .padding(.top, Spacing.xxs)
 
                 Button(action: onStart) {
-                    Text("Bắt đầu")
-                        .font(AppFont.medium(16))
-                        .foregroundStyle(Tokens.yellow)
+                    Text(L10n.Onboarding.start)
+                        .textStyle(.headline)
+                        .foregroundStyle(AppColor.Foreground.onInk)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 54)
-                        .background(Tokens.ctaGradient, in: RoundedRectangle(cornerRadius: 27))
+                        .frame(height: Sizes.ctaHeight)
+                        .background(Gradients.cta, in: Capsule())
                 }
                 .buttonStyle(.plain)
-                .padding(.top, 18)
+                .padding(.top, AppLayout.Onboarding.ctaTop)
             }
-            .padding(EdgeInsets(top: 32, leading: 28, bottom: 12, trailing: 28))
-            .background(Color.white)
+            .padding(EdgeInsets(
+                top: AppLayout.Onboarding.contentTop,
+                leading: AppLayout.Onboarding.contentHorizontal,
+                bottom: AppLayout.Onboarding.contentBottom,
+                trailing: AppLayout.Onboarding.contentHorizontal
+            ))
+            .background(AppColor.Surface.light)
         }
-        .background(Color.white)
+        .background(AppColor.Surface.light)
     }
 }
 

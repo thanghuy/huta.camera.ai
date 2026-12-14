@@ -24,11 +24,12 @@ và quy tắc — đừng chép giá trị vào đây, sẽ lệch.
 |---|---|---|
 | A | Tài liệu, `CLAUDE.md`, skill | xong |
 | B | Dựng file token + `L10n` (chưa đổi view) | xong — **chưa build-verify trên Mac** |
-| C | Chuyển từng view sang token, xoá literal | chưa làm |
+| C | Chuyển từng view sang token, xoá literal, xoá `Tokens.swift` | xong — **chưa build-verify trên Mac** |
 | D | Build + test + so screenshot trước/sau trên Mac | chưa làm |
 
-Token mới đã có đủ; view vẫn dùng `Tokens.*` (alias) và literal. Khi làm C/D, cập nhật
-bảng trên và mục "Việc đang dở" trong `CLAUDE.md`.
+Toàn bộ view/model đã dùng token + `L10n`; 3 lệnh rà soát bên dưới chỉ còn trúng comment.
+Còn giai đoạn D (build, test, so screenshot trên Mac). Cập nhật bảng này và mục "Việc đang dở"
+trong `CLAUDE.md` khi xong.
 
 ## Quyết định đã chốt
 
@@ -59,11 +60,13 @@ Theme/
   Elevation.swift    Đổ bóng có tên (menu)
   Icons.swift        enum Icon — tên SF Symbols theo vai trò
   Modifiers.swift    .textStyle(_:), .iconStyle(_:), .elevation(_:)
-  Tokens.swift       ALIAS TẠM cho view chưa chuyển — trỏ sang token mới; xoá cuối giai đoạn C
 L10n/
   L10n.swift         Onboarding / Camera / Mode / Match (+Hint, Dev) / PoseLibrary (+Category,
                      Difficulty, PoseName) / PhotoLibrary
 ```
+
+Component dùng chung cho sheet: `PoseLibrary/SheetHeader.swift` (`SheetHeader` = grabber + tiêu đề
++ nút đóng, và modifier `.sheetChrome()` = nền, detent, bo góc). Sheet mới phải dùng hai thứ này.
 
 Tên `AppLayout` / `Elevation` được chọn để tránh trùng `Layout` / `ShadowStyle` của SwiftUI.
 
@@ -132,8 +135,8 @@ grep -rnE '\.(padding|frame|font|shadow)\([^)]*[0-9]|cornerRadius: ?[0-9]|spacin
 grep -rnE 'systemName: ?"|Text\("|"[^"]*[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđĐ]' --include=*.swift . | grep -vE '^\./(Theme|L10n)/'
 ```
 
-Mốc ban đầu (trước giai đoạn C, 3 lệnh trên lần lượt): **16 / 166 / 56** dòng.
-Mục tiêu cuối giai đoạn C: lệnh 1 và 3 về 0; lệnh 2 chỉ còn ngoại lệ hợp lệ (path vẽ).
+Mốc trước giai đoạn C: **16 / 166 / 56** dòng. Sau giai đoạn C: **0 / 0 / 0** (lệnh 3 chỉ
+còn trúng comment `///`). Code mới phải giữ nguyên mức này.
 
 ## Nguồn gốc giá trị
 
