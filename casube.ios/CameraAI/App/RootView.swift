@@ -119,6 +119,7 @@ struct RootView: View {
     /// - `--match-state none|far|close|perfect|lowlight` (same as the dev switch)
     /// - `--mode fullBody|halfBody|closeUp|couple|group`, `--ratio 4:3|16:9|1:1`
     /// - `--menu more|ratio`, `--grid`, `--perf`
+    /// - `--auto on|off`, `--timer 0|3|10`: the AUTO pill and self-timer (persisted, like tapping them)
     /// - `--countdown auto|timer`: the countdown card, held on its first number (no capture)
     /// - `--review unsaved|saved`, `--save-error storage|auth`: the review screen with a
     ///   placeholder photo (and the save-error dialog)
@@ -151,6 +152,14 @@ struct RootView: View {
         }
         if args.contains("--grid") { store.preferences.grid = true }
         if args.contains("--perf") { store.showsPerf = true }
+        switch value(after: "--auto") {
+        case "on": store.preferences.autoCapture = true
+        case "off": store.preferences.autoCapture = false
+        default: break
+        }
+        if let raw = value(after: "--timer"), let seconds = Int(raw), let timer = TimerOption(rawValue: seconds) {
+            store.preferences.timer = timer
+        }
 
         let countdown = value(after: "--countdown")
         switch countdown {
