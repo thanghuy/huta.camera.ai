@@ -42,12 +42,6 @@ final class PoseDetector {
         perform(VNImageRequestHandler(cgImage: image, orientation: orientation))
     }
 
-    /// v1 single-person API used by the current `CameraScreen`.
-    /// LEGACY – replaced by `detectAll` in GĐ 4.
-    func detect(in pixelBuffer: CVPixelBuffer, orientation: CGImagePropertyOrientation) -> PoseSnapshot? {
-        detectAll(in: pixelBuffer, orientation: orientation).map { $0.first ?? PoseSnapshot() }
-    }
-
     // MARK: - Private
 
     private func shouldRun(at now: Date) -> Bool {

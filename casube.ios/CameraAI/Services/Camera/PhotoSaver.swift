@@ -1,21 +1,21 @@
 import UIKit
 import Photos
 
-/// Crops a captured photo to the selected aspect ratio and saves it straight
-/// to the photo library (add-only permission).
+/// Crops a captured photo to the selected aspect ratio and saves it to the photo
+/// library (add-only permission).
 enum PhotoSaver {
     enum SaveError: Error {
         case notAuthorized
     }
 
-    static func save(_ image: UIImage, croppedTo ratio: AspectRatio) async throws {
-        let cropped = crop(image, to: ratio)
+    /// Saves an already-cropped photo (add-only permission).
+    static func save(_ image: UIImage) async throws {
         let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
         guard status == .authorized || status == .limited else {
             throw SaveError.notAuthorized
         }
         try await PHPhotoLibrary.shared().performChanges {
-            PHAssetChangeRequest.creationRequestForAsset(from: cropped)
+            PHAssetChangeRequest.creationRequestForAsset(from: image)
         }
     }
 
