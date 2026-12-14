@@ -110,6 +110,11 @@ enum AppColor {
         static let badge = Palette.red500.opacity(0.16)
     }
 
+    /// Something worked: the "Đã lưu vào Ảnh" checkmark.
+    enum Success {
+        static let base = Palette.green500
+    }
+
     /// Low light: guide frame, sun icon, the suggested flash button.
     enum Warning {
         static let lowlight = Palette.amber500
@@ -126,6 +131,8 @@ enum AppColor {
         static let viewfinderBlur: Material = .ultraThinMaterial
         /// Shadow that keeps the bobbing guide arrow readable on any background.
         static let arrowShadow = Palette.black.opacity(0.8)
+        /// Inside the countdown ring, behind the digits.
+        static let countdownFill = Palette.black.opacity(0.45)
         /// 3×3 grid over the preview.
         static let grid = Color(Palette.white.opacity(0.35), highContrast: Palette.white.opacity(0.55))
         /// Popover and toast drop shadows.

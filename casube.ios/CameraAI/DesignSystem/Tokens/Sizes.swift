@@ -65,6 +65,10 @@ enum Sizes {
     static let permissionBadge: CGFloat = 120
     /// Illustration circle in sheets and dialogs.
     static let sheetBadge: CGFloat = 56
+    /// Illustration circle of the save-error dialog.
+    static let dialogBadge: CGFloat = 64
+    /// Review screen header (close · title · share).
+    static let reviewHeader: CGFloat = 52
 
     enum Stroke {
         /// Hairline dividers and grid lines.
@@ -78,7 +82,7 @@ enum Sizes {
         /// Glow ring around the matched guide frame.
         static let glow: CGFloat = 4
         /// Countdown ring.
-        static let countdown: CGFloat = 4
+        static let countdown: CGFloat = 3
         /// Guide frame dash pattern (dash, gap) when nobody is detected.
         static let dash: [CGFloat] = [6, 4]
     }

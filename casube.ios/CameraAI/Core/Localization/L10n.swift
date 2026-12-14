@@ -252,8 +252,8 @@ enum L10n {
         static func subtitle(mode: LocalizedStringKey, ratio: String) -> LocalizedStringKey {
             "\(Text(mode)) · \(ratio)"
         }
-        /// Pill on the photo, e.g. "Chuẩn khung · 97%".
-        static func matchPill(_ percent: Int) -> LocalizedStringKey { "Chuẩn khung · \(percent)%" }
+        /// Pill on the photo: "Chuẩn khung" · "97%" (percent from `Match.percent`).
+        static let framed: LocalizedStringKey = "Chuẩn khung"
         static let retake: LocalizedStringKey = "CHỤP LẠI"
         static let save: LocalizedStringKey = "LƯU ẢNH"
         static let saveNote: LocalizedStringKey = "Ảnh chỉ được lưu khi bạn bấm Lưu ảnh"

@@ -31,9 +31,9 @@ extension TextStyle {
     static let displayL = TextStyle(face: .display, size: 36, lineHeight: 1.12, tracking: 0.2, relativeTo: .largeTitle)
     /// Dialog title ("Bộ nhớ đầy, chưa lưu được ảnh").
     static let title = TextStyle(face: .display, size: 24, lineHeight: 1.2, relativeTo: .title)
-    /// Bottom-sheet title ("Chưa thấy ai trong khung"), review header.
+    /// Bottom-sheet title ("Chưa thấy ai trong khung").
     static let titleS = TextStyle(face: .display, size: 22, lineHeight: 1.2, tracking: 0.3, relativeTo: .title2)
-    /// Full-width primary buttons ("TIẾP TỤC").
+    /// Full-width primary buttons ("TIẾP TỤC"); review header title (design 18 / .5, snapped).
     static let buttonL = TextStyle(face: .display, size: 18, tracking: 1.2, relativeTo: .headline)
     /// Paired / sheet buttons ("LƯU ẢNH", "THỬ LẠI").
     static let button = TextStyle(face: .display, size: 17, tracking: 1, relativeTo: .headline)

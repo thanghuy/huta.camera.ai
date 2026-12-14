@@ -53,6 +53,44 @@ enum AppLayout {
         static let pillHitMargin = Spacing.s2
     }
 
+    /// Countdown card in the middle of the preview.
+    enum Countdown {
+        /// Card padding: top and bottom / sides.
+        static let cardVertical = Spacing.s16
+        static let cardHorizontal = Spacing.s24
+        /// Gap between the label, the ring and "HUỶ".
+        static let gap = Spacing.s16
+        /// "HUỶ" outline button label padding.
+        static let cancelHorizontal = Spacing.s24
+    }
+
+    /// Review screen (photo just taken).
+    enum Review {
+        /// Header side padding (the 44pt buttons carry their own margin).
+        static let headerHorizontal = Spacing.s8
+        /// Match pill / saved pill from the photo's edges.
+        static let photoInset = Spacing.s16
+        /// Button pair block: top padding, gap between the buttons and the note.
+        static let actionsTop = Spacing.s20
+        static let actionsGap = Spacing.s12
+        /// The accent button is this many times as wide as the outline one (design flex 1 : 1.4).
+        static let accentWidthRatio: CGFloat = 1.4
+    }
+
+    /// Center alert dialog (save errors).
+    enum Dialog {
+        /// Distance from the screen edges.
+        static let screenHorizontal = Spacing.s28
+        /// Card padding: top / sides / bottom.
+        static let top = Spacing.s24
+        static let horizontal = Spacing.s20
+        static let bottom = Spacing.s16
+        /// Gap between badge, title, body and buttons.
+        static let gap = Spacing.s10
+        /// Extra space under the body, above the buttons.
+        static let bodyBottom = Spacing.s8
+    }
+
     /// Bottom sheets (language sheet).
     enum Sheet {
         /// Height as a fraction of the screen.

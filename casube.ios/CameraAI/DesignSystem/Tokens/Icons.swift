@@ -42,7 +42,8 @@ enum Icon {
     static let close = "xmark"
     static let share = "square.and.arrow.up"
     static let checkmark = "checkmark"
-    static let storageFull = "externaldrive.badge.exclamationmark"
+    /// Save-error dialog, both storage full and no permission (D12: same look).
+    static let saveError = "exclamationmark.triangle"
     static let personMissing = "person.crop.rectangle.badge.plus"
 
     // MARK: - LEGACY (v1) – xoá ở GĐ 8

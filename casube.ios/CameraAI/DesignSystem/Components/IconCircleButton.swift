@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// A round icon button: a 34pt filled circle centered in a 44pt hit area, with an
-/// optional badge on its bottom-right edge. Camera top bar (flash, timer, "…") and,
-/// from GĐ 5, the review header.
+/// optional badge on its bottom-right edge. Camera top bar (flash, timer, "…") and the
+/// review header.
 struct IconCircleButton<Badge: View>: View {
     let systemName: String
     let label: LocalizedStringKey
@@ -13,11 +13,7 @@ struct IconCircleButton<Badge: View>: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: systemName)
-                .iconStyle(.topBar)
-                .foregroundStyle(tint)
-                .frame(width: Sizes.iconButton, height: Sizes.iconButton)
-                .background(fill, in: Circle())
+            IconCircle(systemName: systemName, tint: tint, fill: fill)
                 .overlay(alignment: .bottomTrailing) {
                     badge.alignmentGuide(.trailing) { $0[.trailing] - Spacing.s4 }
                         .alignmentGuide(.bottom) { $0[.bottom] - Spacing.s4 }

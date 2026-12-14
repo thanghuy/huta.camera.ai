@@ -336,12 +336,12 @@
         }
       }
     },
-    "Chuẩn khung · %lld%%": {
+    "Chuẩn khung": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Framed · %lld%%"
+            "value": "Framed"
           }
         }
       }

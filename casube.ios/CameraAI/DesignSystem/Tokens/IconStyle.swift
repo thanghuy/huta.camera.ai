@@ -34,7 +34,7 @@ extension IconStyle {
     static let button = IconStyle(size: IconSize.lg, weight: .semibold)
     /// 34pt round top-bar buttons, review header buttons.
     static let topBar = IconStyle(size: IconSize.xl, weight: .medium)
-    /// Onboarding feature tiles.
+    /// Onboarding feature tiles; the share glyph in "CHIA SẺ".
     static let feature = IconStyle(size: IconSize.xxl, weight: .medium)
     /// 50pt buttons beside the shutter (gallery, flip).
     static let sideButton = IconStyle(size: IconSize.xxxl, weight: .medium)
