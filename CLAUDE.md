@@ -92,10 +92,14 @@ Mockup HTML gốc đã bị xoá khỏi repo: **token trong `DesignSystem/Tokens
 
 ## Git
 
-- Nhánh làm việc hiện tại: `feature/new-flow` (tách từ `main`).
+- Nhánh làm việc hiện tại: `feature/new-flow-vv2` (tách từ `main`).
 - Commit theo từng bước nhỏ, message tiếng Anh dạng mệnh lệnh.
 
 ## Việc đang dở
+
+- **Làm lại app theo design mới (new-flow v2)**: plan chi tiết, quyết định đã chốt và toàn bộ
+  thông số/chuỗi của design ở `docs/plan-new-flow-v2.md`. Đọc file đó trước khi code. Design này
+  **thay** phần "Phạm vi" ở trên; GĐ 0 của plan sẽ viết lại CLAUDE.md cho khớp.
 
 - **Refactor design system dạng const** (kế hoạch: skill `camera-ai-design-system`):
   - Giai đoạn A — tài liệu/bộ nhớ: xong.

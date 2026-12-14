@@ -1,0 +1,434 @@
+# Plan: làm lại app theo design "Camera.AI – App screens" (new-flow v2)
+
+- Nhánh: `feature/new-flow-vv2` (tách từ `main` e7b81c0).
+- Nguồn design: artifact `cb271abc-2e8b-461a-abab-1eebe40c0fd5` (20 artboard + `ds/hutaca-camera/tokens.json`).
+  Mọi thông số/chuỗi cần dùng đã chép vào phụ lục A–C của file này → **file này là nguồn khi code**,
+  không cần mở lại artifact.
+- Trạng thái: ⬜ chưa làm · 🟨 đang làm · ✅ xong (chưa build) · ✔️ đã build + test trên Mac.
+
+## 0. Quyết định đã chốt (theo đề xuất, người dùng duyệt 2026-12-14)
+
+| # | Chủ đề | Quyết định |
+|---|---|---|
+| Q1 | Thư viện dáng mẫu | **Xoá hẳn.** Chấm điểm = căn người vào khung căn của kiểu chụp |
+| Q2 | Font | **Barlow Condensed** (display/nút/nhãn) + **Barlow** (body), chỉ Regular 400. Pill trạng thái + badge dùng SF (system). Bỏ Inter |
+| Q3 | Thumbnail 5 kiểu chụp | **Vẽ bằng SwiftUI** từ `SilhouetteFigure` (màu `figure` #E5E5EA), không dùng ảnh |
+| Q4 | Đôi / Nhóm | **Chấm thật, đơn giản**: Vision đếm người, khung bao chung của mọi người so với khung căn |
+| Q5 | Ngôn ngữ (PR #3) | Thêm mục **"Ngôn ngữ"** vào menu "…" → mở `SettingsSheet` hiện có |
+| Q6 | Nút thư viện ảnh | Thumbnail **ảnh vừa chụp trong phiên**; bấm → mở lại màn Xem lại ảnh đó. Chưa có ảnh → nút mờ, không bấm được. Xoá `PhotoLibrarySheet` |
+| Q7 | Đếm ngược AUTO | **3 giây**; tự huỷ khi rời trạng thái perfect |
+| Q8 | Màn ngang | Làm **sau cùng** (GĐ 7), có thể tách PR |
+
+Quyết định nhỏ do Claude chốt (ghi lại để không suy luận lại):
+
+- D1. Phạm vi cũ trong CLAUDE.md ("không đếm ngược / không màn kết quả / không chia sẻ / nhóm chỉ UI") **bị thay** bởi design này.
+- D2. Ảnh **không tự lưu**: chụp → màn Xem lại → chỉ lưu khi bấm "LƯU ẢNH" (đúng design).
+- D3. Zoom rút còn **0.5 · 1× · 2** như design (camera trước: ẩn 0.5).
+- D4. Người **quá to** so với khung (sizeRatio > 1.25): state `close`, hint mới "Lùi ra xa một chút" — chuỗi duy nhất ngoài design, cần cho thuật toán.
+- D5. `lowlight` hiển thị thay cho none/far/close khi trời tối; **không** đè `perfect`.
+- D6. AUTO + hẹn giờ cùng bật: đếm ngược dài bằng hẹn giờ (3/10s) thay vì 3s.
+- D7. Bấm HUỶ khi đếm AUTO → không tự đếm lại cho tới khi rời perfect rồi khớp lại.
+- D8. Chấp nhận gợi ý nhóm → chỉ đổi mode sang NHÓM, giữ tỉ lệ khung đang chọn.
+- D9. Giọng nói mặc định **tắt**; AUTO mặc định **bật**; lưới, flash, hẹn giờ mặc định tắt. Tất cả nhớ qua lần mở app.
+- D10. Màn ngang: app **vẫn khoá dọc** (không sửa `project.pbxproj`). Đọc hướng máy (`UIDevice.orientation`)
+  rồi xoay layout camera như design 20, đồng thời xoay ảnh chụp / orientation cho Vision.
+- D11. Màn Xem lại: pill "Chuẩn khung · N%" chỉ hiện khi lúc chụp state = perfect; còn lại ẩn pill.
+- D12. Lỗi chưa có quyền lưu ảnh (không có trong design): dùng hộp thoại cùng kiểu bộ nhớ đầy, nút "MỞ CÀI ĐẶT" / "Để sau".
+- D13. Nhóm ở màn ngang có "4/5 người · Người bên trái bước vào": **không làm** (không biết số người mong muốn). Nhóm chỉ cần ≥ 3 người.
+
+## 1. Kiến trúc đích
+
+```
+App/
+  CameraAIApp            đăng ký font Barlow
+  RootView               AppPhase router (onboarding/permission/denied/camera) + cờ DEBUG
+  AppPhase               enum + hàm thuần resolve(onboardingSeen:, cameraStatus:)
+Features/
+  Onboarding/            OnboardingFlow (pager 3 trang), OnboardingIntroPage, OnboardingModesPage,
+                         OnboardingAutoPage, Components/ (MiniViewfinder, StepList, ProgressDots,
+                         ModeRow, StatusRowSample, FeatureTile)
+  Permission/            PermissionScreen, PermissionDeniedScreen, Components/NumberedSteps
+  Camera/                CameraScreen (dọc), CameraLandscapeLayout, CameraStore, CameraPipeline
+                         (nối services ↔ store), CaptureFlow (THUẦN, máy trạng thái chụp)
+    Components/          CameraTopBar, IconCircleButton, TimerButton, AutoPill, RatioPill, MoreMenu,
+                         AspectRatioMenu, Viewfinder, CameraPreview, GuideMask, GuideFrame, GridOverlay,
+                         MatchArrows, StatusPill, ZoomPill, ModeCarousel, ModeThumbnail, BottomControls,
+                         GalleryButton, ShutterButton, FlipButton, CountdownOverlay, LostSheet,
+                         SuggestGroupToast, MatchStateDevSwitch (DEBUG)
+  Review/                ReviewScreen, ReviewModel, Components/ (ReviewHeader, ReviewActions,
+                         SavedPill, MatchPill, SaveErrorDialog)
+  Settings/              SettingsSheet, AppLanguage (giữ nguyên, restyle theo token mới)
+Models/                  ShotMode, GuideFrame, AspectRatio, Zoom, MatchState, MatchResult, MoveDirection,
+                         PoseSnapshot (+PoseJoint, PersonsSnapshot), CameraPreferences (TimerOption, FlashMode)
+Services/
+  Camera/                CameraController, CameraPermission, PhotoSaver, SaveErrorClassifier (THUẦN),
+                         StorageChecker
+  Guidance/              FrameMatcher (THUẦN), PreviewMapping (THUẦN), MatchSmoother (THUẦN),
+                         LightMeter (THUẦN), VoiceGuide (AVSpeechSynthesizer)
+  PoseDetection/         PoseDetector (Vision → [PoseSnapshot] + đo sáng từ EXIF)
+DesignSystem/
+  Tokens/                Palette, AppColor (dark + dark-hc), AppFont, TextStyle, IconStyle, Spacing,
+                         Radius, Sizes, AppLayout, Opacity, Motion, Elevation, Icons
+  Modifiers/             View+DesignSystem (.textStyle, .iconStyle, .elevation, .sheetChrome,
+                         .motion(reduceMotion:)), PrimaryButtonStyle, SecondaryButtonStyle, TextLinkStyle
+  Components/            PrimaryButton, SilhouetteShape/Figure, SheetHeader, Eyebrow, IconBadge (vòng tròn icon)
+Core/Localization/L10n   (+ L10n.resolve(key, language) để đọc chuỗi cho giọng nói)
+Resources/Fonts          BarlowCondensed-Regular.ttf, Barlow-Regular.ttf, OFL.txt
+```
+
+**File THUẦN** (không import UIKit/AVFoundation/Vision/SwiftUI, có unit test):
+`PoseSnapshot`, `ShotMode`, `GuideFrame`, `MatchResult`, `MoveDirection`, `AppPhase`, `CaptureFlow`,
+`FrameMatcher`, `PreviewMapping`, `MatchSmoother`, `LightMeter`, `SaveErrorClassifier`, `AspectRatio`.
+→ `MatchState` hiện import SwiftUI (vì `Config.color`) — tách: `MatchState` thuần + `MatchState+Style.swift` (màu/icon/chuỗi) trong DesignSystem hoặc Features/Camera.
+
+**Luồng dữ liệu camera:**
+```
+CameraController.onFrame(pixelBuffer, orientation, exifBrightness)
+  → PoseDetector.detect → [PoseSnapshot]  (throttle 0.12s)
+  → PreviewMapping.toPreview(points, ratio, mirrored)          (thuần)
+  → FrameMatcher.match(persons, mode, frame) → MatchResult      (thuần)
+  → MatchSmoother.feed(result, now) → MatchResult ổn định       (thuần)
+  → LightMeter.feed(brightness, now) → isDark                   (thuần)
+  → main: store.matchResult / store.isLowLight / store.personCount
+  → CaptureFlow.handle(.tick/.match/...) → effects (startCountdown, capture, showLost, suggestGroup)
+  → VoiceGuide.speak(hint) khi state đổi (nếu bật)
+View đọc store.displayMatchState (DEBUG override vẫn thắng) — quy tắc 3 giữ nguyên.
+```
+
+## 2. Các giai đoạn
+
+Mỗi giai đoạn: commit nhỏ, message tiếng Anh dạng mệnh lệnh, push lên `feature/new-flow-vv2`.
+Không có Xcode trong container → mỗi giai đoạn kết thúc ở ✅ "chưa build"; người dùng chạy
+`casube.ios/scripts/verify.sh` trên Mac để lên ✔️.
+
+Để app **vẫn biên dịch được giữa các giai đoạn**: GĐ 1 thêm token mới **bên cạnh** token cũ
+(token cũ còn view dùng thì đánh dấu `// LEGACY – xoá ở GĐ 8`); view cũ chỉ bị xoá khi view mới thay xong.
+
+---
+
+### GĐ 0 — Tài liệu & bộ nhớ ⬜
+
+- [ ] `CLAUDE.md`: phạm vi mới (D1, D2), luồng màn hình, 5 kiểu chụp, danh sách file thuần (quy tắc 4),
+      font Barlow, nhánh `feature/new-flow-vv2`, mục "Việc đang dở" trỏ về file plan này.
+- [ ] Skill `camera-ai-overview`: luồng màn, pipeline FrameMatcher, CaptureFlow, quyết định Q1–Q8/D1–D13,
+      bỏ phần lỗ hổng đã được design giải quyết (badge % cố định, hint auto-capture, mũi tên luôn phải).
+- [ ] Skill `camera-ai-design-system`: thang mới (phụ lục B), theme dark-hc, Reduce Motion, bảng quy đổi token cũ → mới.
+- [ ] Skill `casube-ios-testing`: cờ DEBUG mới, danh sách screenshot mới, checklist máy thật mới.
+- Commit: `Document new-flow v2 scope and plan`.
+
+### GĐ 1 — Design tokens, font, L10n ⬜
+
+1. **Font**
+   - [ ] Tải `BarlowCondensed-Regular.ttf`, `Barlow-Regular.ttf` + `OFL.txt` từ `github.com/google/fonts` (ofl/barlowcondensed, ofl/barlow) vào `Resources/Fonts/`.
+   - [ ] `AppFont.Face`: `.display = "BarlowCondensed-Regular"`, `.body = "Barlow-Regular"`; `.system` cho status/badge.
+         Dùng `Font.custom(_:size:relativeTo:)` để theo Dynamic Type.
+   - [ ] Inter: giữ tới GĐ 8 (view cũ còn dùng) rồi xoá.
+2. **Màu** (phụ lục B.1)
+   - [ ] `Palette`: hex/rgba thô.
+   - [ ] `AppColor` theo nhóm `Surface`, `Control`, `Text`, `Border`, `Accent`, `Match`, `Warning`, `Scrim`, `Mask`, `Grid`, `Figure`.
+         Token có 2 giá trị (dark / dark-hc) dựng bằng `Color(UIColor { $0.accessibilityContrast == .high ? hc : base })`
+         → tự đổi khi bật Increase Contrast, không cần environment.
+3. **Chữ** — `TextStyle` (phụ lục B.2): `countdown, displayL, title, titleS, buttonL, button, nav, control, status, eyebrow,
+   badge, body, bodyS, caption, micro`; mỗi style có font, size, lineHeight (→ `lineSpacing`), tracking, `uppercase`.
+4. **Thang** — `Spacing` (2·4·6·8·10·12·16·20·24·28·32), `Radius` (2·8·10·12·14·22·24 + pill),
+   `Sizes` (phụ lục B.3), `Elevation` (popover, toast, card, glowMatch, ringSelected), `Motion` (frame 0.35 cubic(.2,.8,.2,1),
+   mode 0.3, shutter 0.25, nudge 1.2, fade 0.2) + helper `Motion.resolve(_:reduceMotion:)` → crossfade 0.2 khi Reduce Motion.
+5. **Icon** — `Icons`: thêm SF Symbol cho bolt/bolt.slash, timer, ellipsis, checkmark, xmark, exclamationmark,
+   sun.max, arrow.up/down/left/right, camera, camera.slash (hoặc `video.slash`), square.and.arrow.up, photo,
+   arrow.triangle.2.circlepath.camera, grid, speaker.wave.2, questionmark.circle, globe, person.2, person.3.
+6. **Component chung** — `PrimaryButton` (56, accent, chữ `buttonL` hoa, icon mũi tên tuỳ chọn), `SecondaryButtonStyle`
+   (viền `border-strong`), `TextLinkStyle` (`nav`, `text-secondary`), `Eyebrow`, `IconBadge` (vòng tròn `accent-badge` 44–120).
+7. **L10n** — thêm toàn bộ chuỗi phụ lục C (namespace `Onboarding, Permission, Denied, ShotMode, Match, Camera, Countdown,
+   Lost, SuggestGroup, Review, SaveError, A11y`) + bản tiếng Anh trong `Localizable.xcstrings`.
+   Chuỗi nào cần đọc thành tiếng (hint) lưu thêm dạng key `String` để `VoiceGuide` dùng `L10n.resolve`.
+- Commit: `Add Barlow fonts`, `Add v2 color, type and spacing tokens`, `Add shared v2 button components`, `Add v2 strings with English translations`.
+
+### GĐ 2 — Model + logic thuần + unit test ⬜
+
+1. [ ] `ShotMode` (thay `CameraMode`): `fullBody, halfBody, closeUp, couple, group`.
+   - `requiredPeople` (1,1,1,2,3+), `requiredJoints` (nhóm khớp bắt buộc, phụ lục A.3), `guideFrame(for: AspectRatio) -> GuideFrame`.
+2. [ ] `GuideFrame`: `CGRect` chuẩn hoá 0…1 trong khung preview, bảng phụ lục A.2.
+3. [ ] `PoseJoint`: thêm `leftEye, rightEye, leftEar, rightEar` (cần cho cận cảnh). `PoseDetector` map thêm.
+4. [ ] `PreviewMapping`: điểm Vision (chuẩn hoá theo buffer dọc 3:4) → toạ độ trong khung preview theo tỉ lệ (aspectFill:
+       16:9 cắt hai bên còn 75% bề ngang; 1:1 cắt trên/dưới còn 75% chiều cao), lật ngang khi camera trước nếu cần.
+5. [ ] `MatchResult { state, percent: Int, direction: MoveDirection?, personCount }`; `MoveDirection`: `up, down, left, right, closer, back`.
+6. [ ] `FrameMatcher.match(persons:, mode:, frame:) -> MatchResult` (phụ lục A.3):
+   - Không người / thiếu khớp bắt buộc / thiếu người (đôi < 2, nhóm < 3) → `none` (0%).
+   - Khung người = bbox khớp + nới (đầu, chân, vai); đôi/nhóm = hợp các bbox.
+   - `sizeRatio` = cạnh chính khung người / cạnh tương ứng khung căn; `offset` = lệch tâm / kích thước khung căn.
+   - `percent` = điểm kích thước × điểm vị trí (có vùng dung sai), làm tròn 0…100.
+   - `< 50` → `far` (direction `closer`, 4 mũi tên); `50…89` → `close` (direction theo trục lệch lớn nhất, hoặc `back` khi sizeRatio > 1.25);
+     `≥ 90` → `perfect`.
+   - Hằng số tinh chỉnh gom trong `FrameMatcher.Tuning`.
+7. [ ] `MatchSmoother`: EMA cho percent + trễ (vào perfect ≥ 90, ra khi < 85) + state phải giữ ≥ 0.3s mới đổi.
+8. [ ] `LightMeter`: nhận EXIF BrightnessValue; tối khi < −1.5 liên tục 1s, hết tối khi > −0.5 liên tục 1s.
+9. [ ] `MatchState`: thêm `lowlight`; tách phần style (màu, light, icon, label, hint(auto:), viền: dashed/width/glow, mũi tên) sang `MatchState+Style`.
+10. [ ] `CaptureFlow` (máy trạng thái thuần, đồng hồ truyền vào):
+    - State: `aiming`, `countdown(kind: .auto|.timer, endsAt)`, `capturing`, `reviewing`.
+    - Sự kiện: `match(MatchResult, now)`, `shutterTapped(now)`, `cancelTapped`, `tick(now)`, `captured`, `reviewClosed`,
+      `lostRetry`, `lostManual`, `suggestAccepted`, `suggestDismissed`, `settingsChanged(auto, timer)`.
+    - Đầu ra (effects): `startCountdown(seconds, label)`, `capture`, `showLost`, `hideLost`, `showSuggestGroup`, `hideSuggestGroup`, `setAuto(false)`, `setMode(.group)`.
+    - Luật: AUTO + perfect ổn định → đếm 3s (hoặc độ dài hẹn giờ, D6); rời perfect → huỷ; HUỶ → chặn tới khi rời perfect (D7);
+      hẹn giờ bật + bấm chụp → đếm N giây, không huỷ theo state; không AUTO, không hẹn giờ → chụp ngay;
+      `none` liên tục 10s khi `aiming` → `showLost`; ≥ 3 người liên tục 1.5s & mode ≠ nhóm & chưa bỏ qua → `showSuggestGroup`
+      (bỏ qua có hiệu lực tới khi số người < 3).
+11. [ ] `AppPhase.resolve(onboardingSeen:, cameraStatus:)`.
+12. [ ] `SaveErrorClassifier`: lỗi → `.storageFull | .notAuthorized | .other` (NSCocoaError 640/`NSFileWriteOutOfSpaceError`,
+        `PHPhotosError`, ENOSPC; kèm cờ pre-check dung lượng).
+13. [ ] Tests (`CameraAITests/`): `GuideFrameTests`, `PreviewMappingTests`, `FrameMatcherTests`, `MatchSmootherTests`,
+        `LightMeterTests`, `CaptureFlowTests`, `AppPhaseTests`, `SaveErrorClassifierTests`, `AspectRatioCropTests`
+        (chuyển phần crop khỏi `PoseMatcherTests`). Giữ `AppLanguageTests`.
+- Commit: theo từng nhóm (`Add ShotMode and guide frame table`, `Add FrameMatcher with tests`, `Add CaptureFlow state machine with tests`, …).
+
+### GĐ 3 — Onboarding + quyền camera + điều hướng ⬜
+
+1. [ ] `CameraPermission` (AVFoundation): `status`, `request() async -> Bool`, `openSettings()`.
+2. [ ] `RootView`: `switch phase` (không dùng NavigationStack push nữa), `.environment(\.locale)` giữ nguyên;
+       `@AppStorage("cameraai.onboardingSeen")`; `scenePhase == .active` → resolve lại (quay về từ Cài đặt → tự vào Camera).
+3. [ ] `OnboardingFlow`: `TabView(.page)` ẩn chỉ báo, `ProgressDots` (22×4 active accent, 4×4 thường, radius-xs),
+       "Bỏ qua" (trang 1–2) → Permission; CTA "TIẾP TỤC" / "BẮT ĐẦU"; a11y "Bước n trên 3".
+   - Trang 1: `MiniViewfinder` (khung đổi đỏ→trắng→xanh + glow, pill "Chuẩn rồi · Giữ yên"; Reduce Motion → tĩnh màu xanh),
+     eyebrow, h1, body, `StepList` 01/02/03, footnote.
+   - Trang 2: 5 `ModeRow` (thumbnail 52 radius-md + tên + mô tả), chọn được → ghi `store.mode`; hàng chọn: `accent-tint` + `ring-selected`.
+   - Trang 3: 3 `StatusRowSample` (far/close/perfect), 3 `FeatureTile` (Giọng nói / Hẹn giờ / AUTO).
+4. [ ] `PermissionScreen`: `IconBadge` 120 + camera icon, eyebrow, h1, body, "CHO PHÉP CAMERA" (request → camera hoặc denied), "Để sau" → denied.
+       Đánh dấu `onboardingSeen = true` khi tới màn này.
+5. [ ] `PermissionDeniedScreen`: icon camera gạch màu `match-far`, eyebrow, h1, body, `NumberedSteps` 1–3, "MỞ CÀI ĐẶT", "Xem lại giới thiệu" → onboarding trang 1.
+6. [ ] Xoá `OnboardingScreen` cũ.
+7. [ ] DEBUG: `--phase onboarding|permission|denied|camera`, `--onboarding-page 1|2|3`.
+- Commit: `Add camera permission service and phase router`, `Build three-page onboarding`, `Add permission and denied screens`.
+
+### GĐ 4 — Camera chrome mới ⬜
+
+1. [ ] `CameraStore`: bỏ pose/library; thêm `mode: ShotMode`, `zoom`, `aspectRatio`, `prefs` (auto, timer, flash, grid, voice — lưu UserDefaults),
+       `matchResult`, `isLowLight`, `personCount`, `capture: CaptureFlow`, cờ sheet/menu; `displayMatchState` (lowlight theo D5, DEBUG override).
+2. [ ] `CameraPipeline`: giữ `CameraController`, `PoseDetector`, `MatchSmoother`, `LightMeter`; nối frame → store trên main.
+3. [ ] `CameraController`: trả EXIF brightness theo frame; `setFlash`, `supportsFlash`, `hasUltraWide`; chụp trả `UIImage`.
+4. [ ] `PoseDetector`: trả mọi observation (`[PoseSnapshot]`).
+5. [ ] UI (phụ lục A.1):
+   - `CameraTopBar` 48: `IconCircleButton` 34 (flash: bolt/bolt.slash, accent khi bật, amber khi lowlight; ẩn với camera trước),
+     `TimerButton` (vòng off→3→10, badge "3s"/"10s"), "…" → `MoreMenu`; phải: `AutoPill`, `RatioPill` (chữ accent + chevron) → `AspectRatioMenu` (restyle).
+   - `MoreMenu`: Lưới (toggle), Hướng dẫn bằng giọng nói (toggle), Ngôn ngữ (→ `SettingsSheet`), Xem lại hướng dẫn (→ onboarding fullScreenCover, xong quay lại camera).
+   - `Viewfinder`: hộp theo tỉ lệ (rộng màn − 2×12; 4:3 = 366×488 trên 390pt), radius-lg, nền `surface-preview`, chứa `CameraPreview`.
+   - `GuideMask`: vùng ngoài khung căn = material tối + `mask-viewfinder`, cắt even-odd theo khung (blur thật trên preview layer).
+   - `GuideFrame`: radius-md; viền 1.5 (perfect 3 + `glowMatch`), nét đứt khi none; màu theo state; animate `Motion.frame` khi đổi mode/tỉ lệ.
+   - `GridOverlay` 3×3, 1px `grid-line`, khi bật lưới.
+   - `MatchArrows`: far = 4 mũi tên hướng vào ở 4 cạnh khung; close = 1 mũi tên theo `direction`, nhún 5px `Motion.nudge` (tắt khi Reduce Motion).
+   - `StatusPill` trên cùng trong viewfinder: `surface-overlay`, radius-xl, SF 14: icon · nhãn · % · hint.
+   - `ZoomPill` góc dưới-trái trong viewfinder: 0.5 / 1× / 2, chip 30 trong vùng bấm 44, chọn = `accent-tint-strong` + chữ accent.
+   - `ModeCarousel`: dải ngang lặp vô hạn, snap giữa, thumbnail 58 radius-xl, chọn = vòng accent 2px; chưa chọn scale 0.88 + opacity 0.55; nhãn `control`.
+   - `ModeThumbnail`: `SilhouetteFigure` 1/2/3 người, cắt theo kiểu (toàn thân / tới eo / mặt-vai).
+   - `BottomControls`: `GalleryButton` 50 (`control-fill-strong`, thumbnail ảnh gần nhất), `ShutterButton` 76 (vòng conic màu state + light;
+     lõi trắng 58 → 50 + ✓ khi perfect → vuông bo 30 khi đếm ngược, `Motion.shutter`), `FlipButton` 50.
+6. [ ] Xoá khỏi màn: `MatchBadge`, `SavedToast`, `Scanline`, `CornerBrackets`, `ModeSelector`, `ZoomSelector`, sheet thư viện dáng/ảnh.
+7. [ ] DEBUG: `--match-state <none|far|close|perfect|lowlight>`, `--mode <fullBody|…>`, `--ratio`, `--menu more|ratio`, `--grid`.
+- Commit: theo cụm component (`Rebuild camera top bar`, `Add guide frame, mask and status pill`, `Add mode carousel`, `Rebuild shutter row`, …).
+
+### GĐ 5 — Đếm ngược → chụp → Xem lại → Lưu ⬜
+
+1. [ ] `CountdownOverlay`: nhãn `eyebrow` ("TỰ ĐỘNG CHỤP SAU" / "HẸN GIỜ · CHỤP SAU"), vòng 132 viền `match-perfect`, số `countdown` 84, nút "HUỶ";
+       haptic nhẹ mỗi giây; shutter thành nút dừng.
+2. [ ] Chụp: crop theo tỉ lệ ngay trong bộ nhớ (`PhotoSaver.crop`), ghi `CapturedPhoto { image, mode, ratio, matchState, percent }`,
+       dừng session camera, mở `ReviewScreen` (fullScreenCover); đóng Review → chạy lại session.
+3. [ ] `ReviewScreen` (nền đen):
+   - Header: X ("Đóng, quay lại camera"), "Ảnh vừa chụp" + "TOÀN THÂN · 4:3", nút chia sẻ (`ShareLink`).
+   - Ảnh (aspectFit), `MatchPill` "Chuẩn khung · N%" (D11).
+   - Chưa lưu: "CHỤP LẠI" (outline) + "LƯU ẢNH" (accent, flex 1.4) + ghi chú.
+   - Đã lưu: `SavedPill` "Đã lưu vào Ảnh", "CHIA SẺ" + "CHỤP TIẾP", ghi chú.
+4. [ ] `PhotoSaver.save` trả lỗi có kiểu; `StorageChecker` kiểm dung lượng trống trước khi lưu.
+5. [ ] `SaveErrorDialog` (alertdialog trên Review, radius-2xl, `surface-raised`, scrim): bộ nhớ đầy → "THỬ LẠI" / "Để sau"; chưa có quyền (D12) → "MỞ CÀI ĐẶT" / "Để sau".
+6. [ ] `GalleryButton` hiện ảnh vừa chụp trong phiên → bấm mở Review ở trạng thái tương ứng (Q6). Xoá `PhotoLibrarySheet`.
+7. [ ] DEBUG: `--countdown auto|timer`, `--review unsaved|saved`, `--save-error storage|auth`.
+- Commit: `Add countdown overlay and auto-capture`, `Add review screen with save and share`, `Handle storage-full and permission save errors`.
+
+### GĐ 6 — Trường hợp đặc biệt ⬜
+
+1. [ ] Thiếu sáng: `LightMeter` → `store.isLowLight` → state `lowlight` (màu amber, icon mặt trời, hint) + icon flash amber.
+2. [ ] Mất người: `LostSheet` (bottom sheet `surface-raised`, góc radius-3xl, scrim): icon, "Chưa thấy ai trong khung", mô tả, 3 mẹo đánh số,
+       "CHỤP THỦ CÔNG" (tắt AUTO) / "THỬ LẠI" (reset 10s).
+3. [ ] Gợi ý nhóm: `SuggestGroupToast` (`surface-overlay-strong`, `shadow-toast`): "Thấy 3 người trong khung" (số thật) + "CHUYỂN SANG NHÓM" (nút 36) + X "Bỏ qua gợi ý".
+4. [ ] `VoiceGuide`: `AVSpeechSynthesizer`, giọng `vi-VN`/`en-US` theo `AppLanguage`; đọc hint khi state đổi (tối thiểu 2s giữa 2 lần), đọc số đếm ngược;
+       session audio `.ambient` (không cắt nhạc người dùng).
+5. [ ] DEBUG: `--lost`, `--people <n>`.
+- Commit: `Add low-light state`, `Add lost-subject sheet`, `Add group suggestion toast`, `Add voice guidance`.
+
+### GĐ 7 — Màn ngang ⬜
+
+1. [ ] `DeviceOrientationObserver` (`UIDevice.orientationDidChangeNotification`, bỏ qua faceUp/faceDown).
+2. [ ] `CameraLandscapeLayout` (design 20, 844×390): cột trái = thanh công cụ dọc; giữa = preview 16:9 480×270 + pill;
+       danh sách kiểu chụp dọc; cột phải = shutter/flip/gallery. Xoay theo D10 (app khoá dọc).
+3. [ ] Ảnh chụp + orientation cho Vision theo hướng máy (`AVCaptureDevice.RotationCoordinator` / `videoRotationAngle`).
+4. [ ] DEBUG: `--landscape`.
+- Commit: `Add landscape camera layout`.
+
+### GĐ 8 — Dọn dẹp + rà soát ⬜
+
+- [ ] Xoá: `Features/PoseLibrary/*`, `Features/PhotoLibrary/*`, `Models/ReferencePose`, `PoseCategory`, `PoseDifficulty`, `CameraMode`,
+      `Services/PoseDetection/PoseMatcher` + `PoseMatcherTests`, component cũ (`MatchBadge`, `SavedToast`, `Scanline`, `CornerBrackets`,
+      `ModeSelector`, `ZoomSelector`, `DirectionArrows`), token `// LEGACY`, `Gradients` thừa, font Inter, chuỗi L10n không còn dùng (cả trong xcstrings).
+- [ ] Chạy 3 lệnh rà soát literal của skill design-system → phải ra 0/0/0.
+- [ ] Rà lại: mỗi file một kiểu chính, `#Preview` trong `#if DEBUG`, file thuần không import UIKit/AVFoundation/Vision/SwiftUI.
+- [ ] Cập nhật `scripts/verify.sh`: danh sách screenshot ở mục 3.
+- [ ] Cập nhật CLAUDE.md + 3 skill lần cuối.
+- Commit: `Remove pose library and legacy camera components`, `Update verify script for v2 screens`.
+
+## 3. Kiểm tra
+
+**Unit test** (Mac, `xcodebuild test`): toàn bộ test ở GĐ 2 + `AppLanguageTests`.
+
+**Screenshot simulator** (`verify.sh`, cờ DEBUG): onboarding 1/2/3, permission, denied, camera × {none, far, close, perfect, lowlight},
+menu tỉ lệ, menu "…", AUTO tắt + perfect, hẹn giờ 10s, nhóm 16:9, đếm ngược, review chưa lưu, đã lưu, bộ nhớ đầy, mất người, gợi ý nhóm,
+màn ngang, tiếng Anh (`-AppleLanguages (en)`), Increase Contrast.
+
+**Checklist máy thật** (Camera + Vision không chạy trên simulator):
+1. Lần đầu mở: đủ 3 trang → Permission → cho phép → Camera. Từ chối → Denied → Mở Cài đặt → bật → quay lại app tự vào Camera.
+2. Mỗi kiểu chụp × mỗi tỉ lệ: khung căn đúng vị trí, đổi mượt; đứng xa → đỏ + 4 mũi tên; lệch → trắng + mũi tên đúng hướng; khớp → xanh, ✓, glow.
+3. AUTO bật: khớp → đếm 3 → chụp → Review. Lệch khi đang đếm → huỷ. HUỶ → không tự đếm lại tới khi lệch rồi khớp lại.
+4. AUTO tắt: khớp → hint "Bấm nút để chụp", bấm → chụp ngay. Hẹn giờ 3/10s chạy đúng.
+5. Review: Lưu → có trong Photos; Chia sẻ mở share sheet; Chụp lại không lưu gì.
+6. Đôi (2 người), Nhóm (≥ 3 người) chấm được; 3 người ở mode khác → gợi ý nhóm.
+7. Phòng tối → trạng thái thiếu sáng, flash gợi ý; bật flash → ảnh có flash. Camera trước: không có flash, không có 0.5.
+8. Không có ai 10s → sheet mất người; "Chụp thủ công" tắt AUTO.
+9. Giọng nói bật → đọc gợi ý tiếng Việt / tiếng Anh theo cài đặt; không cắt nhạc đang phát.
+10. Xoay ngang → layout ngang; ảnh chụp ngang đúng chiều.
+11. Bật Reduce Motion / Increase Contrast / Dynamic Type lớn: không vỡ layout.
+
+---
+
+## Phụ lục A — Thông số design
+
+### A.1 Camera (390×844)
+
+- Thanh trên 48; nút tròn 34 (icon 17), nền `control-fill`; vùng bấm 44.
+- Viewfinder: 4:3 = 366×488, 16:9 = 288×512, 1:1 = 366×366; radius 12; nền `#151513`.
+- Khung căn: radius 10, viền 1.5 (perfect 3 + glow `0 0 0 4px rgba(95,214,143,.28)`), nét đứt khi none; chuyển 0.35s cubic(.2,.8,.2,1).
+- Ngoài khung căn: đen 80% + blur 16.
+- Lưới 3×3: trắng 35% (hc 55%), 1px.
+- Đếm ngược: vòng 132, viền xanh perfect, số 84; nút HUỶ.
+- Dải kiểu chụp: thumbnail 58 radius 14, vòng chọn 2px accent, chưa chọn scale .88 / opacity .55, nhãn 14–15.
+- Hàng dưới: thư viện 50 (trắng 16%), shutter 76 vòng conic + lõi trắng 58 (perfect: 50 + ✓; đếm ngược: vuông bo 30), đổi camera 50 (icon 22).
+
+### A.2 Bảng khung căn `[left, top, width, height]` (% của khung preview)
+
+| Kiểu | 4:3 | 16:9 | 1:1 |
+|---|---|---|---|
+| TOÀN THÂN | 22, 14, 56, 72 | 25, 13, 50, 74 | 33, 12, 34, 78 |
+| NỬA NGƯỜI | 19, 16, 62, 58 | 15, 18, 70, 50 | 22, 14, 56, 70 |
+| CẬN CẢNH | 21, 20, 58, 44 | 17, 20, 66, 40 | 24, 16, 52, 56 |
+| ĐÔI | 12, 16, 76, 64 | 8, 16, 84, 60 | 12, 14, 76, 72 |
+| NHÓM | 6, 25, 88, 50 | 4, 28, 92, 44 | 6, 22, 88, 56 |
+
+### A.3 Thuật toán khớp khung (khởi điểm, tinh chỉnh trên máy thật)
+
+- Khớp bắt buộc (confidence ≥ 0.3):
+  - TOÀN THÂN: (mũi | cổ), 2 vai, ≥ 1 hông, ≥ 1 mắt cá.
+  - NỬA NGƯỜI: (mũi | cổ), 2 vai, ≥ 1 hông.
+  - CẬN CẢNH: mũi, ≥ 1 mắt, 2 vai.
+  - ĐÔI / NHÓM: mỗi người như NỬA NGƯỜI; đủ 2 / ≥ 3 người.
+- Nới bbox: trên thêm 0.9 × (cổ − mũi) cho đỉnh đầu; dưới thêm 4% chiều cao cho bàn chân (toàn thân); ngang thêm 15% bề rộng vai.
+- Ngưỡng: far < 50, close 50–89, perfect ≥ 90 (ra perfect khi < 85); quá to khi sizeRatio > 1.25.
+- Mất người: none liên tục 10s. Gợi ý nhóm: ≥ 3 người liên tục 1.5s.
+- Thiếu sáng: EXIF BrightnessValue < −1.5 trong 1s; hết khi > −0.5 trong 1s.
+
+### A.4 Bảng trạng thái
+
+| State | Màu / light | Nhãn | % | Hint | Icon | Viền |
+|---|---|---|---|---|---|---|
+| none | #7A746A (hc #A8A296) / #A8A296 | Chưa thấy bạn | – | Bước vào khung | ! | 1.5 nét đứt |
+| far | #E2574C / #F4958C | Còn xa | thật | Tiến lại gần máy | × | 1.5 + 4 mũi tên vào |
+| close | #F2F2F2 / #FFFFFF | Gần rồi | thật | Dịch theo mũi tên (D4: Lùi ra xa một chút) | mũi tên | 1.5 + 1 mũi tên nhún |
+| perfect | #5FD68F / #A6EEC2 | Chuẩn rồi | thật | Giữ yên, máy tự chụp · (AUTO tắt) Bấm nút để chụp | ✓ | 3 + glow |
+| lowlight | #F5A623 / #FFD08A | Thiếu sáng | – | Bật flash hoặc ra chỗ sáng hơn | mặt trời | 1.5 |
+
+## Phụ lục B — Token (từ `tokens.json`)
+
+### B.1 Màu (dark / dark-hc)
+
+| Token | Dark | Dark-hc | Dùng cho |
+|---|---|---|---|
+| surface-base | #1C1C1E | | nền onboarding, quyền, camera chrome |
+| surface-viewfinder | #000000 | | vùng ngắm, màn xem lại |
+| surface-preview | #151513 | | khung preview khi chưa có hình |
+| surface-raised | #2C2C2E | | bottom sheet, hộp thoại, menu |
+| surface-overlay | rgba(28,28,30,.88) | rgba(0,0,0,.92) | pill trạng thái, zoom, đếm ngược |
+| surface-overlay-strong | rgba(28,28,30,.94) | rgba(0,0,0,.94) | toast gợi ý |
+| control-fill | rgba(255,255,255,.12) | .22 | nút tròn 34, chip tắt |
+| control-fill-strong | rgba(255,255,255,.16) | .28 | nút tròn 50 |
+| row-fill | rgba(255,255,255,.06) | .12 | hàng danh sách chưa chọn |
+| scrim | rgba(0,0,0,.6) | | sau hộp thoại / sheet |
+| mask-viewfinder | rgba(0,0,0,.8) | | ngoài khung căn |
+| grid-line | rgba(255,255,255,.35) | .55 | lưới |
+| text-primary | #FFFFFF | | |
+| text-secondary | rgba(255,255,255,.72) | .88 | mô tả, link phụ |
+| text-tertiary | rgba(255,255,255,.56) | .78 | chú thích nhỏ |
+| border-subtle | rgba(255,255,255,.12) | .28 | hairline |
+| border-strong | rgba(255,255,255,.32) | .6 | nút outline |
+| accent | #FFC72C | | hành động chính, đang chọn |
+| accent-hover | #FFE59B | | pressed |
+| on-accent | #1A1A16 | | chữ trên accent |
+| accent-tint | rgba(255,199,44,.12) | | hàng đang chọn |
+| accent-tint-strong | rgba(255,199,44,.2) | | zoom đang chọn |
+| accent-badge | rgba(255,199,44,.16) | | vòng icon minh hoạ |
+| figure | #E5E5EA | | silhouette |
+| match-* / warning-lowlight | xem A.4 | | |
+
+### B.2 Chữ (tất cả weight 400)
+
+| Style | Family | Size | Line height | Tracking |
+|---|---|---|---|---|
+| countdown | Barlow Condensed | 84 | 1.0 | 0 |
+| displayL | Barlow Condensed | 36 | 1.12 | 0.2 |
+| title | Barlow Condensed | 24 | 1.2 | 0 |
+| titleS | Barlow Condensed | 22 | 1.2 | 0.3 |
+| buttonL | Barlow Condensed | 18 | 1.0 | 1.2 |
+| button | Barlow Condensed | 17 | 1.0 | 1.0 |
+| nav | Barlow Condensed | 16 | 1.0 | 0.6 |
+| control | Barlow Condensed | 15 | 1.0 | 0.8 |
+| status | SF | 14 | 1.0 | 0 |
+| eyebrow | Barlow Condensed | 13 | 1.0 | 2.4 |
+| badge | SF | 11 | 14pt | 0 |
+| body | Barlow | 15 | 1.5 | 0 |
+| bodyS | Barlow | 14 | 1.4 | 0 |
+| caption | Barlow | 13 | 1.4 | 0 |
+| micro | Barlow | 12 | 1.4 | 0 |
+
+### B.3 Thang
+
+- Spacing: 2 · 4 · 6 · 8 · 10 · 12 · 16 · 20 (gutter) · 24 (sheet) · 28 (chữ onboarding) · 32 (hàng shutter, màn quyền).
+- Size: touch 44 · nút chính 56 · nút sheet 50 · nút toast 36 · icon button 34 · chip 30 · nút cạnh shutter 50 · shutter 76 (lõi 58/50/30) ·
+  thumbnail kiểu chụp 58 · thumbnail danh sách 52 · mục menu ≥ 44 · chấm tiến trình 22×4 / 4×4 · vòng đếm ngược 132 · icon quyền 120.
+- Radius: xs 2 · sm 8 · md 10 · lg 12 · xl 14 · 2xl 22 · 3xl 24 · pill.
+- Shadow: popover `0 8 24 .4` · toast `ring accent .6 + 0 8 24 .4` · card `ring white .08 + 0 24 48 .45` · ringSelected inset 1.5 accent · glowMatch 4px xanh .28.
+- Motion: frame 350ms cubic(.2,.8,.2,1) · mode 300 · shutter 250 · nudge 1200 (lặp, 5px) · fade 200. Reduce Motion → crossfade 200, tắt vòng lặp.
+
+## Phụ lục C — Chuỗi (vi → cần bản en)
+
+**Onboarding**: CAMERA.AI (không dịch) · Bỏ qua · Bước %d trên 3 · TIẾP TỤC · BẮT ĐẦU ·
+Chụp đúng dáng, đẹp mọi khung hình · Chọn kiểu chụp, đứng vào khung gợi ý. App tự bấm máy khi bạn đã khớp. ·
+Chọn kiểu chụp · Căn vào khung · Tự động chụp · Bước tiếp theo sẽ xin quyền dùng camera · Chuẩn rồi · Giữ yên ·
+CHỌN KIỂU CHỤP · Mỗi kiểu chụp một khung riêng · Lướt dải kiểu chụp phía trên nút chụp. Khung căn sẽ đổi theo kiểu bạn chọn. ·
+TỰ ĐỘNG CHỤP · Khớp khung là app tự chụp · Làm theo gợi ý trên màn hình cho tới khi khung chuyển xanh và hiện dấu ✓, rồi giữ yên. ·
+Giọng nói hướng dẫn · Hẹn giờ 3s / 10s · AUTO (không dịch) · Tắt để tự bấm máy.
+
+**Kiểu chụp**: TOÀN THÂN – Cả người, từ đầu tới chân · NỬA NGƯỜI – Từ đầu tới eo · CẬN CẢNH – Mặt và vai · ĐÔI – Hai người · NHÓM – Ba người trở lên.
+
+**Quyền**: QUYỀN TRUY CẬP · Cho phép dùng camera · Camera.AI cần camera để nhận ra bạn trong khung và gợi ý cách đứng. Ảnh chỉ được lưu khi bạn bấm Lưu. ·
+CHO PHÉP CAMERA · Để sau · CAMERA ĐANG TẮT · Chưa có quyền camera ·
+Không có camera thì app chưa thể căn khung cho bạn. Bật lại trong Cài đặt, mất chưa tới 10 giây. ·
+Mở Cài đặt · Chọn Camera.AI · Bật Camera · MỞ CÀI ĐẶT · Xem lại giới thiệu.
+
+**Trạng thái**: Chưa thấy bạn · Bước vào khung · Còn xa · Tiến lại gần máy · Gần rồi · Dịch theo mũi tên · Lùi ra xa một chút (D4) ·
+Chuẩn rồi · Giữ yên, máy tự chụp · Bấm nút để chụp · Thiếu sáng · Bật flash hoặc ra chỗ sáng hơn · %d%%.
+
+**Camera**: Lưới · Hướng dẫn bằng giọng nói · Ngôn ngữ · Xem lại hướng dẫn · TỰ ĐỘNG CHỤP SAU · HẸN GIỜ · CHỤP SAU · HUỶ ·
+Thấy %d người trong khung · CHUYỂN SANG NHÓM · Chưa thấy ai trong khung · Đã tìm 10 giây. Thử vài cách sau nhé: ·
+Đứng cách máy khoảng 2–3 m, thấy đủ người · Đứng chỗ đủ sáng, tránh ngược sáng · Chọn kiểu chụp hợp với số người · CHỤP THỦ CÔNG · THỬ LẠI.
+
+**Accessibility**: Đèn flash · Hẹn giờ · Thêm tuỳ chọn · Tự động chụp · Tỉ lệ khung hình %@ · Thu phóng · Thu phóng %@ lần · Chế độ chụp ·
+Thư viện ảnh · Đổi camera · Chụp ảnh · Chụp ảnh, đã khớp khung · Dừng chụp · Bỏ qua gợi ý · Đóng, quay lại camera · Chia sẻ.
+
+**Xem lại**: Ảnh vừa chụp · %@ · %@ (kiểu · tỉ lệ) · Chuẩn khung · CHỤP LẠI · LƯU ẢNH · Ảnh chỉ được lưu khi bạn bấm Lưu ảnh ·
+Đã lưu vào Ảnh · CHIA SẺ · CHỤP TIẾP · Ảnh đã nằm trong thư viện Ảnh của máy.
+
+**Lỗi lưu**: Bộ nhớ đầy, chưa lưu được ảnh · Máy không còn đủ dung lượng. Xoá bớt ảnh hoặc video rồi thử lại. Ảnh này vẫn được giữ ở đây. ·
+THỬ LẠI · Để sau · (D12) Chưa có quyền lưu ảnh · Cho phép Camera.AI thêm ảnh vào thư viện trong Cài đặt rồi thử lại. · MỞ CÀI ĐẶT.
