@@ -65,13 +65,14 @@ builds the screen — check `RootView` for what exists right now.
 | `--match-state none\|far\|close\|perfect\|lowlight` | Override the displayed match state | v1 (+lowlight in 2) |
 | `--mode fullBody\|halfBody\|closeUp\|couple\|group`, `--ratio 4:3\|16:9\|1:1` | Shot mode / aspect ratio | 4 |
 | `--menu more\|ratio`, `--grid` | Open a top-bar menu / show the grid | 4 |
-| `--countdown auto\|timer` | Show the countdown overlay | 5 |
+| `--countdown auto\|timer` | Countdown overlay, held on its first number (never captures) | 5 |
 | `--review unsaved\|saved`, `--save-error storage\|auth` | Open Review with a placeholder photo / error dialog | 5 |
 | `--lost`, `--people <n>` | Lost-subject sheet / fake person count (group suggestion) | 6 |
 | `--landscape` | Force the landscape camera layout | 7 |
 | `--perf` | Pipeline performance overlay: avg / p95 ms, detections/s, dropped frames (device) | 4 |
 
-`--grid` writes the grid preference (it persists, like toggling it in the "…" menu). Simulator
+`--grid` writes the grid preference (it persists, like toggling it in the "…" menu); so does
+`--countdown` for AUTO / timer. `--countdown`, `--review` and `--save-error` open the camera on their own. Simulator
 screenshots of the v2 camera: e.g. `--camera --match-state close --mode halfBody --ratio 16:9 --grid`.
 
 Language and accessibility on the simulator: launch with `-AppleLanguages "(en)"` for English;

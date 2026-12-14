@@ -59,16 +59,21 @@ CameraController.onFrame(CameraFrame{pixelBuffer, orientation, brightness})   [v
   │                               16:9 cắt hai bên, 1:1 cắt trên/dưới); camera trước đã mirror bởi `.leftMirrored`
   ├─ FrameMatcher.match(persons, mode, guideFrame)  → MatchResult(state, percent, direction, personCount)
   ├─ MatchSmoother                EMA % + trễ (vào perfect ≥ 90, ra < 85) + giữ tối thiểu → chống nhấp nháy
-  └─ main (chỉ khi đổi): CameraPipeline.Output{match, isLowLight} → store.apply(...)
-       (GĐ 5: → CaptureFlow.handle(...) → effects)
+  └─ main (chỉ khi đổi, hoặc khi bắt đầu lại sau đổi kiểu/tỉ lệ/restart): CameraPipeline.Output{match, isLowLight}
+       → store.apply(...) → CaptureFlow.handle(.match) → effects
+  + nhịp 10 Hz trong store khi camera chạy: .match (kết quả cuối) + .tick khi đang đếm ngược
 Signpost (`PipelineSignpost`, category `pipeline`): frame / detect / map+match, event "first preview frame".
 DEBUG `--perf`: `PerfStats` (thuần) → `PerfOverlay` (avg / p95 ms, lần phát hiện/giây, frame bị bỏ).
 ```
 
 Store (`CameraStore`, @Observable, main): `shotMode`, `aspectRatio`, `preferences: CameraPreferences` (đều lưu
 UserDefaults), `zoom` + `capabilities` (camera trước / flash / ultra-wide → `zoomOptions`), `matchResult`,
-`isLowLight`, `openMenu: CameraMenu?`, `isSettingsOpen`, `isGuideReplayOpen`, `lastPhoto`; DEBUG `manualMatchState`,
-`showsPerf`, `perfStats`. View đọc `displayMatch` / `displayMatchState` / `hint`, không đọc `matchResult` trực tiếp.
+`isLowLight`, `openMenu: CameraMenu?`, `isSettingsOpen`, `isGuideReplayOpen`; phần chụp: `flow: CaptureFlow` (ẩn khỏi
+Observation), `countdown` + `countdownSecondsLeft`, `isLostShown` / `suggestedGroupCount` (UI ở GĐ 6), `lastCapture:
+CapturedPhoto?`, `isReviewOpen`, `onCapture` (CameraScreen gán); DEBUG `manualMatchState`, `showsPerf`, `perfStats`,
+`holdsCountdown`, `debugSaveFailure`. View đọc `displayMatch` / `displayMatchState` / `hint`, không đọc `matchResult` trực tiếp.
+Hành động: `shutterTapped`, `cancelCountdown`, `openGallery`, `captured`, `captureFailed`, `reviewClosed`,
+`resumeCapture` / `pauseCapture` (đi cặp với start/stop pipeline). Đổi `shotMode` / AUTO / hẹn giờ tự gửi event cho flow.
 
 **FrameMatcher — vì sao như vậy:** người dùng không cần làm đúng một dáng, chỉ cần **đứng đúng
 khung** của kiểu chụp. Nên chỉ cần: đủ khớp xương bắt buộc của kiểu (toàn thân cần tới mắt cá,
@@ -131,17 +136,20 @@ nằm trong style — lấy từ `MatchResult.percent` thật. Hint của perfec
 - ≥ 3 người liên tục 1.5s, mode ≠ nhóm, chưa bỏ qua → toast; chấp nhận → `setMode(.group)` (giữ tỉ lệ);
   bỏ qua có hiệu lực tới khi số người < 3. Countdown số hiển thị: `countdown.secondsLeft(at: now)`.
 
-CaptureFlow chỉ trả về **effects**; `CameraPipeline` / `CameraScreen` thực thi (haptic, gọi chụp, mở sheet).
+CaptureFlow chỉ trả về **effects**; `CameraStore.perform` thực thi (countdown, cờ sheet/toast, đổi AUTO/kiểu chụp) và
+gọi `onCapture` cho `.capture` — `CameraScreen` chụp, crop, rồi `store.captured(...)` mở Review.
 `AppPhase.resolve(onboardingSeen:camera:permissionDeferred:replayingIntro:)` quyết định màn gốc (thuần, có test).
 
 ## Chụp → Xem lại → Lưu
 
 Chụp: `CameraController.capturePhoto` (flash theo cài đặt, camera trước không có flash) →
-`PhotoSaver.crop` theo tỉ lệ **ngay trong bộ nhớ** → `CapturedPhoto { image, mode, ratio, state, percent }`
-→ dừng session → `ReviewScreen`. Ảnh **chưa lưu** cho tới khi bấm "LƯU ẢNH" → `StorageChecker`
-(kiểm dung lượng) → `PhotoSaver.save` (quyền `addOnly`) → lỗi phân loại bằng `SaveErrorClassifier`
-(bộ nhớ đầy / chưa có quyền / khác) → hộp thoại tương ứng; ảnh vẫn giữ trên màn. "CHIA SẺ" dùng
-`ShareLink`. Nút thư viện ở camera chỉ mở lại ảnh vừa chụp **trong phiên** (không có thư viện riêng).
+`PhotoSaver.crop` theo tỉ lệ **ngay trong bộ nhớ** → `CapturedPhoto { image, mode, ratio, matchState, percent, isSaved }`
+→ dừng session (`pauseCamera`) → `ReviewScreen` (fullScreenCover, binding vào `store.lastCapture`). Ảnh **chưa lưu**
+cho tới khi bấm "LƯU ẢNH" → `PhotoSaver.save`: JPEG 0.92 → `StorageChecker` + `SaveErrorClassifier.preflight`
+(≥ 50 MB trống) → quyền `addOnly` → `PHAssetCreationRequest`; lỗi luôn là `SaveFailure` (bộ nhớ đầy / chưa có quyền /
+khác) → `SaveErrorDialog` ("THỬ LẠI" hoặc "MỞ CÀI ĐẶT" + "Để sau"; `.other` chỉ haptic); ảnh vẫn giữ trên màn.
+"CHIA SẺ" và nút header dùng `PhotoShareLink` (`CapturedPhoto: Transferable`, JPEG). Đóng Review → `reviewClosed`
+(D7) → chạy lại camera. Nút thư viện ở camera chỉ mở lại ảnh vừa chụp **trong phiên**, đúng trạng thái đã lưu/chưa (Q6).
 
 ## Model khác
 

@@ -245,7 +245,7 @@ Ghi chú khi làm:
 
 Ghi chú khi làm:
 - **Tạm thời ở GĐ 4**: nút chụp = chụp → crop → lưu thẳng vào Ảnh (haptic, không toast) và đặt `lastPhoto` cho nút thư viện;
-  nút thư viện chưa bấm được (`onOpenGallery: nil`) — GĐ 5 nối `CaptureFlow`, đếm ngược, AUTO và màn Xem lại.
+  nút thư viện chưa bấm được (`onOpenGallery: nil`) — GĐ 5 nối `CaptureFlow`, đếm ngược, AUTO và màn Xem lại (đã làm).
   Pill AUTO / nút hẹn giờ / giọng nói mới lưu cài đặt, chưa có tác dụng (GĐ 5 / GĐ 6).
 - Thiếu sáng đã chạy thật (LightMeter + D5 + icon flash màu amber) — phần còn lại của GĐ 6 mục 1 chỉ là kiểm trên máy.
 - Mũi tên "Tiến lại gần" theo **file design**: 4 mũi tên nằm trong khung, chỉ ra phía các cạnh (plan ghi "hướng vào").
@@ -262,22 +262,47 @@ Ghi chú khi làm:
   `PhaseAnimator`; bỏ `Sizes.Viewfinder.maskBlur`, `AppLayout.Viewfinder` LEGACY.
 - Token/chuỗi LEGACY còn lại (Gradients, `Sizes.Silhouette`, `L10n.PoseLibrary`, …) vẫn để GĐ 8 dọn.
 
-### GĐ 5 — Đếm ngược → chụp → Xem lại → Lưu ⬜
+### GĐ 5 — Đếm ngược → chụp → Xem lại → Lưu ✅ (chưa build)
 
-1. [ ] `CountdownOverlay`: nhãn `eyebrow` ("TỰ ĐỘNG CHỤP SAU" / "HẸN GIỜ · CHỤP SAU"), vòng 132 viền `match-perfect`, số `countdown` 84, nút "HUỶ";
+1. [x] `CountdownOverlay`: nhãn `eyebrow` ("TỰ ĐỘNG CHỤP SAU" / "HẸN GIỜ · CHỤP SAU"), vòng 132 viền `match-perfect`, số `countdown` 84, nút "HUỶ";
        haptic nhẹ mỗi giây; shutter thành nút dừng.
-2. [ ] Chụp: crop theo tỉ lệ ngay trong bộ nhớ (`PhotoSaver.crop`), ghi `CapturedPhoto { image, mode, ratio, matchState, percent }`,
+2. [x] Chụp: crop theo tỉ lệ ngay trong bộ nhớ (`PhotoSaver.crop`), ghi `CapturedPhoto { image, mode, ratio, matchState, percent }`,
        dừng session camera, mở `ReviewScreen` (fullScreenCover); đóng Review → chạy lại session.
-3. [ ] `ReviewScreen` (nền đen):
+3. [x] `ReviewScreen` (nền đen):
    - Header: X ("Đóng, quay lại camera"), "Ảnh vừa chụp" + "TOÀN THÂN · 4:3", nút chia sẻ (`ShareLink`).
    - Ảnh (aspectFit), `MatchPill` "Chuẩn khung · N%" (D11).
    - Chưa lưu: "CHỤP LẠI" (outline) + "LƯU ẢNH" (accent, flex 1.4) + ghi chú.
    - Đã lưu: `SavedPill` "Đã lưu vào Ảnh", "CHIA SẺ" + "CHỤP TIẾP", ghi chú.
-4. [ ] `PhotoSaver.save` trả lỗi có kiểu; `StorageChecker` kiểm dung lượng trống trước khi lưu.
-5. [ ] `SaveErrorDialog` (alertdialog trên Review, radius-2xl, `surface-raised`, scrim): bộ nhớ đầy → "THỬ LẠI" / "Để sau"; chưa có quyền (D12) → "MỞ CÀI ĐẶT" / "Để sau".
-6. [ ] Nút thư viện (`ShutterRow`, đã hiện ảnh vừa chụp từ GĐ 4) → bấm mở Review ở trạng thái tương ứng (Q6). (`PhotoLibrarySheet` đã xoá ở GĐ 4.)
-7. [ ] DEBUG: `--countdown auto|timer`, `--review unsaved|saved`, `--save-error storage|auth`.
+4. [x] `PhotoSaver.save` trả lỗi có kiểu; `StorageChecker` kiểm dung lượng trống trước khi lưu.
+5. [x] `SaveErrorDialog` (alertdialog trên Review, radius-2xl, `surface-raised`, scrim): bộ nhớ đầy → "THỬ LẠI" / "Để sau"; chưa có quyền (D12) → "MỞ CÀI ĐẶT" / "Để sau".
+6. [x] Nút thư viện (`ShutterRow`, đã hiện ảnh vừa chụp từ GĐ 4) → bấm mở Review ở trạng thái tương ứng (Q6). (`PhotoLibrarySheet` đã xoá ở GĐ 4.)
+7. [x] DEBUG: `--countdown auto|timer`, `--review unsaved|saved`, `--save-error storage|auth`.
 - Commit: `Add countdown overlay and auto-capture`, `Add review screen with save and share`, `Handle storage-full and permission save errors`.
+
+Ghi chú khi làm GĐ 5:
+- `CaptureFlow` chạy trong `CameraStore`: mỗi output của pipeline + **nhịp 10 Hz** (`heartbeat`, chạy khi camera đang chạy)
+  gửi `.match`, có countdown thì gửi thêm `.tick`. Cần nhịp vì pipeline chỉ báo khi kết quả đổi — đứng yên ở "perfect"
+  hay không thấy ai thì không có output mới để AUTO kích hoạt / đếm 10s. Khi sheet ngôn ngữ, hướng dẫn hay Review đang mở
+  thì không gửi `.match`; mở sheet ngôn ngữ huỷ countdown (không chụp sau sheet).
+- Effect `.capture` → `store.onCapture` (do `CameraScreen` gán, vì màn này giữ camera) → haptic → `capturePhoto` →
+  crop (task nền) → `CapturedPhoto` → `store.captured` → Review. Chụp hỏng → `.captureFailed` + haptic lỗi.
+  `CameraController.capturePhoto` trả nil khi session không chạy / không có kết nối video (simulator) thay vì để AVFoundation ném lỗi.
+- Mở Review / hướng dẫn → `pauseCamera()` (dừng session + nhịp, quên match cũ); đóng → `reviewClosed` (D7: chặn AUTO tới khi
+  rời khung) → chạy lại. `CameraPipeline.start()` reset smoother và báo `.empty` để không còn "perfect" cũ.
+- `CapturedPhoto` (`Features/Review`, không thuần vì giữ `UIImage`) có `isSaved`; nút thư viện mở lại đúng trạng thái (Q6).
+  Pill "Chuẩn khung · N%" chỉ khi state lúc chụp là perfect (D11). Chuỗi pill tách thành "Chuẩn khung" + `Match.percent`
+  để tô màu như design (bỏ key "Chuẩn khung · %lld%%").
+- Lưu: `PhotoSaver.save` mã hoá JPEG 0.92 ở task nền → `StorageChecker` + `SaveErrorClassifier.preflight` → xin quyền `addOnly`
+  → `PHAssetCreationRequest` với dữ liệu JPEG. Mọi lỗi ném ra là `SaveFailure`. `.other` không có hộp thoại (design không có),
+  chỉ haptic lỗi, nút "LƯU ẢNH" bấm lại được.
+- Hộp thoại lỗi dùng một icon tam giác cảnh báo cho cả hai trường hợp (design; D12 cùng kiểu) → `Icon.saveError` thay `storageFull`.
+- Chia sẻ: `CapturedPhoto: Transferable` (JPEG) qua `PhotoShareLink`; nút tròn header dùng `IconCircle` (mặt nút tách từ `IconCircleButton`).
+- Gom về thang: tiêu đề header 18/.5 → `buttonL`; phụ đề 13/1.4 → `eyebrow`; nhãn đếm ngược 13/2 → `eyebrow`; "HUỶ" 16/1 → `nav`;
+  pill "Đã lưu" 16/.5 → `nav`; "Để sau" 17 → `textLink` (16); 14 (inset ảnh, gap thẻ đếm ngược) → s16; 22 → s24.
+  `Sizes.Stroke.countdown` 4 → 3 theo design. Token mới: `Sizes.dialogBadge` 64, `Sizes.reviewHeader` 52,
+  `AppLayout.Countdown/Review/Dialog`, `AppColor.Overlay.countdownFill`, `AppColor.Success.base`.
+- DEBUG: `--countdown auto|timer` giữ countdown ở số đầu, không chụp (auto = mẫu perfect + AUTO bật; timer = hẹn 10s + bấm chụp;
+  cả hai ghi lại cài đặt AUTO/hẹn giờ). `--review`, `--save-error` mở Review với ảnh giả (`CapturedPhoto.sample`). Ba cờ này tự vào màn camera.
 
 ### GĐ 6 — Trường hợp đặc biệt ⬜
 

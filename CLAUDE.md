@@ -46,7 +46,8 @@ Features/                 Mỗi màn/tính năng một thư mục: Screen + stat
                           Viewfinder, GuideMask, GuideFrameOverlay, GridOverlay, MatchArrows, ZoomPill,
                           ModeCarousel, ShutterRow, ShutterButton, CameraSideButton, CountdownOverlay,
                           LostSheet, SuggestGroupToast, CameraPreview, MatchStateDevSwitch + PerfOverlay (DEBUG), ...
-  Review/                 ReviewScreen (xem lại, lưu, chia sẻ, lỗi lưu) + Components/
+  Review/                 ReviewScreen (xem lại, lưu, chia sẻ, lỗi lưu), CapturedPhoto (+Transferable, +Sample DEBUG)
+    Components/           ReviewHeader, ReviewMatchPill, SavedPill, ReviewActions, PhotoShareLink, SaveErrorDialog
   Settings/               SettingsSheet (chọn ngôn ngữ), AppLanguage
 Models/                   ShotMode, BodyCoverage, GuideFrame, AspectRatio, Zoom, MatchState, MatchResult,
                           MoveDirection, TimerOption, PoseSnapshot (+ PoseJoint), CameraPreferences (đều THUẦN)
@@ -62,7 +63,7 @@ DesignSystem/
   Modifiers/              View+DesignSystem (.textStyle, .iconStyle, .elevation, .sheetChrome),
                           ButtonScale + Primary/Secondary/TextLink ButtonStyle
   Components/             Component dùng chung ≥ 2 feature: PrimaryButton, Eyebrow, HeadingBlock, IconBadge,
-                          IconCircleButton, SheetHeader, SilhouetteShape, StatusPill, GuideFrameOutline,
+                          IconCircle, IconCircleButton, SheetHeader, SilhouetteShape, StatusPill, GuideFrameOutline,
                           GuideCutoutShape, GridLinesShape, ModeThumbnail, FillingScrollView
   Styles/                 Phần hiển thị của model thuần: MatchState+Style (màu/icon/nhãn/hint/mũi tên/viền),
                           ShotMode+Style, GuideArrows
@@ -142,8 +143,11 @@ thì token là nguồn sự thật.
     AppPhase, SaveErrorClassifier) + unit test + benchmark: xong (82 unit test + 9 benchmark thuần pass trên Linux; chưa build Xcode).
   - GĐ 3 — onboarding 3 trang, màn xin quyền / chưa có quyền, router `RootView` theo `AppPhase`: xong (chưa build).
   - GĐ 4 — camera chrome v2 + `CameraPipeline` (Vision → FrameMatcher → MatchSmoother, LightMeter, signpost, `--perf`):
-    xong (chưa build). Tạm thời nút chụp lưu thẳng vào Ảnh; AUTO/hẹn giờ/giọng nói mới lưu cài đặt.
-  - GĐ 5–8 — đếm ngược & Xem lại (nối CaptureFlow), trường hợp đặc biệt, màn ngang, dọn dẹp: chưa làm.
+    xong (chưa build).
+  - GĐ 5 — `CaptureFlow` nối vào `CameraStore` (nhịp 10 Hz), đếm ngược AUTO/hẹn giờ, chụp → `ReviewScreen` → "LƯU ẢNH"
+    (kiểm dung lượng, hộp thoại bộ nhớ đầy / chưa có quyền), chia sẻ, nút thư viện mở lại ảnh: xong (chưa build).
+    Giọng nói vẫn chỉ lưu cài đặt (GĐ 6).
+  - GĐ 6–8 — trường hợp đặc biệt (UI sheet mất người, toast nhóm, giọng nói), màn ngang, dọn dẹp: chưa làm.
   - Cho tới khi GĐ 8 xong, còn **phần cũ (v1)**: token/chuỗi đánh dấu `LEGACY` (Gradients, `Sizes.Silhouette`,
     `L10n.PoseLibrary`/`Mode`, …). Code v1 (thư viện dáng, `CameraMode`, `PoseMatcher`, component camera cũ) đã xoá ở GĐ 4.
     Đừng dùng lại token/chuỗi LEGACY.
