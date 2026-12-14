@@ -1,12 +1,20 @@
 ---
 name: casube-ios-testing
-description: How to build, test, and verify the native iOS Camera.AI app (SwiftUI, under casube.ios/). Use this skill whenever the task involves running or writing tests for the iOS app, verifying a Swift/SwiftUI change works, running xcodebuild, checking the build, smoke-testing on the iOS simulator, taking simulator screenshots, or validating camera/pose behavior — even if the user just says "chạy test", "kiểm tra app", "verify thay đổi", or "app còn build được không". Also use it before claiming any iOS change is done, and alongside casube-camera-ai-overview when editing code under casube.ios/.
+description: How to build, test, and verify the native iOS Camera.AI app (SwiftUI, under casube.ios/). Use this skill whenever the task involves running or writing tests for the iOS app, verifying a Swift/SwiftUI change works, running xcodebuild, checking the build, smoke-testing on the iOS simulator, taking simulator screenshots, or validating camera/pose behavior — even if the user just says "chạy test", "kiểm tra app", "verify thay đổi", or "app còn build được không". Also use it before claiming any iOS change is done, and alongside camera-ai-overview when editing code under casube.ios/.
 ---
 
 # Testing the Camera.AI iOS app
 
 Everything below applies to the Xcode project at `casube.ios/CameraAI.xcodeproj`
 (app target `CameraAI`, test target `CameraAITests`, shared scheme `CameraAI`).
+
+## Where this can run
+
+Everything here needs **macOS with Xcode**. Claude's cloud sessions run in a Linux
+container with no Xcode/simulator, so builds and tests cannot run there: either do the
+work from a session on the user's Mac, or hand the user the exact commands/checklist
+and say plainly that the change is not build-verified yet. Never claim a Swift change
+builds without having run the build.
 
 ## Environment setup (required — commands fail without this)
 
@@ -27,7 +35,7 @@ DD=/tmp/cameraai-dd-$$   # or a scratchpad path
 ## Build and unit tests
 
 ```bash
-cd /Users/huythang/Desktop/Camera/casube.ios
+cd "$(git rev-parse --show-toplevel)/casube.ios"
 
 # Pick a simulator (no code signing needed). Names/OS versions drift, so query:
 xcodebuild -scheme CameraAI -showdestinations 2>/dev/null | grep "iOS Simulator" | head
@@ -80,7 +88,7 @@ xcrun simctl io $SIM screenshot /path/to/shot.png
 ```
 
 Then **Read the screenshot** and check it against the design
-(`design-reference/Camera.AI - standalone.html`, or the casube-camera-ai-overview
+(`design-reference/Camera.AI - standalone.html`, or the camera-ai-overview
 skill's spec). Launch without `--camera` for the onboarding screen. Relaunch
 between screens with `xcrun simctl terminate $SIM com.casube.cameraai` first.
 

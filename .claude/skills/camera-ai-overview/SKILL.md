@@ -1,137 +1,97 @@
 ---
 name: camera-ai-overview
 description: >
-  Project context for the Camera.AI React Native app (an AI pose-guided camera).
-  Read this FIRST whenever you start working anywhere in this repo — before editing
-  screens, camera components, the pose-matching ML pipeline, the zustand store, or the
-  Expo config. Use it whenever the task mentions Camera.AI, pose matching, the pose
-  library, the aspect-ratio selector, the viewfinder overlay, the onboarding screen,
-  "% khớp"/match state, or any file under src/. It captures the scope, architecture,
-  tech stack, conventions, and milestone status that are NOT obvious from reading a
-  single file, so you don't re-derive decisions or reintroduce things that were
-  deliberately cut. Consult it even if the request seems small.
+  Bối cảnh kiến trúc của app Camera.AI native iOS (SwiftUI, trong casube.ios/) — camera
+  hướng dẫn tạo dáng bằng AI. Đọc skill này TRƯỚC khi sửa bất kỳ thứ gì trong repo:
+  màn hình, component camera, pipeline nhận diện/chấm điểm dáng (PoseDetector,
+  PoseMatcher), CameraStore, MatchState, thư viện dáng, chọn tỉ lệ khung hình, zoom,
+  chụp/lưu ảnh, onboarding. Dùng khi task nhắc tới Camera.AI, "% khớp", match state,
+  dáng mẫu, silhouette, viewfinder, hay bất kỳ file nào dưới casube.ios/. Nó ghi lại
+  luồng dữ liệu, quyết định đã chốt và lỗ hổng đã biết — những thứ không thấy được khi
+  đọc một file lẻ — để không suy luận lại hay khôi phục thứ đã bị cắt. Đọc kể cả khi
+  yêu cầu có vẻ nhỏ.
 ---
 
-# Camera.AI — Project Overview
+# Camera.AI — Tổng quan kiến trúc (SwiftUI)
 
-Camera.AI is a Vietnamese-market camera app (Expo / React Native) that helps users
-pose for photos. The user picks a reference pose; the app overlays a skeleton guide on
-the live viewfinder, scores how well the live pose matches the reference in real time
-(the "% khớp" / match score), and colors the frame border + shutter ring by match
-quality. When the shot is taken it is cropped to the chosen aspect ratio and saved
-straight to the device photo library.
+Những điều cốt lõi (phạm vi, công nghệ, quy tắc bắt buộc, cấu trúc thư mục) nằm trong
+`CLAUDE.md` ở gốc repo — skill này bổ sung chi tiết, không lặp lại.
 
-The UI language is **Vietnamese** — keep all user-facing strings in Vietnamese.
+> Lịch sử: repo từng là app Expo/React Native (`src/`, zustand, expo-camera, kế hoạch
+> vision-camera + TFLite MoveNet). Tất cả đã bị thay bằng app SwiftUI ở commit
+> `1435dbd`. Mọi tài liệu/ghi chú nhắc tới Expo, `src/`, `useCameraStore`, `tokens.ts`,
+> Jest là **lỗi thời** — bỏ qua.
 
-## Current scope (IMPORTANT — deliberately narrowed)
+## Luồng điều hướng
 
-The original Claude Design mockup had 7 frames, but the user cut the scope to **two
-screens only**. Do not rebuild the cut screens unless explicitly asked.
+`RootView` giữ `CameraStore` (inject qua `.environment`) và một `NavigationStack`:
+`OnboardingScreen` → nút "Bắt đầu" push `.camera` → `CameraScreen`. Navigation bar ẩn.
+Bản DEBUG: launch argument `--camera` nhảy thẳng vào màn camera (dùng cho screenshot).
 
-**In scope:**
-1. **Onboarding** — logo, tagline "Chụp đúng dáng, đẹp mọi khung hình", CTA "Bắt đầu".
-2. **Camera** — live viewfinder + AI pose overlay, zoom / aspect-ratio / mode selectors,
-   a **Pose Library** bottom sheet, shutter, flip-camera.
-   - Shutter behavior: capture a real photo → crop to the selected aspect ratio →
-     save directly to the photo library (`expo-media-library`) with haptic + a small
-     "Đã lưu" toast. **There is no separate countdown / processing / result screen.**
-
-**Cut (do NOT build unless asked):** auto-countdown screen, "AI đang xử lý" screen,
-dedicated result screen, share / retake buttons.
-
-**Group mode (`nhom`) is UI-only:** single-person pose matching (`nguoi`, `can`) gets
-real AI scoring. Multi-person matching is out of scope for the MVP — the mode chip
-exists but does not compute a real group match score.
-
-## Tech stack
-
-- **Expo SDK 57** (React Native 0.86, React 19.2), **expo-router** file-based routing,
-  New Architecture. TypeScript, strict mode. React Compiler is enabled.
-- **expo-dev-client** workflow — this app uses native modules (camera, and later the ML
-  pipeline), so it runs via `npx expo run:ios` / `run:android`, **not** Expo Go, and
-  **not** web (media-library has no web impl and throws on import).
-- Reanimated 4.5 + its companion **`react-native-worklets`** package. Do NOT add
-  `react-native-worklets-core` (the old runtime) — it conflicts and breaks the Android build.
-- `zustand` (with `persist` for the aspect-ratio preference via AsyncStorage).
-- `react-native-svg` for the silhouette/skeleton, **`expo-symbols` (Apple SF Symbols)**
-  for all UI icons, `expo-image-manipulator` (crop), `expo-haptics`, `expo-linear-gradient`.
-
-### Planned but NOT yet installed (M3+)
-Real pose detection will use **react-native-vision-camera v5 (Nitro)** +
-**react-native-fast-tflite** running **MoveNet Lightning (INT8)** in a frame processor,
-with **@shopify/react-native-skia** for the overlay. There is a known compatibility risk
-between fast-tflite and vision-camera v5 — verify it empirically before committing, and
-ask the user for permission before downloading the .tflite model (the one download in the
-whole plan). See the approved plan at `~/.claude/plans/linear-squishing-pnueli.md`.
-
-## Directory map (`src/`)
+## Pipeline AI (mỗi frame)
 
 ```
-app/                     expo-router routes (thin wrappers only)
-  _layout.tsx            Stack, headerShown:false, hides splash
-  index.tsx              → OnboardingScreen
-  camera.tsx             → CameraScreen
-screens/
-  OnboardingScreen.tsx   route "/", pushes "/camera"
-  CameraScreen.tsx       permissions gate + camera chrome + capture/crop/save
-components/
-  camera/                Viewfinder, PoseOverlay, MatchBadge, ZoomSelector,
-                         AspectRatioMenu, ModeSelector, ShutterButton, MatchStateDevSwitch
-  poseLibrary/           PoseLibrarySheet (bottom-sheet modal), PoseCard
-  ui/                    Chip, IconButton (shared primitives)
-ml/
-  referencePoses.ts      6 reference poses (keypoints still null — filled in M2)
-  poseMatcher.ts         (M2, not yet created) pure similarity algo — unit-testable
-  poseDetector.ts        (M3, not yet created) vision-camera + tflite worklet glue
-store/
-  useCameraStore.ts      zustand: mode, zoom, aspectRatio (persisted), library state,
-                         mockMatchState (M1 placeholder, replaced by real AI in M4)
-theme/tokens.ts          YELLOW #FFC72C, INK #1A1A16, CREAM #F4F1E8, MatchColors, CardGradient
-types/pose.ts            Keypoints, MatchState, CameraMode, Zoom, AspectRatio, ReferencePose
+CameraController (AVCaptureVideoDataOutput)
+  └─ onFrame(pixelBuffer, orientation)          [session queue]
+       ├─ bỏ qua nếu mode == .nhom               (chế độ nhóm chỉ có UI)
+       ├─ PoseDetector.detect                    throttle 0.12s; Vision → PoseSnapshot
+       │                                         (toạ độ chuẩn hoá 0…1, gốc trên-trái, y hướng xuống)
+       ├─ reference = selectedPose?.keypoints ?? .standing()
+       │    mode .can → chỉ so nửa thân trên (.upperBody)
+       ├─ PoseMatcher.match(live:reference:)     THUẦN — bất biến tịnh tiến & tỉ lệ
+       └─ main queue: store.matchState = result.state
 ```
 
-Design reference (the original mockup) lives at `design-reference/Camera.AI - standalone.html`.
+Ngưỡng của `PoseMatcher` (hằng số `static let` trong file):
+`minJointConfidence 0.3`, `minCoverage 0.5`, `minSizeRatio 0.55` (người quá nhỏ → tối đa
+`.far`), `closeThreshold 0.60`, `perfectThreshold 0.85`.
 
-## Conventions to follow
+## MatchState — nguồn duy nhất cho mọi màu theo độ khớp
 
-- **Match state is a 4-value union** (`types/pose.ts`): `'none' | 'far' | 'close' | 'perfect'`,
-  mapped to percentages 0/35/78/97 and to colors in `theme/tokens.ts` `MatchColors`
-  (grey / red / yellow / green). Every match-driven visual (border, badge, shutter ring,
-  arrows, hint text) keys off this single value — keep them consistent when you change one.
-- **During M1 the match value is mocked** via `store.mockMatchState`, toggled by
-  `MatchStateDevSwitch` (a `__DEV__`-only strip in the Camera screen). When the real
-  pipeline lands (M4), replace this source — not the components that read it.
-- **Colors/spacing come from `theme/tokens.ts`.** Don't hardcode the brand yellow/ink
-  elsewhere; import the tokens.
-- **Icons come from Apple's SF Symbols** via `expo-symbols` (`SymbolView`) — use the
-  native SF Symbol name (e.g. `camera.fill`, `bolt.fill`, `arrow.triangle.2.circlepath`).
-  Do NOT reach for `@expo/vector-icons`/Ionicons. SF Symbols are iOS-only, so any icon
-  used on Android needs a fallback glyph (`fallback` prop / SVG); note it when you add one.
-- **Aspect ratio** is one of `'4:3' | '16:9' | '1:1'`, persisted, and drives both the
-  animated preview box (`Viewfinder`) and the post-capture crop (`CameraScreen`). The
-  aspect-ratio switcher (icon top-right → popup) follows the `camera-aspect-ratio-feature`
-  skill spec — reuse that skill when touching it.
-- **expo-camera `zoom` prop is a 0–1 fraction** of max digital zoom, not an optical
-  multiplier — the `0.5x…5x` chips map to approximate fractions in `CameraScreen`
-  (`ZOOM_VALUE`). This is intentionally approximate; note it if you refine it.
-- Keep `ml/poseMatcher.ts` a **pure function** (no RN/native imports) so it stays
-  Jest-testable without a device — this is the main automated-test surface.
+4 giá trị: `none / far / close / perfect` → màu xám / đỏ / vàng / xanh (+ biến thể sáng).
+`MatchState.config` gom: màu, màu sáng, %, nhãn badge, hint, kiểu mũi tên
+(`edges / side / none`), viền nét đứt (chỉ `.none`).
 
-## Milestone status
+Component đọc nó: `Viewfinder` (viền + scanline), `CornerBrackets`, `MatchBadge`,
+`DirectionArrows`, hint, `ShutterButton` (vòng). Tất cả đọc **`store.displayMatchState`**:
+ở DEBUG, `MatchStateDevSwitch` đặt `manualMatchState` để ghi đè kết quả AI (xem các
+trạng thái trên simulator / khi demo); bản Release chỉ dùng `matchState` từ AI.
 
-- **M0 Scaffold** — done (Expo 57, dev-client, deps, folder structure, permissions in app.json).
-- **M1 Static UI + mocked match data** — done (both screens, all camera chrome, pose
-  library, capture→crop→save, dev match-state switch). Typecheck + lint clean.
-- **M2 poseMatcher + reference data + Jest** — not started (keypoints in referencePoses.ts
-  are still `null`).
-- **M3 native camera + ML spike (vision-camera v5 + tflite)** — not started.
-- **M4 wire real AI into UI** — not started.
-- **M5 capture/save polish** — capture+save already wired in M1; remaining polish pending.
+## Các model khác
 
-## Verifying changes
+- `CameraMode`: `nguoi` (toàn thân), `can` (cận mặt — viewBox silhouette crop phần mặt),
+  `nhom` (3 silhouette nhỏ, chỉ UI). Giữ kích thước/viewBox silhouette theo mode.
+- `AspectRatio`: `4:3 / 16:9 / 1:1`, lưu bền qua `UserDefaults` (`cameraai.aspectRatio`).
+  Điều khiển cả khung preview (`previewRatio`, dọc) lẫn crop sau khi chụp (`cropRect`,
+  chạy cho ảnh dọc lẫn ngang — có unit test). UI chọn tỉ lệ (icon góc trên phải → popup)
+  theo đặc tả skill `camera-aspect-ratio-feature`.
+- `Zoom`: chip `0.5x…5x`. `displayFactor` là hệ số người dùng thấy (1x = ống kính wide
+  chính); `CameraController.applyZoom` nhân với switch-over factor đầu tiên của virtual
+  device rồi clamp — 0.5x chỉ có ý nghĩa trên máy có ultra-wide.
+- `ReferencePose`: 6 dáng seed thuộc 4 danh mục (`Chân dung / Toàn thân / Đôi / Yoga`),
+  keypoints viết tay (ước lượng hợp lý, sẽ tinh chỉnh dần).
 
-- `npx tsc --noEmit` and `npx expo lint` must stay clean (they currently are).
-- Camera + ML behavior **cannot** be verified in a browser/preview or by the assistant
-  here (no simulator configured) — the user runs `npx expo run:ios` / `run:android` on a
-  real device/simulator and checks behavior manually. Give them a concrete checklist.
-- Pure logic (once `poseMatcher.ts` exists) is verifiable via Jest without a device.
+## Chụp & lưu
+
+`ShutterButton` → `capturePhoto()`: haptic impact → `CameraController.capturePhoto` →
+`PhotoSaver.save` (vẽ lại để "nướng" EXIF orientation, center-crop theo tỉ lệ, xin quyền
+`addOnly`, lưu vào Photos) → haptic success + toast "Đã lưu" (1.6s) hoặc haptic error.
+
+## Lỗ hổng / điểm lệch đã biết (đừng "sửa" ngầm — hỏi trước)
+
+- Badge hiển thị **% cố định theo state** (0/35/78/97 trong `MatchState.config`), không
+  phải `PoseMatchResult.score` thật.
+- Hint của `.perfect` ghi "Đang tự động chụp..." nhưng **không có auto-capture**.
+- Hint của `.close` luôn là "Dịch chuyển sang phải một chút" — không tính hướng thật.
+- `PhotoLibrarySheet` là placeholder (lưới ô màu), chưa nối PhotoKit.
+- Group mode không chấm điểm; khi đổi sang `nhom` state bị reset về `.none`.
+
+## Design system
+
+Xem skill `camera-ai-design-system` (token hằng số trong `Theme/`, chuỗi trong `L10n`,
+quy tắc gom về thang chung). Đang refactor — xem mục "Việc đang dở" trong `CLAUDE.md`.
+
+## Kiểm tra
+
+Xem skill `casube-ios-testing`. Bề mặt test tự động chính: `PoseMatcher`, `PoseSnapshot`,
+`AspectRatio.cropRect`, cấu hình `MatchState`. Camera/Vision chỉ kiểm được trên máy thật.
