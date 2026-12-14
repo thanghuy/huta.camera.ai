@@ -1,47 +1,144 @@
 import SwiftUI
 
+/// Top-level router: shows one screen per `AppPhase` (onboarding → permission /
+/// denied → camera) and crossfades between them. The phase is derived, never stored:
+/// `AppPhase.resolve` reads whether onboarding was seen, the camera authorization, and
+/// two in-session choices ("Để sau", "Xem lại giới thiệu"). The authorization is re-read
+/// whenever the app becomes active, so granting access in Settings lands on the camera.
 struct RootView: View {
-    @State private var store = CameraStore()
-    @State private var path: [Route] = []
-    @AppStorage(AppLanguage.storageKey) private var language: AppLanguage = .system
+    static let onboardingSeenKey = "cameraai.onboardingSeen"
 
-    enum Route: Hashable {
-        case camera
+    @State private var store = CameraStore()
+    @AppStorage(AppLanguage.storageKey) private var language: AppLanguage = .system
+    @AppStorage(RootView.onboardingSeenKey) private var onboardingSeen = false
+    @State private var camera = CameraPermission.status
+    @State private var permissionDeferred = false
+    @State private var replayingIntro = false
+    @State private var onboardingStartPage: OnboardingFlow.Page = .intro
+    @Environment(\.scenePhase) private var scenePhase
+    #if DEBUG
+    /// `--phase` / `--camera` launch arguments; cleared by the first user action.
+    @State private var forcedPhase: AppPhase?
+    #endif
+
+    private var phase: AppPhase {
+        #if DEBUG
+        if let forcedPhase { return forcedPhase }
+        #endif
+        return AppPhase.resolve(
+            onboardingSeen: onboardingSeen,
+            camera: camera,
+            permissionDeferred: permissionDeferred,
+            replayingIntro: replayingIntro
+        )
     }
 
     var body: some View {
-        NavigationStack(path: $path) {
-            OnboardingScreen(onStart: { path.append(.camera) })
-                .navigationDestination(for: Route.self) { route in
-                    switch route {
-                    case .camera:
-                        CameraScreen()
-                            .toolbarVisibility(.hidden, for: .navigationBar)
-                    }
-                }
-                .toolbarVisibility(.hidden, for: .navigationBar)
+        ZStack {
+            screen
+                .transition(.opacity)
         }
+        .animation(Motion.fade, value: phase)
         .environment(store)
         // In-app language: every localized Text re-resolves against this locale.
         .environment(\.locale, language.locale)
-        #if DEBUG
-        .onAppear {
-            let args = CommandLine.arguments
-            // Dev shortcut: `--camera` launch argument jumps straight to the camera.
-            if args.contains("--camera") {
-                path = [.camera]
-            }
-            // Dev shortcut: `--match-state <none|far|close|perfect>` forces a match state
-            // (same as the dev switch) so simulator screenshots can show every state.
-            if let flag = args.firstIndex(of: "--match-state"), args.indices.contains(flag + 1),
-               let state = MatchState(rawValue: args[flag + 1]) {
-                store.manualMatchState = state
-            }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .active { camera = CameraPermission.status }
         }
+        #if DEBUG
+        .onAppear(perform: applyLaunchArguments)
         #endif
     }
+
+    @ViewBuilder
+    private var screen: some View {
+        switch phase {
+        case .onboarding:
+            OnboardingFlow(startPage: onboardingStartPage, onFinish: finishOnboarding)
+        case .permission:
+            PermissionScreen(onAllow: requestCamera, onLater: deferPermission)
+        case .denied:
+            PermissionDeniedScreen(onOpenSettings: openSettings, onReplayIntro: replayIntro)
+        case .camera:
+            CameraScreen()
+        }
+    }
+
+    // MARK: - Actions
+
+    private func finishOnboarding() {
+        userActed()
+        onboardingSeen = true
+        replayingIntro = false
+        // A replayed intro shows the permission screen again if access is still undecided.
+        permissionDeferred = false
+        onboardingStartPage = .intro
+    }
+
+    private func requestCamera() {
+        userActed()
+        Task { @MainActor in
+            _ = await CameraPermission.request()
+            camera = CameraPermission.status
+        }
+    }
+
+    private func deferPermission() {
+        userActed()
+        permissionDeferred = true
+    }
+
+    /// Settings shows no camera switch until the app has asked once, so an undecided
+    /// status ("Để sau") gets the system prompt instead.
+    private func openSettings() {
+        userActed()
+        if camera == .notDetermined {
+            requestCamera()
+        } else {
+            CameraPermission.openSettings()
+        }
+    }
+
+    private func replayIntro() {
+        userActed()
+        onboardingStartPage = .intro
+        replayingIntro = true
+    }
+
+    private func userActed() {
+        #if DEBUG
+        forcedPhase = nil
+        #endif
+    }
+
+    // MARK: - DEBUG launch arguments
+
+    #if DEBUG
+    /// - `--phase onboarding|permission|denied|camera` (`--camera` = `--phase camera`)
+    /// - `--onboarding-page 1|2|3`
+    /// - `--match-state none|far|close|perfect|lowlight` (same as the dev switch)
+    private func applyLaunchArguments() {
+        let args = CommandLine.arguments
+        func value(after flag: String) -> String? {
+            guard let index = args.firstIndex(of: flag), args.indices.contains(index + 1) else { return nil }
+            return args[index + 1]
+        }
+        if args.contains("--camera") { forcedPhase = .camera }
+        if let raw = value(after: "--phase"), let phase = AppPhase(rawValue: raw) { forcedPhase = phase }
+        if let raw = value(after: "--onboarding-page"), let number = Int(raw),
+           let page = OnboardingFlow.Page(rawValue: number - 1) {
+            onboardingStartPage = page
+            forcedPhase = .onboarding
+        }
+        if let raw = value(after: "--match-state"), let state = MatchState(rawValue: raw) {
+            store.manualMatchState = state
+        }
+    }
+    #endif
 }
 
+#if DEBUG
 #Preview {
     RootView()
 }
+#endif

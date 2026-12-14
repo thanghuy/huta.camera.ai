@@ -2,7 +2,7 @@
 
 /// Which top-level screen the app shows. `RootView` switches on it; it is re-resolved
 /// whenever an input changes (including when the app comes back from Settings).
-enum AppPhase: Equatable {
+enum AppPhase: String, Equatable {
     case onboarding
     case permission
     case denied
