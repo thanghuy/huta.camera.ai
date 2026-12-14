@@ -81,6 +81,9 @@ struct CameraScreen: View {
         .sheet(isPresented: $store.isPhotoLibraryOpen) {
             PhotoLibrarySheet()
         }
+        .sheet(isPresented: $store.isSettingsOpen) {
+            SettingsSheet()
+        }
         .task { await startCamera() }
         .onDisappear { controller.stop() }
         .onChange(of: store.zoom) { _, newZoom in
@@ -103,6 +106,18 @@ struct CameraScreen: View {
                 Image(systemName: "grid")
                     .font(.system(size: 16, weight: .medium))
                     .foregroundStyle(Tokens.yellow)
+                Button {
+                    store.isSettingsOpen = true
+                } label: {
+                    Image(systemName: "gearshape")
+                        .font(.system(size: 16, weight: .medium))
+                        .foregroundStyle(Tokens.yellow)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .padding(.horizontal, -14) // keep the visual spacing; 44pt hit area
+                .accessibilityLabel(Text("Cài đặt"))
             }
             Spacer()
             HStack(spacing: 8) {
@@ -110,7 +125,7 @@ struct CameraScreen: View {
                     Image(systemName: "square.3.layers.3d")
                         .font(.system(size: 12, weight: .medium))
                         .foregroundStyle(.white)
-                    Text("4")
+                    Text(verbatim: "4")
                         .font(AppFont.medium(12))
                         .foregroundStyle(.white)
                 }

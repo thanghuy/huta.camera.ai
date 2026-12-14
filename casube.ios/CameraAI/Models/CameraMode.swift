@@ -1,4 +1,4 @@
-import CoreGraphics
+import SwiftUI
 
 /// Capture modes. `nhom` (group) is UI-only — no real multi-person scoring in the MVP.
 enum CameraMode: String, CaseIterable, Identifiable {
@@ -6,7 +6,7 @@ enum CameraMode: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
-    var label: String {
+    var label: LocalizedStringKey {
         switch self {
         case .nguoi: "CHỤP NGƯỜI"
         case .can: "CHỤP CẬN"

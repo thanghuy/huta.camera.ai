@@ -63,7 +63,7 @@ struct CategoryChips: View {
             HStack(spacing: 8) {
                 chip(label: "Tất cả", isSelected: selected == nil) { selected = nil }
                 ForEach(PoseCategory.allCases) { category in
-                    chip(label: category.rawValue, isSelected: selected == category) {
+                    chip(label: category.title, isSelected: selected == category) {
                         selected = category
                     }
                 }
@@ -73,7 +73,7 @@ struct CategoryChips: View {
         }
     }
 
-    private func chip(label: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
+    private func chip(label: LocalizedStringKey, isSelected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(label)
                 .font(AppFont.medium(13))

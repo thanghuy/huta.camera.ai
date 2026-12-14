@@ -25,11 +25,11 @@ struct PoseCard: View {
                 .frame(height: 100)
                 .clipShape(RoundedRectangle(cornerRadius: 12))
 
-                Text(pose.name)
+                Text(pose.localizedName)
                     .font(AppFont.medium(13.5))
                     .foregroundStyle(Tokens.ink)
 
-                Text("\(pose.category.rawValue) · \(pose.difficulty)")
+                Text("\(Text(pose.category.title)) · \(Text(pose.localizedDifficulty))")
                     .font(AppFont.medium(11))
                     .foregroundStyle(Tokens.muted)
             }

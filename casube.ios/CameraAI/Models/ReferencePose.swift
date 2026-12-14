@@ -1,4 +1,4 @@
-import CoreGraphics
+import SwiftUI
 
 enum PoseCategory: String, CaseIterable, Identifiable {
     case chanDung = "Chân dung"
@@ -7,6 +7,9 @@ enum PoseCategory: String, CaseIterable, Identifiable {
     case yoga = "Yoga"
 
     var id: String { rawValue }
+
+    /// Display name, localized via the String Catalog (raw value is the vi key).
+    var title: LocalizedStringKey { LocalizedStringKey(rawValue) }
 }
 
 struct ReferencePose: Identifiable {
@@ -16,6 +19,10 @@ struct ReferencePose: Identifiable {
     let difficulty: String
     /// Normalized reference keypoints for the matcher (seed values, refined over time).
     let keypoints: PoseSnapshot
+
+    /// Display strings, localized via the String Catalog (stored values are the vi keys).
+    var localizedName: LocalizedStringKey { LocalizedStringKey(name) }
+    var localizedDifficulty: LocalizedStringKey { LocalizedStringKey(difficulty) }
 }
 
 extension ReferencePose {

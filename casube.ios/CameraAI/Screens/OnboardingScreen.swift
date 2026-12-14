@@ -3,6 +3,7 @@ import SwiftUI
 /// Frame 01 — logo hero + tagline + CTA "Bắt đầu".
 struct OnboardingScreen: View {
     var onStart: () -> Void
+    @State private var isSettingsOpen = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -14,9 +15,22 @@ struct OnboardingScreen: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .ignoresSafeArea(edges: .top)
+            .overlay(alignment: .topTrailing) {
+                // Language is picked before the first camera screen too.
+                Button { isSettingsOpen = true } label: {
+                    Image(systemName: "globe")
+                        .font(.system(size: 17, weight: .medium))
+                        .foregroundStyle(Tokens.ink)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .padding(.trailing, 12)
+                .accessibilityLabel(Text("Ngôn ngữ"))
+            }
 
             VStack(alignment: .leading, spacing: 12) {
-                Text("CAMERA.AI")
+                Text(verbatim: "CAMERA.AI")
                     .font(AppFont.medium(12))
                     .kerning(1.0)
                     .foregroundStyle(Tokens.deepYellow)
@@ -47,6 +61,9 @@ struct OnboardingScreen: View {
             .background(Color.white)
         }
         .background(Color.white)
+        .sheet(isPresented: $isSettingsOpen) {
+            SettingsSheet()
+        }
     }
 }
 

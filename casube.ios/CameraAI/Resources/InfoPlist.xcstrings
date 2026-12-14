@@ -1,0 +1,42 @@
+{
+  "sourceLanguage": "vi",
+  "strings": {
+    "NSCameraUsageDescription": {
+      "comment": "Info.plist",
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera.AI cần dùng camera để hiển thị khung ngắm và chấm điểm dáng chụp theo thời gian thực."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera.AI uses the camera to show the viewfinder and score your pose in real time."
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryAddUsageDescription": {
+      "comment": "Info.plist",
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera.AI cần quyền này để lưu ảnh bạn chụp vào thư viện ảnh."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera.AI needs this permission to save the photos you take to your photo library."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

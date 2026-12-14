@@ -3,6 +3,7 @@ import SwiftUI
 struct RootView: View {
     @State private var store = CameraStore()
     @State private var path: [Route] = []
+    @AppStorage(AppLanguage.storageKey) private var language: AppLanguage = .system
 
     enum Route: Hashable {
         case camera
@@ -21,6 +22,8 @@ struct RootView: View {
                 .toolbarVisibility(.hidden, for: .navigationBar)
         }
         .environment(store)
+        // In-app language: every localized Text re-resolves against this locale.
+        .environment(\.locale, language.locale)
         #if DEBUG
         .onAppear {
             // Dev shortcut: `--camera` launch argument jumps straight to the camera.

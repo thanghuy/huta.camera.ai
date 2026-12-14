@@ -16,8 +16,8 @@ enum MatchState: String, CaseIterable, Identifiable {
         let color: Color
         let light: Color
         let percent: Int
-        let label: String
-        let hint: String
+        let label: LocalizedStringKey
+        let hint: LocalizedStringKey
         let arrows: Arrows
         let dashedBorder: Bool
     }
@@ -30,15 +30,15 @@ enum MatchState: String, CaseIterable, Identifiable {
                    arrows: .edges, dashedBorder: true)
         case .far:
             Config(color: Tokens.matchFar, light: Tokens.matchFarLight, percent: 35,
-                   label: "35% khớp", hint: "Tiến gần hơn để lấp đầy khung",
+                   label: "\(35)% khớp", hint: "Tiến gần hơn để lấp đầy khung",
                    arrows: .edges, dashedBorder: false)
         case .close:
             Config(color: Tokens.matchClose, light: Tokens.matchCloseLight, percent: 78,
-                   label: "78% khớp", hint: "Dịch chuyển sang phải một chút",
+                   label: "\(78)% khớp", hint: "Dịch chuyển sang phải một chút",
                    arrows: .side, dashedBorder: false)
         case .perfect:
             Config(color: Tokens.matchPerfect, light: Tokens.matchPerfectLight, percent: 97,
-                   label: "97% khớp", hint: "Đã khớp! Đang tự động chụp...",
+                   label: "\(97)% khớp", hint: "Đã khớp! Đang tự động chụp...",
                    arrows: .none, dashedBorder: false)
         }
     }
