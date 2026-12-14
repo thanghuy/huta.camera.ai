@@ -1,31 +1,41 @@
 import CoreGraphics
 
-/// Corner-radius scale + semantic radii.
-/// Anything whose radius equals half its height (chips, pills, CTA, badge, toast,
-/// grabber) uses `Capsule()` instead of a number.
-/// Off-scale values snap: 10 → 12, 18 → 20.
+/// Corner-radius scale (design tokens `radius-xs` … `radius-3xl`) + semantic radii.
+/// Anything whose radius equals half its height (buttons, chips, pills, toasts, round
+/// buttons) uses `Capsule()` / `Circle()` instead of a number (`radius-pill`).
 enum Radius {
+    static let xs: CGFloat = 2
     static let sm: CGFloat = 8
-    static let md: CGFloat = 12
-    static let lg: CGFloat = 16
-    static let xl: CGFloat = 20
-    static let xxl: CGFloat = 24
+    static let md: CGFloat = 10
+    static let lg: CGFloat = 12
+    static let xl: CGFloat = 14
+    static let xxl: CGFloat = 22
+    static let xxxl: CGFloat = 24
 
     // MARK: Semantic
-    /// Small controls on dark: aspect button, layer chip, menu rows.
+    /// Onboarding progress dots.
+    static let progressDot = xs
+    /// Aspect-ratio menu rows.
+    static let menuItem = sm
+    /// Guide frame on the preview; 52pt list thumbnails.
+    static let guideFrame = md
+    static let listThumbnail = md
+    /// Camera preview box; floating menus.
+    static let viewfinder = lg
+    static let menu = lg
+    /// List rows, 58pt shot-mode thumbnails, status pill.
+    static let row = xl
+    static let modeThumbnail = xl
+    static let statusPill = xl
+    /// Center dialogs.
+    static let dialog = xxl
+    /// Bottom-sheet top corners; onboarding illustration card.
+    static let sheet = xxxl
+    static let card = xxxl
+
+    // MARK: - LEGACY (v1 names) – xoá ở GĐ 8
     static let control = sm
-    /// Square action buttons (photo library, flip camera).
-    static let button = md
-    /// Viewfinder frame.
-    static let viewfinder = md
-    /// Floating menus.
-    static let menu = md
-    /// Image thumbnails (pose card art, photo grid).
-    static let thumbnail = md
-    /// Grouped list (settings rows).
-    static let group = lg
-    /// Pose cards.
-    static let card = xl
-    /// Bottom sheets.
-    static let sheet = xxl
+    static let button = lg
+    static let thumbnail = lg
+    static let group = xl
 }

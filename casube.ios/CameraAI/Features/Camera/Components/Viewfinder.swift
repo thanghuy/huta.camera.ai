@@ -63,7 +63,7 @@ struct Viewfinder<Preview: View>: View {
     /// Faint background grid (repeating-linear-gradient in the mockup).
     private var gridOverlay: some View {
         Canvas { context, size in
-            let step = Sizes.Viewfinder.gridStep
+            let step = Sizes.LegacyViewfinder.gridStep
             var path = Path()
             var x: CGFloat = step
             while x < size.width {

@@ -4,6 +4,24 @@ import CoreGraphics
 /// spacing scale reference `Spacing`; one-off positions are kept exact.
 /// (Named `AppLayout` to avoid clashing with SwiftUI's `Layout` protocol.)
 enum AppLayout {
+    /// Screen-level margins of the v2 design.
+    enum Screen {
+        /// Horizontal gutter for buttons and navigation rows.
+        static let gutter = Spacing.s20
+        /// Horizontal margin of onboarding text blocks.
+        static let text = Spacing.s28
+        /// Horizontal margin of the shutter row and permission screens.
+        static let wide = Spacing.s32
+        /// Horizontal padding inside bottom sheets.
+        static let sheet = Spacing.s24
+        /// Gap between eyebrow, headline and paragraph.
+        static let headingGap = Spacing.s10
+        /// Gap between two buttons side by side.
+        static let buttonPairGap = Spacing.s10
+    }
+
+    // MARK: - LEGACY (v1) – xoá ở GĐ 8
+
     enum Onboarding {
         static let contentTop = Spacing.huge
         static let contentHorizontal = Spacing.huge

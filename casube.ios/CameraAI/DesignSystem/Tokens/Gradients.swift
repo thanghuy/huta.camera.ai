@@ -1,5 +1,7 @@
 import SwiftUI
 
+/// LEGACY (v1) — design v2 uses no gradients except the shutter ring (`shutterRing`).
+/// Everything else here is removed in GĐ 8.
 /// Named gradients. Stops reference `Palette`; alphas here are part of the
 /// gradient's definition (the one place literal opacities are allowed besides `Opacity`).
 enum Gradients {
