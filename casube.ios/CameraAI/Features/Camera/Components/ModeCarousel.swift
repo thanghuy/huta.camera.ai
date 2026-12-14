@@ -33,7 +33,9 @@ struct ModeCarousel: View {
             }
         }
         .offset(x: -(CGFloat(position) - centerSlot) * itemWidth + dragOffset)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        // `minWidth: 0` keeps the strip as wide as offered. Without it the frame grows with the
+        // long track, `stripWidth` (and so `itemWidth`) grows again, and layout ends in NaN.
+        .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
         .clipped()
         .contentShape(Rectangle())
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { stripWidth = $0 }

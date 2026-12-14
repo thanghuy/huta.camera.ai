@@ -5,6 +5,8 @@
   Mọi thông số/chuỗi cần dùng đã chép vào phụ lục A–C của file này → **file này là nguồn khi code**,
   không cần mở lại artifact.
 - Trạng thái: ⬜ chưa làm · 🟨 đang làm · ✅ xong (chưa build) · ✔️ đã build + test trên Mac.
+- Lần build-verify gần nhất: 2026-12-14, commit `7840a97`, simulator iPhone 17 Pro (iOS 26.5): 123 unit test + benchmark
+  pass, 2 benchmark Vision bị bỏ qua (chưa có ảnh trong `Fixtures/`). ✔️ **không** gồm kiểm giao diện (screenshot) và test máy thật.
 
 ## 0. Quyết định đã chốt (theo đề xuất, người dùng duyệt 2026-12-14)
 
@@ -117,7 +119,7 @@ container bằng `casube.ios/scripts/test-pure-linux.sh` (Docker, Swift 6.0 Linu
 - [x] Skill `casube-ios-testing`: cờ DEBUG mới, danh sách screenshot mới, checklist máy thật mới.
 - Commit: `Document new-flow v2 scope and plan`.
 
-### GĐ 1 — Design tokens, font, L10n ✅ (chưa build)
+### GĐ 1 — Design tokens, font, L10n ✔️
 
 1. **Font** ✅ — `BarlowCondensed-Regular.ttf`, `Barlow-Regular.ttf` + `OFL.txt` (google/fonts) trong `Resources/Fonts/`.
    `AppFont.Face`: `.display`, `.body`, `.system`; `AppFont.font(_:size:relativeTo:)` theo Dynamic Type.
@@ -145,7 +147,7 @@ container bằng `casube.ios/scripts/test-pure-linux.sh` (Docker, Swift 6.0 Linu
    đã xoá 8 key v1 bị thay.
 - Commit: `Add Barlow fonts`, `Add v2 color, type and spacing tokens`, `Add shared v2 button components`, `Add v2 strings with English translations`.
 
-### GĐ 2 — Model + logic thuần + unit test ✅ (chưa build Xcode · 82 unit test + 9 benchmark thuần pass trên Linux)
+### GĐ 2 — Model + logic thuần + unit test ✔️
 
 1. **ShotMode** ✅ — `fullBody, halfBody, closeUp, couple, group`; `requiredPeople` (1,1,1,2,3), `scoresEveryone` (nhóm),
    `coverage: BodyCoverage` (thay cho `requiredJoints`: `requiredJointGroups` + `boxJoints`, dựng một lần dạng static),
@@ -191,7 +193,7 @@ container bằng `casube.ios/scripts/test-pure-linux.sh` (Docker, Swift 6.0 Linu
   `Speed up the frame matcher and preview mapping`, `Add benchmarks and verify.sh --bench`, + docs.
 - Cần làm trên Mac: `verify.sh` (build + toàn bộ test) và `verify.sh --bench` (ghi số crop/simulator vào đây).
 
-### GĐ 3 — Onboarding + quyền camera + điều hướng ✅ (chưa build Xcode · 91 test thuần vẫn pass trên Linux)
+### GĐ 3 — Onboarding + quyền camera + điều hướng ✔️
 
 1. [x] `Services/Camera/CameraPermission` (AVFoundation): `status` → `AppPhase.CameraAuthorization`, `request() async -> Bool`, `openSettings()`.
 2. [x] `RootView`: `switch phase` (không NavigationStack), phase **suy ra** từ `AppPhase.resolve` — không lưu;
@@ -220,7 +222,7 @@ Ghi chú khi làm:
 - `AppPhase` thành `enum AppPhase: String` để parse `--phase`.
 - `CameraScreen` v1 vẫn còn cổng xin quyền riêng — GĐ 4 thay.
 
-### GĐ 4 — Camera chrome mới ✅ (chưa build Xcode · 99 unit test + 9 benchmark thuần pass trên Linux)
+### GĐ 4 — Camera chrome mới ✔️
 
 1. [x] `CameraStore`: bỏ pose/library/`CameraMode`; `shotMode`, `aspectRatio`, `preferences: CameraPreferences`
        (AUTO, hẹn giờ, flash, lưới, giọng nói — JSON trong UserDefaults), `zoom` + `capabilities` (→ `zoomOptions`),
@@ -262,7 +264,7 @@ Ghi chú khi làm:
   `PhaseAnimator`; bỏ `Sizes.Viewfinder.maskBlur`, `AppLayout.Viewfinder` LEGACY.
 - Token/chuỗi LEGACY còn lại (Gradients, `Sizes.Silhouette`, `L10n.PoseLibrary`, …) vẫn để GĐ 8 dọn.
 
-### GĐ 5 — Đếm ngược → chụp → Xem lại → Lưu ✅ (chưa build)
+### GĐ 5 — Đếm ngược → chụp → Xem lại → Lưu ✔️
 
 1. [x] `CountdownOverlay`: nhãn `eyebrow` ("TỰ ĐỘNG CHỤP SAU" / "HẸN GIỜ · CHỤP SAU"), vòng 132 viền `match-perfect`, số `countdown` 84, nút "HUỶ";
        haptic nhẹ mỗi giây; shutter thành nút dừng.
@@ -304,7 +306,7 @@ Ghi chú khi làm GĐ 5:
 - DEBUG: `--countdown auto|timer` giữ countdown ở số đầu, không chụp (auto = mẫu perfect + AUTO bật; timer = hẹn 10s + bấm chụp;
   cả hai ghi lại cài đặt AUTO/hẹn giờ). `--review`, `--save-error` mở Review với ảnh giả (`CapturedPhoto.sample`). Ba cờ này tự vào màn camera.
 
-### GĐ 6 — Trường hợp đặc biệt ✅ (chưa build)
+### GĐ 6 — Trường hợp đặc biệt ✔️
 
 1. [x] Thiếu sáng: `LightMeter` → `store.isLowLight` → state `lowlight` (màu amber, icon mặt trời, hint) + icon flash amber.
 2. [x] Mất người: `LostSheet` (bottom sheet `surface-raised`, góc radius-3xl, scrim): icon, "Chưa thấy ai trong khung", mô tả, 3 mẹo đánh số,
@@ -331,7 +333,7 @@ Ghi chú khi làm GĐ 6:
 - DEBUG `--lost` báo cho flow là đã 10s không thấy ai (hiện sheet ngay); `--people <n>` ghi đè số người flow thấy
   (≥ 3 ở kiểu khác Nhóm → toast sau 1.5s). Cả hai tự vào màn camera.
 
-### GĐ 7 — Màn ngang ✅ (chưa build)
+### GĐ 7 — Màn ngang ✔️
 
 1. [x] Theo dõi hướng máy: `CameraScreen` `.task` nghe `UIDevice.orientationDidChangeNotification` →
        `DeviceOrientation.resolve` (THUẦN): úp ngửa / lật ngược / không rõ giữ hướng cũ → `store.deviceOrientation`.

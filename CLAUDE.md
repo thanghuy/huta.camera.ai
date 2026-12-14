@@ -137,19 +137,23 @@ thì token là nguồn sự thật.
 
 ## Việc đang dở
 
-- **Làm lại app theo design v2** — `docs/plan-new-flow-v2.md` (trạng thái từng giai đoạn ghi trong file đó):
+- **Làm lại app theo design v2** — `docs/plan-new-flow-v2.md` (trạng thái từng giai đoạn ghi trong file đó).
+  Build-verify 2026-12-14 (commit `7840a97`, simulator iPhone 17 Pro iOS 26.5): build Xcode OK, 123 unit test +
+  benchmark pass (2 benchmark Vision bị bỏ qua vì chưa có ảnh trong `Fixtures/`). **Chưa** kiểm giao diện bằng
+  screenshot, chưa test trên máy thật.
   - GĐ 0 — tài liệu/bộ nhớ: xong.
-  - GĐ 1 — font Barlow, token v2 (có Increase Contrast), nút dùng chung, chuỗi v2 + tiếng Anh: xong (chưa build).
+  - GĐ 1 — font Barlow, token v2 (có Increase Contrast), nút dùng chung, chuỗi v2 + tiếng Anh: xong.
   - GĐ 2 — model + logic thuần (FrameMatcher, PreviewMapping, MatchSmoother, LightMeter, CaptureFlow,
-    AppPhase, SaveErrorClassifier) + unit test + benchmark: xong (82 unit test + 9 benchmark thuần pass trên Linux; chưa build Xcode).
-  - GĐ 3 — onboarding 3 trang, màn xin quyền / chưa có quyền, router `RootView` theo `AppPhase`: xong (chưa build).
+    AppPhase, SaveErrorClassifier) + unit test + benchmark: xong.
+  - GĐ 3 — onboarding 3 trang, màn xin quyền / chưa có quyền, router `RootView` theo `AppPhase`: xong.
   - GĐ 4 — camera chrome v2 + `CameraPipeline` (Vision → FrameMatcher → MatchSmoother, LightMeter, signpost, `--perf`):
-    xong (chưa build).
+    xong.
   - GĐ 5 — `CaptureFlow` nối vào `CameraStore` (nhịp 10 Hz), đếm ngược AUTO/hẹn giờ, chụp → `ReviewScreen` → "LƯU ẢNH"
-    (kiểm dung lượng, hộp thoại bộ nhớ đầy / chưa có quyền), chia sẻ, nút thư viện mở lại ảnh: xong (chưa build).
+    (kiểm dung lượng, hộp thoại bộ nhớ đầy / chưa có quyền), chia sẻ, nút thư viện mở lại ảnh: xong.
   - GĐ 6 — sheet "mất người", toast gợi ý Nhóm, giọng nói (`SpeechPacer` thuần + `VoiceGuide`), `--lost` / `--people`:
-    xong (chưa build; 106 unit test + 9 benchmark thuần pass trên Linux).
+    xong.
   - GĐ 7 — màn ngang (`CameraLandscapeLayout` xoay theo hướng máy, giữ tỉ lệ đã chọn, khung căn ngang suy từ bảng 1:1,
+<<<<<<< Updated upstream
     ảnh + Vision theo hướng máy, một preview layer dùng chung, `--landscape`): xong (chưa build; 119 unit test + 9 benchmark
     thuần pass trên Linux).
   - GĐ 8 — dọn dẹp: xong. Đã xoá hết token/chuỗi `LEGACY` v1 (và key thừa trong `Localizable.xcstrings`);
@@ -157,3 +161,12 @@ thì token là nguồn sự thật.
   - **Còn lại:** build + unit test + screenshot trên Mac (`casube.ios/scripts/verify.sh`, `verify.sh --bench`) — chưa
     lần nào build được trong Xcode, nên lần build đầu có thể còn lỗi compile; sau đó chạy checklist máy thật (mục 3 của plan).
 - **Design system dạng const (v1)**: GĐ A–C xong; GĐ D (build/test/screenshot trên Mac) gộp vào việc build-verify ở trên.
+=======
+    ảnh + Vision theo hướng máy, một preview layer dùng chung, `--landscape`): xong.
+  - GĐ 8 — dọn dẹp: chưa làm.
+  - Cho tới khi GĐ 8 xong, còn **phần cũ (v1)**: token/chuỗi đánh dấu `LEGACY` (Gradients, `Sizes.Silhouette`,
+    `L10n.PoseLibrary`/`Mode`, …). Code v1 (thư viện dáng, `CameraMode`, `PoseMatcher`, component camera cũ) đã xoá ở GĐ 4.
+    Đừng dùng lại token/chuỗi LEGACY.
+- **Design system dạng const (v1)**: GĐ A–C xong; GĐ D: build + test trên Mac đã qua, screenshot chưa làm.
+  Gộp vào việc build-verify của plan v2.
+>>>>>>> Stashed changes

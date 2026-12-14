@@ -208,8 +208,8 @@ Danh sách đầy đủ Q1–Q8, D1–D13 ở mục 0 của `docs/plan-new-flow-
 - Mapping toạ độ camera trước (mirror) cần xác nhận trên máy thật.
 - Mặt nạ ngoài khung căn dùng `.ultraThinMaterial` + đen 80% (SwiftUI không đặt được bán kính blur 16 của design
   lên preview layer) — so màu trên máy thật.
-- Chưa build-verify bất kỳ thay đổi nào của v2 bằng Xcode (GĐ 1–4). Logic thuần đã compile + 99 unit test + 9 benchmark pass
-  trên Linux (`casube.ios/scripts/test-pure-linux.sh`, Docker); view SwiftUI / UIKit / AVFoundation / Vision thì chưa.
+- v2 (GĐ 1–7) đã build + pass unit test/benchmark trên simulator (2026-12-14, `7840a97`). Giao diện chưa kiểm bằng screenshot;
+  camera / Vision chưa test trên máy thật.
 
 ## Kiểm tra
 
