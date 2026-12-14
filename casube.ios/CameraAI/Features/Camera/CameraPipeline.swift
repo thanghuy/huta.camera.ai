@@ -45,7 +45,12 @@ final class CameraPipeline {
         controller.onFrameDropped = { [weak self] in self?.perf.recordDroppedFrame() }
     }
 
-    func start() { controller.start() }
+    /// Starts (or restarts, after review) the camera; matching starts over so a stale
+    /// "perfect" from before the pause can't linger.
+    func start() {
+        config.withLock { $0.generation += 1 }
+        controller.start()
+    }
     func stop() { controller.stop() }
 
     /// The shot mode or aspect ratio changed: match against the new guide frame.
@@ -74,12 +79,16 @@ final class CameraPipeline {
         }
 
         let config = self.config.withLock { $0 }
+        let now = CACurrentMediaTime()
+        var output = lastOutput
+        // New mode / ratio, or a restart: start matching over and tell the UI so.
+        var startsOver = false
         if config.generation != generation {
             generation = config.generation
             smoother.reset()
+            output.match = .empty
+            startsOver = true
         }
-        let now = CACurrentMediaTime()
-        var output = lastOutput
         output.isLowLight = lightMeter.feed(brightness: frame.brightness, now: now)
 
         let detectInterval = signposter.beginInterval("detect")
@@ -99,7 +108,7 @@ final class CameraPipeline {
             }
         }
 
-        guard output != lastOutput else { return }
+        guard startsOver || output != lastOutput else { return }
         lastOutput = output
         DispatchQueue.main.async { self.onOutput?(output) }
     }

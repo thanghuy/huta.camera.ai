@@ -119,6 +119,9 @@ struct RootView: View {
     /// - `--match-state none|far|close|perfect|lowlight` (same as the dev switch)
     /// - `--mode fullBody|halfBody|closeUp|couple|group`, `--ratio 4:3|16:9|1:1`
     /// - `--menu more|ratio`, `--grid`, `--perf`
+    /// - `--countdown auto|timer`: the countdown card, held on its first number (no capture)
+    /// - `--review unsaved|saved`, `--save-error storage|auth`: the review screen with a
+    ///   placeholder photo (and the save-error dialog)
     private func applyLaunchArguments() {
         let args = CommandLine.arguments
         func value(after flag: String) -> String? {
@@ -144,6 +147,37 @@ struct RootView: View {
         }
         if args.contains("--grid") { store.preferences.grid = true }
         if args.contains("--perf") { store.showsPerf = true }
+
+        let countdown = value(after: "--countdown")
+        switch countdown {
+        case "auto":
+            // AUTO arms on its own once the sample "perfect" has held for a moment.
+            store.holdsCountdown = true
+            store.manualMatchState = .perfect
+            store.preferences.autoCapture = true
+            store.preferences.timer = .off
+        case "timer":
+            store.holdsCountdown = true
+            store.preferences.timer = .tenSeconds
+            store.shutterTapped()
+        default: break
+        }
+
+        let saveFailure: SaveFailure? = switch value(after: "--save-error") {
+        case "storage": .storageFull
+        case "auth": .notAuthorized
+        default: nil
+        }
+        let review = value(after: "--review")
+        // These all live on the camera screen.
+        if countdown != nil || review != nil || saveFailure != nil {
+            forcedPhase = forcedPhase ?? .camera
+        }
+        if review != nil || saveFailure != nil {
+            store.debugSaveFailure = saveFailure
+            store.lastCapture = .sample(mode: store.shotMode, ratio: store.aspectRatio, isSaved: review == "saved")
+            store.openGallery()
+        }
     }
     #endif
 }

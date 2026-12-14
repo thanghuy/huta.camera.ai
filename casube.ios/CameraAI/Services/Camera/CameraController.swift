@@ -128,6 +128,12 @@ final class CameraController: NSObject {
     /// Takes a photo; `completion` runs on the main queue (nil on failure).
     func capturePhoto(completion: @escaping (UIImage?) -> Void) {
         sessionQueue.async {
+            // No camera (simulator) or a stopped session: AVFoundation would throw.
+            guard self.session.isRunning, self.photoOutput.connection(with: .video) != nil,
+                  self.photoCompletion == nil else {
+                DispatchQueue.main.async { completion(nil) }
+                return
+            }
             self.photoCompletion = completion
             let settings = AVCapturePhotoSettings()
             if self.flashEnabled, self.photoOutput.supportedFlashModes.contains(.on) {

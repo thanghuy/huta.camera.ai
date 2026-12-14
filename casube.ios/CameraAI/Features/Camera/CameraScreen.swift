@@ -4,8 +4,9 @@ import UIKit
 /// The camera (portrait): top bar, preview box with the guide frame, shot-mode strip,
 /// shutter row. `RootView` shows it only with camera access.
 ///
-/// GĐ 4: the shutter captures, crops to the ratio and saves straight away; AUTO capture,
-/// the countdown and the review screen (where saving moves to) arrive in GĐ 5.
+/// The store's `CaptureFlow` decides when to capture (shutter, timer, AUTO countdown);
+/// this screen owns the camera, performs the capture (crop to the ratio, in memory) and
+/// presents the review screen, pausing the camera while it is up.
 struct CameraScreen: View {
     @Environment(CameraStore.self) private var store
     @Environment(\.locale) private var locale
@@ -29,9 +30,10 @@ struct CameraScreen: View {
 
             ShutterRow(
                 state: store.displayMatchState,
-                lastPhoto: store.lastPhoto,
-                onOpenGallery: nil,
-                onShutter: capture,
+                isCountingDown: store.isCountingDown,
+                lastPhoto: store.lastCapture?.image,
+                onOpenGallery: store.isCountingDown ? nil : { store.openGallery() },
+                onShutter: { store.shutterTapped() },
                 onFlip: { pipeline?.controller.flip() }
             )
 
@@ -52,11 +54,27 @@ struct CameraScreen: View {
                 .environment(store)
                 .environment(\.locale, locale)
         }
+        .fullScreenCover(isPresented: $store.isReviewOpen) {
+            if let photo = Binding($store.lastCapture) {
+                ReviewScreen(photo: photo, failure: initialSaveFailure) {
+                    store.isReviewOpen = false
+                }
+                .environment(\.locale, locale)
+            }
+        }
         .onAppear(perform: startCamera)
-        .onDisappear { pipeline?.stop() }
-        // The camera pauses while the guide is replayed full screen.
+        .onDisappear(perform: pauseCamera)
+        // The camera pauses while the guide is replayed or a photo is reviewed full screen.
         .onChange(of: store.isGuideReplayOpen) { _, isOpen in
-            if isOpen { pipeline?.stop() } else { startCamera() }
+            if isOpen { pauseCamera() } else { startCamera() }
+        }
+        .onChange(of: store.isReviewOpen) { _, isOpen in
+            if isOpen {
+                pauseCamera()
+            } else {
+                store.reviewClosed()
+                startCamera()
+            }
         }
         .onChange(of: store.zoom) { _, zoom in pipeline?.controller.setZoom(zoom) }
         .onChange(of: store.preferences.flash) { _, isOn in pipeline?.controller.setFlash(isOn) }
@@ -90,6 +108,17 @@ struct CameraScreen: View {
         }
         .animation(frameAnimation, value: guide)
         .animation(Motion.fade, value: match.state)
+        .overlay {
+            if let countdown = store.countdown {
+                CountdownOverlay(
+                    kind: countdown.kind,
+                    secondsLeft: store.countdownSecondsLeft,
+                    onCancel: { store.cancelCountdown() }
+                )
+                .transition(.opacity)
+            }
+        }
+        .animation(Motion.fade, value: store.isCountingDown)
         .overlay(alignment: .top) {
             StatusPill(
                 state: match.state,
@@ -148,6 +177,12 @@ struct CameraScreen: View {
         let pipeline = self.pipeline ?? makePipeline()
         self.pipeline = pipeline
         pipeline.start()
+        store.resumeCapture()
+    }
+
+    private func pauseCamera() {
+        pipeline?.stop()
+        store.pauseCapture()
     }
 
     private func makePipeline() -> CameraPipeline {
@@ -157,6 +192,10 @@ struct CameraScreen: View {
         pipeline.controller.onCapabilitiesChange = { store.apply($0) }
         pipeline.controller.setZoom(store.zoom)
         pipeline.controller.setFlash(store.preferences.flash)
+        store.onCapture = { [weak pipeline, weak store] in
+            guard let pipeline, let store else { return }
+            Self.capture(with: pipeline, store: store)
+        }
         #if DEBUG
         pipeline.setMeasuresPerformance(store.showsPerf)
         pipeline.onPerf = { store.perfStats = $0 }
@@ -164,31 +203,41 @@ struct CameraScreen: View {
         return pipeline
     }
 
-    /// GĐ 4 interim: capture → crop → save to Photos. GĐ 5 replaces this with
-    /// capture → review, saving only on "LƯU ẢNH".
-    private func capture() {
-        guard let pipeline else { return }
+    /// The `.capture` effect: take the photo, crop it to the ratio in memory and hand it
+    /// to the store, which opens the review. Nothing is saved here (D2).
+    private static func capture(with pipeline: CameraPipeline, store: CameraStore) {
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        let match = store.displayMatch
+        let mode = store.shotMode
         let ratio = store.aspectRatio
-        let store = store
         pipeline.controller.capturePhoto { image in
             guard let image else {
                 UINotificationFeedbackGenerator().notificationOccurred(.error)
+                store.captureFailed()
                 return
             }
-            Task {
+            Task { @MainActor in
                 let cropped = await Task.detached(priority: .userInitiated) {
                     PhotoSaver.crop(image, to: ratio)
                 }.value
-                store.lastPhoto = cropped
-                do {
-                    try await PhotoSaver.save(cropped)
-                    UINotificationFeedbackGenerator().notificationOccurred(.success)
-                } catch {
-                    UINotificationFeedbackGenerator().notificationOccurred(.error)
-                }
+                store.captured(CapturedPhoto(
+                    image: cropped,
+                    mode: mode,
+                    ratio: ratio,
+                    matchState: match.state,
+                    percent: match.percent
+                ))
             }
         }
+    }
+
+    /// `--save-error` opens the review with its dialog showing.
+    private var initialSaveFailure: SaveFailure? {
+        #if DEBUG
+        return store.debugSaveFailure
+        #else
+        return nil
+        #endif
     }
 }
 
