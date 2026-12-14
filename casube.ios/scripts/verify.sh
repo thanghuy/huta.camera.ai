@@ -3,6 +3,7 @@
 #
 #   casube.ios/scripts/verify.sh            # current checkout ("after")
 #   casube.ios/scripts/verify.sh --before   # also build `main` for "before" screenshots
+#   casube.ios/scripts/verify.sh --bench    # only the benchmarks → build/verify/bench.txt
 #
 # Output goes to casube.ios/build/verify/ (gitignored). Override the simulator with SIM=<udid>.
 set -euo pipefail
@@ -38,6 +39,20 @@ shoot() { # <app path> <file prefix> <extra launch args...>
 }
 
 APP_SUBPATH="Build/Products/Debug-iphonesimulator/CameraAI.app"
+BENCHMARKS=(FrameMatcherBenchmarks PreviewMappingBenchmarks FrameGuidanceBenchmarks PhotoCropBenchmarks PoseDetectorBenchmarks)
+
+if [ "${1:-}" = "--bench" ]; then
+    echo "== Benchmarks (docs/plan-new-flow-v2.md §2b)"
+    only=(); for b in "${BENCHMARKS[@]}"; do only+=("-only-testing:CameraAITests/$b"); done
+    build "$ROOT/casube.ios" "$OUT/dd-bench" test "${only[@]}"
+    {
+        echo "# $(date '+%Y-%m-%d %H:%M') · $(git -C "$ROOT" rev-parse --short HEAD) · simulator $SIM"
+        grep -E "\[bench\]|measured \[|skipped" "$OUT/dd-bench.log" || true
+    } > "$OUT/bench.txt"
+    grep -E "\[bench\]|skipped" "$OUT/bench.txt" || true
+    echo "Done. Full numbers in $OUT/bench.txt"
+    exit 0
+fi
 
 if [ "${1:-}" = "--before" ]; then
     echo "== Before (main)"
