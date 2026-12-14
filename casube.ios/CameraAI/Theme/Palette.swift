@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Layer 1 — RAW colors, named by hue + tone (50 = lightest … 970 = darkest).
-/// Values are exact hexes from `design-reference/Camera.AI - standalone.html`.
+/// Values are the exact hexes of the original HTML mockup (no longer in the repo).
 ///
 /// Views must NOT use `Palette` directly — use the semantic `AppColor` layer.
 /// To retheme, change which palette entry an `AppColor` role points to.

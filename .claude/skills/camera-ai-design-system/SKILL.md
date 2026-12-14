@@ -34,7 +34,7 @@ trong `CLAUDE.md` khi xong.
 ## Quyết định đã chốt
 
 1. **Gom về thang chung.** Giá trị lệch thang được làm tròn về bậc gần nhất; **cách đều
-   thì lấy bậc lớn hơn**. Chấp nhận lệch 1–2pt so với mockup HTML. Không tạo token chỉ để
+   thì lấy bậc lớn hơn**. Chấp nhận lệch 1–2pt so với mockup gốc. Không tạo token chỉ để
    giữ một con số lẻ. Kích thước component (`Sizes`) và màu giữ chính xác, không làm tròn.
 2. **Chuỗi dùng enum hằng số** (`L10n`), không dùng String Catalog (`.xcstrings`).
 3. Một bộ màu duy nhất (màn camera ép `.preferredColorScheme(.dark)`), chưa làm light/dark
@@ -140,5 +140,5 @@ còn trúng comment `///`). Code mới phải giữ nguyên mức này.
 
 ## Nguồn gốc giá trị
 
-Mọi token ban đầu lấy từ mockup `design-reference/Camera.AI - standalone.html`. Khi mockup
-và token mâu thuẫn sau khi đã gom thang, **token thắng** — mockup chỉ là tham khảo ban đầu.
+Mọi token ban đầu lấy từ một mockup HTML (đã xoá khỏi repo). Giờ **token trong `Theme/` là
+nguồn thiết kế duy nhất**. Muốn đổi giao diện thì sửa token, không còn mockup để đối chiếu.

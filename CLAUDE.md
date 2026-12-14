@@ -39,7 +39,7 @@ Resources/    Fonts
 CameraAITests/  XCTest: PoseMatcherTests (matcher + crop math)
 ```
 
-Thiết kế gốc: `design-reference/Camera.AI - standalone.html` (mockup HTML, nguồn của mọi token).
+Mockup HTML gốc đã bị xoá khỏi repo: **token trong `Theme/` là nguồn thiết kế duy nhất**.
 
 ## Phạm vi (đã chốt — đừng tự mở rộng)
 
