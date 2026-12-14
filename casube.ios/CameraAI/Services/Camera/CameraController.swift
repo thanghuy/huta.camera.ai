@@ -18,8 +18,14 @@ final class CameraController: NSObject {
     private var currentZoom: Zoom = .x1
     private var flashEnabled = false
     private var photoCompletion: ((UIImage?) -> Void)?
-    /// Read on the video queue for every frame, written on the session queue on flip.
-    private let isFront = OSAllocatedUnfairLock(initialState: false)
+    /// Which camera and how the phone is held: read on the video queue for every frame
+    /// and at capture; written on flip and when the phone turns.
+    private let lens = OSAllocatedUnfairLock(initialState: Lens())
+
+    private struct Lens {
+        var isFront = false
+        var orientation: DeviceOrientation = .portrait
+    }
 
     /// Called on the video queue with every frame.
     var onFrame: ((CameraFrame) -> Void)?
@@ -70,7 +76,7 @@ final class CameraController: NSObject {
               session.canAddInput(input) else { return }
         session.addInput(input)
         currentDevice = device
-        isFront.withLock { $0 = position == .front }
+        lens.withLock { $0.isFront = position == .front }
     }
 
     private func publishCapabilities() {
@@ -98,6 +104,12 @@ final class CameraController: NSObject {
 
     func setZoom(_ zoom: Zoom) {
         sessionQueue.async { self.applyZoom(zoom) }
+    }
+
+    /// How the phone is held: Vision reads the frames and the next photo is taken upright
+    /// for it.
+    func setOrientation(_ orientation: DeviceOrientation) {
+        lens.withLock { $0.orientation = orientation }
     }
 
     /// Fires the flash on the next capture (when the camera has one).
@@ -129,12 +141,16 @@ final class CameraController: NSObject {
     func capturePhoto(completion: @escaping (UIImage?) -> Void) {
         sessionQueue.async {
             // No camera (simulator) or a stopped session: AVFoundation would throw.
-            guard self.session.isRunning, self.photoOutput.connection(with: .video) != nil,
+            guard self.session.isRunning, let connection = self.photoOutput.connection(with: .video),
                   self.photoCompletion == nil else {
                 DispatchQueue.main.async { completion(nil) }
                 return
             }
             self.photoCompletion = completion
+            let angle = self.lens.withLock { $0.orientation }.captureRotationAngle
+            if connection.isVideoRotationAngleSupported(angle) {
+                connection.videoRotationAngle = angle
+            }
             let settings = AVCapturePhotoSettings()
             if self.flashEnabled, self.photoOutput.supportedFlashModes.contains(.on) {
                 settings.flashMode = .on
@@ -143,10 +159,16 @@ final class CameraController: NSObject {
         }
     }
 
-    /// Vision orientation for the current camera in the portrait UI. The front camera's
-    /// `.leftMirrored` already mirrors the buffer like the preview.
+    /// Vision orientation of the (sensor-native, landscape) frames, so detected bodies
+    /// come out upright as the user sees them. The front camera's mirrored orientations
+    /// already mirror the buffer like the preview.
     private var frameOrientation: CGImagePropertyOrientation {
-        isFront.withLock { $0 } ? .leftMirrored : .right
+        let lens = self.lens.withLock { $0 }
+        switch lens.orientation {
+        case .portrait: return lens.isFront ? .leftMirrored : .right
+        case .landscapeLeft: return lens.isFront ? .downMirrored : .up
+        case .landscapeRight: return lens.isFront ? .upMirrored : .down
+        }
     }
 
     private static func brightness(of sampleBuffer: CMSampleBuffer) -> Double? {

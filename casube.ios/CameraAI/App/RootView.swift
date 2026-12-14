@@ -124,6 +124,8 @@ struct RootView: View {
     ///   placeholder photo (and the save-error dialog)
     /// - `--lost`: the lost-subject sheet; `--people <n>`: the capture flow sees n people
     ///   (3+ in a single-person mode → the group toast after 1.5 s)
+    /// - `--landscape [left|right]`: the camera laid out sideways whatever the phone does
+    ///   (`left` by default: top of the phone on the left, as design 20)
     private func applyLaunchArguments() {
         let args = CommandLine.arguments
         func value(after flag: String) -> String? {
@@ -176,8 +178,12 @@ struct RootView: View {
             store.debugPersonCount = count
         }
         if lost { store.debugShowLost() }
+        if args.contains("--landscape") {
+            store.forcedOrientation = value(after: "--landscape") == "right" ? .landscapeRight : .landscapeLeft
+        }
         // These all live on the camera screen.
-        if countdown != nil || review != nil || saveFailure != nil || lost || store.debugPersonCount != nil {
+        if countdown != nil || review != nil || saveFailure != nil || lost || store.debugPersonCount != nil
+            || store.forcedOrientation != nil {
             forcedPhase = forcedPhase ?? .camera
         }
         if review != nil || saveFailure != nil {

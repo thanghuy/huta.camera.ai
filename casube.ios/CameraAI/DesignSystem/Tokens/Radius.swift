@@ -26,6 +26,9 @@ enum Radius {
     /// List rows, 58pt shot-mode thumbnails, status pill.
     static let row = xl
     static let modeThumbnail = xl
+    /// Landscape shot-mode list: thumbnail and selected row.
+    static let landscapeThumbnail = sm
+    static let landscapeModeRow = md
     static let statusPill = xl
     /// Center dialogs.
     static let dialog = xxl

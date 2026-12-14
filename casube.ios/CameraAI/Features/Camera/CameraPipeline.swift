@@ -17,8 +17,9 @@ final class CameraPipeline {
     private struct Config {
         var mode: ShotMode
         var ratio: AspectRatio
+        var isLandscape = false
         var measuresPerformance: Bool
-        /// Bumped when the mode or ratio changes: the smoother starts over.
+        /// Bumped when the mode, ratio or orientation changes: the smoother starts over.
         var generation = 0
     }
 
@@ -63,6 +64,17 @@ final class CameraPipeline {
         }
     }
 
+    /// The phone turned: Vision reads the frames the new way, and matching uses the
+    /// landscape (or portrait) guide frame and preview box.
+    func setOrientation(_ orientation: DeviceOrientation) {
+        controller.setOrientation(orientation)
+        config.withLock { config in
+            guard config.isLandscape != orientation.isLandscape else { return }
+            config.isLandscape = orientation.isLandscape
+            config.generation += 1
+        }
+    }
+
     func setMeasuresPerformance(_ enabled: Bool) {
         config.withLock { $0.measuresPerformance = enabled }
     }
@@ -81,7 +93,7 @@ final class CameraPipeline {
         let config = self.config.withLock { $0 }
         let now = CACurrentMediaTime()
         var output = lastOutput
-        // New mode / ratio, or a restart: start matching over and tell the UI so.
+        // New mode / ratio / orientation, or a restart: start matching over and tell the UI so.
         var startsOver = false
         if config.generation != generation {
             generation = config.generation
@@ -97,8 +109,9 @@ final class CameraPipeline {
         if let persons {
             let matchInterval = signposter.beginInterval("map+match")
             // The front camera's buffer is already mirrored by its Vision orientation.
-            let mapped = PreviewMapping(ratio: config.ratio).map(persons)
-            let raw = FrameMatcher.match(persons: mapped, mode: config.mode, frame: config.mode.guideFrame(for: config.ratio))
+            let mapped = PreviewMapping(ratio: config.ratio, isLandscape: config.isLandscape).map(persons)
+            let guide = config.mode.guideFrame(for: config.ratio, isLandscape: config.isLandscape)
+            let raw = FrameMatcher.match(persons: mapped, mode: config.mode, frame: guide)
             output.match = smoother.feed(raw, now: now)
             signposter.endInterval("map+match", matchInterval)
             if config.measuresPerformance {

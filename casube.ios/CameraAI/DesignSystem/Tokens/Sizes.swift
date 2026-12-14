@@ -45,6 +45,8 @@ enum Sizes {
         static let mode: CGFloat = 58
         /// Shot-mode list in onboarding.
         static let list: CGFloat = 52
+        /// Shot-mode list of the landscape camera.
+        static let landscape: CGFloat = 32
         /// Scale of unselected items in the shot-mode strip.
         static let unselectedScale: CGFloat = 0.88
     }

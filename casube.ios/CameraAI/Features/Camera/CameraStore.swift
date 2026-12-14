@@ -47,9 +47,26 @@ final class CameraStore {
 
     var zoom: Zoom = .x1
     var capabilities = CameraCapabilities()
+    /// Bumped each time the camera is configured or flipped: the preview's connection is
+    /// new and must be turned again.
+    private(set) var cameraRevision = 0
     var zoomOptions: [Zoom] {
         Zoom.options(isFrontCamera: capabilities.isFrontCamera, hasUltraWide: capabilities.hasUltraWide)
     }
+
+    // MARK: Orientation
+
+    /// How the phone is held (followed by `CameraScreen`). The app stays portrait; the
+    /// camera lays itself out sideways (D10).
+    var deviceOrientation: DeviceOrientation = .portrait
+    /// The orientation the camera lays out and matches for.
+    var orientation: DeviceOrientation {
+        #if DEBUG
+        if let forcedOrientation { return forcedOrientation }
+        #endif
+        return deviceOrientation
+    }
+    var isLandscape: Bool { orientation.isLandscape }
 
     // MARK: Guidance (written by `CameraPipeline`)
 
@@ -99,6 +116,8 @@ final class CameraStore {
     var debugSaveFailure: SaveFailure?
     /// `--people <n>`: the capture flow sees this many people (group suggestion, lost sheet).
     var debugPersonCount: Int?
+    /// `--landscape [left|right]`: the camera stays in this orientation whatever the phone does.
+    var forcedOrientation: DeviceOrientation?
     #endif
 
     // MARK: Derived — what every match-driven view reads
@@ -160,6 +179,7 @@ final class CameraStore {
     func apply(_ capabilities: CameraCapabilities) {
         self.capabilities = capabilities
         zoom = zoom.available(in: zoomOptions)
+        cameraRevision += 1
     }
 
     // MARK: Capture flow

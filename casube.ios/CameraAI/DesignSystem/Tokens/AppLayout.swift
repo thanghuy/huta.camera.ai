@@ -74,6 +74,34 @@ enum AppLayout {
         static let tipGap = Spacing.s10
     }
 
+    /// Camera held sideways (design 20, 844×390): tool column · preview · mode list ·
+    /// shutter column, between the safe-area insets.
+    enum CameraLandscape {
+        /// Flash / timer / "…" / AUTO column.
+        static let toolColumn: CGFloat = 56
+        /// Vertical list of shot modes.
+        static let modeColumn: CGFloat = 128
+        /// Flip · shutter · gallery column.
+        static let shutterColumn: CGFloat = 104
+        /// Gap between the tools; between mode rows.
+        static let toolGap = Spacing.s2
+        static let modeRowGap = Spacing.s2
+        /// Mode list side padding; mode row inner padding; thumbnail ↔ label.
+        static let modeColumnPadding = Spacing.s4
+        static let modeRowHorizontal = Spacing.s6
+        static let modeLabelGap = Spacing.s8
+        /// Between flip, shutter and gallery (design 26).
+        static let shutterGap = Spacing.s28
+        /// Preview box margin inside its area.
+        static let viewfinderPadding = Spacing.s4
+        /// Smallest margin at the screen ends when the safe area gives none.
+        static let minimumInset = Spacing.s20
+        /// "…" menu from the top of the screen.
+        static let menuTop = Spacing.s12
+        /// The "mất người" sheet stays as wide as the 16:9 preview box.
+        static let sheetMaxWidth: CGFloat = 480
+    }
+
     /// Countdown card in the middle of the preview.
     enum Countdown {
         /// Card padding: top and bottom / sides.
