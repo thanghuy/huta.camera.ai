@@ -28,6 +28,9 @@ enum Icon {
     static let arrowDown = "arrow.down"
     static let arrowLeft = "arrow.left"
     static let arrowRight = "arrow.right"
+    /// Close state when the subject should come closer / step back.
+    static let moveCloser = "arrow.up.left.and.arrow.down.right"
+    static let moveBack = "arrow.down.right.and.arrow.up.left"
 
     // MARK: Onboarding & permission
     static let camera = "camera"

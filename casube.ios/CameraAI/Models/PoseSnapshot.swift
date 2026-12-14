@@ -6,6 +6,8 @@ import CoreGraphics
 /// Body joints tracked by the matcher (subset shared by Vision's body-pose request).
 enum PoseJoint: String, CaseIterable {
     case nose, neck
+    case leftEye, rightEye
+    case leftEar, rightEar
     case leftShoulder, rightShoulder
     case leftElbow, rightElbow
     case leftWrist, rightWrist

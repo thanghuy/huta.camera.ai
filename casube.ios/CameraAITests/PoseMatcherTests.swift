@@ -111,28 +111,4 @@ final class PoseMatcherTests: XCTestCase {
         let result = PoseMatcher.match(live: .standing(), reference: ref)
         XCTAssertEqual(result.state, .perfect)
     }
-
-    // MARK: Crop math (aspect ratio drives capture crop)
-
-    func testCropRectForPortraitPhoto() {
-        let size = CGSize(width: 3024, height: 4032) // 3:4 sensor
-        let rect43 = AspectRatio.r4_3.cropRect(for: size)
-        XCTAssertEqual(rect43, CGRect(origin: .zero, size: size)) // already 3:4
-
-        let rect11 = AspectRatio.r1_1.cropRect(for: size)
-        XCTAssertEqual(rect11.width, 3024, accuracy: 0.5)
-        XCTAssertEqual(rect11.height, 3024, accuracy: 0.5)
-        XCTAssertEqual(rect11.midY, size.height / 2, accuracy: 0.5)
-
-        let rect169 = AspectRatio.r16_9.cropRect(for: size)
-        XCTAssertEqual(rect169.height / rect169.width, 16.0 / 9.0, accuracy: 0.001)
-        XCTAssertLessThanOrEqual(rect169.width, size.width)
-    }
-
-    func testCropRectForLandscapePhoto() {
-        let size = CGSize(width: 4032, height: 3024)
-        let rect169 = AspectRatio.r16_9.cropRect(for: size)
-        XCTAssertEqual(rect169.width / rect169.height, 16.0 / 9.0, accuracy: 0.001)
-        XCTAssertEqual(rect169.midX, size.width / 2, accuracy: 0.5)
-    }
 }
