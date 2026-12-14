@@ -85,6 +85,6 @@ struct SettingsSheet: View {
 
 #if DEBUG
 #Preview {
-    Color.black.sheet(isPresented: .constant(true)) { SettingsSheet() }
+    AppColor.Surface.viewfinder.sheet(isPresented: .constant(true)) { SettingsSheet() }
 }
 #endif

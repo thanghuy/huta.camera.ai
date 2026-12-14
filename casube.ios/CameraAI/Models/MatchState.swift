@@ -26,19 +26,19 @@ enum MatchState: String, CaseIterable, Identifiable {
         switch self {
         case .none:
             Config(color: AppColor.Match.none, light: AppColor.Match.noneLight, percent: 0,
-                   label: L10n.Match.notDetected, hint: L10n.Match.Hint.none,
+                   label: L10n.Match.notDetected, hint: L10n.Match.Hint.none.text,
                    arrows: .edges, dashedBorder: true)
         case .far:
             Config(color: AppColor.Match.far, light: AppColor.Match.farLight, percent: 35,
-                   label: L10n.Match.percent(35), hint: L10n.Match.Hint.far,
+                   label: L10n.Match.percent(35), hint: L10n.Match.Hint.far.text,
                    arrows: .edges, dashedBorder: false)
         case .close:
             Config(color: AppColor.Match.close, light: AppColor.Match.closeLight, percent: 78,
-                   label: L10n.Match.percent(78), hint: L10n.Match.Hint.close,
+                   label: L10n.Match.percent(78), hint: L10n.Match.Hint.close.text,
                    arrows: .side, dashedBorder: false)
         case .perfect:
             Config(color: AppColor.Match.perfect, light: AppColor.Match.perfectLight, percent: 97,
-                   label: L10n.Match.percent(97), hint: L10n.Match.Hint.perfect,
+                   label: L10n.Match.percent(97), hint: L10n.Match.Hint.perfect.text,
                    arrows: .none, dashedBorder: false)
         }
     }
