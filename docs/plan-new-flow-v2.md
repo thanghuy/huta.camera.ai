@@ -106,14 +106,14 @@ Không có Xcode trong container → mỗi giai đoạn kết thúc ở ✅ "ch�
 
 ---
 
-### GĐ 0 — Tài liệu & bộ nhớ ⬜
+### GĐ 0 — Tài liệu & bộ nhớ ✅
 
-- [ ] `CLAUDE.md`: phạm vi mới (D1, D2), luồng màn hình, 5 kiểu chụp, danh sách file thuần (quy tắc 4),
+- [x] `CLAUDE.md`: phạm vi mới (D1, D2), luồng màn hình, 5 kiểu chụp, danh sách file thuần (quy tắc 4),
       font Barlow, nhánh `feature/new-flow-vv2`, mục "Việc đang dở" trỏ về file plan này.
-- [ ] Skill `camera-ai-overview`: luồng màn, pipeline FrameMatcher, CaptureFlow, quyết định Q1–Q8/D1–D13,
+- [x] Skill `camera-ai-overview`: luồng màn, pipeline FrameMatcher, CaptureFlow, quyết định Q1–Q8/D1–D13,
       bỏ phần lỗ hổng đã được design giải quyết (badge % cố định, hint auto-capture, mũi tên luôn phải).
-- [ ] Skill `camera-ai-design-system`: thang mới (phụ lục B), theme dark-hc, Reduce Motion, bảng quy đổi token cũ → mới.
-- [ ] Skill `casube-ios-testing`: cờ DEBUG mới, danh sách screenshot mới, checklist máy thật mới.
+- [x] Skill `camera-ai-design-system`: thang mới (phụ lục B), theme dark-hc, Reduce Motion, bảng quy đổi token cũ → mới.
+- [x] Skill `casube-ios-testing`: cờ DEBUG mới, danh sách screenshot mới, checklist máy thật mới.
 - Commit: `Document new-flow v2 scope and plan`.
 
 ### GĐ 1 — Design tokens, font, L10n ⬜

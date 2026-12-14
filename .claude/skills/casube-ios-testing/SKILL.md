@@ -34,12 +34,36 @@ DD=/tmp/cameraai-dd-$$   # or a scratchpad path
 
 ## One-shot verification script
 
-`casube.ios/scripts/verify.sh` does build + unit tests + simulator screenshots in one go
-(onboarding, and the camera in all four match states via the DEBUG launch argument
-`--match-state <none|far|close|perfect>`). Add `--before` to also build `origin/main` in a
-temporary worktree and capture "before" shots for comparison. Output (screenshots + build
-logs) lands in `casube.ios/build/verify/` (gitignored). Prefer this; the manual steps
-below are for one-off checks and troubleshooting.
+`casube.ios/scripts/verify.sh` does build + unit tests + simulator screenshots in one go.
+Add `--before` to also build `origin/main` in a temporary worktree and capture "before" shots
+for comparison. Output (screenshots + build logs) lands in `casube.ios/build/verify/`
+(gitignored). Prefer this; the manual steps below are for one-off checks and troubleshooting.
+
+The app is being rebuilt to design v2 (`docs/plan-new-flow-v2.md`). Until phase 8 of that plan
+updates it, `verify.sh` still shoots the v1 screens (onboarding + camera in four match states).
+Phase 8 extends it to the v2 screen list in section 3 of the plan.
+
+### DEBUG launch arguments
+
+Parsed in `App/RootView.swift` (DEBUG builds only). Each is added in the plan phase that
+builds the screen — check `RootView` for what exists right now.
+
+| Argument | Effect | Phase |
+|---|---|---|
+| `--camera` | v1: skip onboarding. v2: alias for `--phase camera` | v1 |
+| `--phase onboarding\|permission\|denied\|camera` | Force the root phase | 3 |
+| `--onboarding-page 1\|2\|3` | Open onboarding on that page | 3 |
+| `--match-state none\|far\|close\|perfect\|lowlight` | Override the displayed match state | v1 (+lowlight in 2) |
+| `--mode fullBody\|halfBody\|closeUp\|couple\|group`, `--ratio 4:3\|16:9\|1:1` | Shot mode / aspect ratio | 4 |
+| `--menu more\|ratio`, `--grid` | Open a top-bar menu / show the grid | 4 |
+| `--countdown auto\|timer` | Show the countdown overlay | 5 |
+| `--review unsaved\|saved`, `--save-error storage\|auth` | Open Review with a placeholder photo / error dialog | 5 |
+| `--lost`, `--people <n>` | Lost-subject sheet / fake person count (group suggestion) | 6 |
+| `--landscape` | Force the landscape camera layout | 7 |
+
+Language and accessibility on the simulator: launch with `-AppleLanguages "(en)"` for English;
+toggle Increase Contrast / Reduce Motion with
+`xcrun simctl ui $SIM increase_contrast enabled` and Settings, or via Xcode's Environment Overrides.
 
 ## Build and unit tests
 
@@ -56,7 +80,7 @@ DEST='id=<simulator-udid>'          # e.g. an iPhone 17 Pro entry
 xcodebuild -scheme CameraAI -destination "$DEST" -derivedDataPath "$DD" build 2>&1 \
   | grep -E "error|warning: |BUILD" | head -30
 
-# Unit tests (PoseMatcherTests — matcher states/invariance + AspectRatio crop math):
+# Unit tests (all pure-logic tests + AppLanguageTests):
 xcodebuild -scheme CameraAI -destination "$DEST" -derivedDataPath "$DD" test 2>&1 \
   | grep -E "Test Case|Test Suite|error|failed|TEST" | tail -40
 ```
@@ -70,12 +94,17 @@ is normal noise.
 - Tests live in `casube.ios/CameraAITests/` and use XCTest with
   `@testable import CameraAI`. New `.swift` files there are picked up
   automatically (filesystem-synchronized groups — never edit the pbxproj).
-- The prime test surface is pure logic: `PoseMatcher`, `PoseSnapshot`,
-  `AspectRatio.cropRect`, `MatchState` config. Keep `Services/PoseDetection/PoseMatcher.swift` and `Models/PoseSnapshot.swift` free
-  of UIKit/Vision imports so this stays device-independent.
-- Follow the existing style in `PoseMatcherTests.swift`: descriptive
-  `testXxx` names, `XCTAssertEqual(_:accuracy:)` for floating point, small
-  helpers for building/transforming `PoseSnapshot`s.
+- The prime test surface is the PURE files listed in rule 4 of `CLAUDE.md`
+  (`FrameMatcher`, `PreviewMapping`, `MatchSmoother`, `LightMeter`, `CaptureFlow`,
+  `AppPhase`, `SaveErrorClassifier`, `ShotMode`/`GuideFrame`, `AspectRatio.cropRect`,
+  `PoseSnapshot`). Keep them free of UIKit/AVFoundation/Vision/SwiftUI imports so tests stay
+  device-independent. Every pure file gets its own `<Type>Tests.swift`.
+- Time-based logic (`CaptureFlow`, `MatchSmoother`, `LightMeter`) takes `now` as a
+  parameter: drive it with a fixed start `Date` plus offsets, never `sleep` in tests.
+- Style: descriptive `testXxx` names, `XCTAssertEqual(_:accuracy:)` for floating point,
+  small helpers for building `PoseSnapshot`s (e.g. a standing person placed at a given box).
+- Until phase 8, the v1 `PoseMatcherTests.swift` still exists; don't extend it — its crop
+  tests move to `AspectRatioCropTests` and the rest is deleted with `PoseMatcher`.
 - Camera/Vision/UI behavior is NOT unit-testable here (no camera on
   simulators; no XCUITest target). Verify those via the smoke test + device
   checklist below instead of forcing brittle tests.
@@ -96,28 +125,36 @@ sleep 3
 xcrun simctl io $SIM screenshot /path/to/shot.png
 ```
 
-Then **Read the screenshot** and check it against the design (the tokens in
-`DesignSystem/Tokens/` and the camera-ai-design-system / camera-ai-overview skills; the HTML
-mockup is no longer in the repo). Launch without `--camera` for the onboarding screen. Relaunch
+Then **Read the screenshot** and check it against the design: the matching artboard
+described in `docs/plan-new-flow-v2.md` (appendices A–C) and the tokens in
+`DesignSystem/Tokens/`. Launch without `--camera` for the onboarding screen. Relaunch
 between screens with `xcrun simctl terminate $SIM com.casube.cameraai` first.
 
 Expected simulator quirks (not bugs):
-- No camera hardware → preview is dark and match state stays "Không nhận diện".
+- No camera hardware → preview is dark and match state stays `none` ("Chưa thấy bạn")
+  unless forced with `--match-state`.
 - The DEBUG-only dev switch strip (bottom) lets states be eyeballed on device;
   simctl can't tap, so on the simulator pass `--match-state <state>` at launch instead.
 
 ## What can only be verified on a real device
 
 Give the user a concrete checklist instead of guessing — camera + Vision never
-run on the simulator. Baseline checklist (trim to what changed):
+run on the simulator. The full v2 checklist is section 3 of `docs/plan-new-flow-v2.md`;
+trim it to what changed. Core items:
 
-1. Onboarding hiển thị đúng; "Bắt đầu" đẩy sang camera; prompt quyền camera đúng ngôn ngữ; đổi ngôn ngữ trong Cài đặt → chữ đổi ngay.
-2. Preview live đúng theo từng tỉ lệ 4:3/16:9/1:1; tỉ lệ persist sau relaunch.
-3. Zoom chips (0.5x cần máy có ultra-wide), flip camera hoạt động.
-4. Chụp → ảnh crop đúng tỉ lệ trong Photos + haptic + toast "Đã lưu".
-5. Thư viện dáng: lọc danh mục, chọn dáng highlight và đóng sheet.
-6. Đứng vào/ra khung: match state none→far→close→perfect, mọi thành phần màu
-   (viền, brackets, badge, mũi tên, hint, vòng shutter) đồng bộ.
+1. First launch: 3 onboarding pages → permission → allow → camera. Deny → denied screen →
+   "Mở Cài đặt" → enable → returning to the app lands on the camera.
+2. Each shot mode × each ratio: guide frame in the right place, animates on change; far → red +
+   4 arrows; off-centre → white + arrow pointing the right way; matched → green, ✓, glow.
+3. AUTO on: match → 3s countdown → capture → Review. Moving away mid-countdown cancels;
+   "HUỶ" doesn't restart until the match is lost and regained. AUTO off: tap to capture.
+   Timer 3s/10s.
+4. Review: "Lưu ảnh" → photo in Photos, cropped to the ratio; share sheet works; "Chụp lại" saves nothing.
+5. Couple (2 people) / group (≥ 3) score; 3 people in another mode → group suggestion.
+6. Dark room → low-light state; flash works on the back camera; front camera hides flash and 0.5.
+7. Nobody in frame for 10s → lost sheet. Voice guidance speaks in the selected language.
+8. Rotate to landscape → landscape layout; landscape photos saved upright.
+9. English, Increase Contrast, Reduce Motion, large Dynamic Type don't break layouts.
 
 The user runs from Xcode (needs their signing team; `DEVELOPMENT_TEAM` is
 deliberately unset).
