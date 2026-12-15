@@ -1,59 +1,98 @@
 import SwiftUI
 
-/// A scrolling list of options that snaps the selected one to the middle, like the
-/// mode dial of the system camera. The selection changes only once scrolling has fully
-/// stopped (`ModeCarouselPolicy`), so flicking past several options does not apply each.
-/// Tapping an option scrolls it to the middle and selects it.
+/// A scrolling list of options that snaps one to the middle, like the mode dial of the system
+/// camera. Items may be as long as their content. Two things are tracked separately:
 ///
-/// Used by `ModeStrip` (horizontal, upright) and `ModeList` (vertical, sideways), which
-/// only say how one item looks.
+/// - the item nearest to the middle **while scrolling** (`highlighted`): it is drawn as
+///   selected at once and ticks the haptic as it passes, but nothing else reacts;
+/// - the `selection`, which changes only once scrolling has fully stopped
+///   (`ModeCarouselPolicy`), so flicking past several options does not apply each of them.
+///
+/// Which item is in the middle comes from the items' measured extents and the scroll
+/// position (`ModeCarouselGeometry`), never from an id read back from the scroll view, so it
+/// always has an answer. Tapping an item selects it right away and scrolls it to the middle.
+///
+/// Used by `ModeStrip` (horizontal, upright) and `ModeList` (vertical, sideways), which only
+/// say how one item looks.
 struct ModeCarousel<Value: Hashable, Item: View>: View {
+    typealias Span = ModeCarouselGeometry.Span
+
     let axis: Axis
     let values: [Value]
-    /// Width (horizontal) or height (vertical) of one item.
-    let itemLength: CGFloat
     var spacing: CGFloat = 0
     @Binding var selection: Value
     var isLocked = false
     @ViewBuilder let item: (Value, _ isSelected: Bool) -> Item
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// The item at the middle of the viewport, tracked while scrolling.
-    @State private var centered: Value?
-    @State private var isScrolling = false
+    /// Each item's extent in the scrolled content, once measured.
+    @State private var spans: [Value: Span] = [:]
+    /// Length of the visible part along the axis.
     @State private var viewport: CGFloat = 0
+    /// The item nearest to the middle while the user scrolls; nil otherwise.
+    @State private var highlighted: Value?
+    @State private var isScrolling = false
+    /// An item we are scrolling to ourselves (tap, revert): the highlight stays off the
+    /// items passed on the way.
+    @State private var target: Value?
+    /// The middle of the visible part, kept outside the view state: it changes every frame.
+    @State private var visible = VisibleMiddle()
+    /// The first centering is done; until then the strip is hidden so it doesn't jump.
+    @State private var isPlaced = false
+    @State private var position = ScrollPosition()
+
+    private var horizontal: Bool { axis == .horizontal }
+    /// What is drawn as selected.
+    private var shown: Value { highlighted ?? selection }
 
     var body: some View {
-        ScrollView(axis == .horizontal ? .horizontal : .vertical) {
+        ScrollView(horizontal ? .horizontal : .vertical) {
             stack
-                .scrollTargetLayout()
+                .padding(horizontal ? .leading : .top, padding.leading)
+                .padding(horizontal ? .trailing : .bottom, padding.trailing)
+                .coordinateSpace(Space.content)
         }
         .scrollIndicators(.hidden)
-        .scrollTargetBehavior(.viewAligned)
-        .scrollPosition(id: $centered, anchor: .center)
-        .contentMargins(
-            axis == .horizontal ? .horizontal : .vertical,
-            ModeCarouselPolicy.edgeInset(viewport: viewport, item: itemLength),
-            for: .scrollContent
-        )
+        .scrollTargetBehavior(ModeCarouselSnap(axis: axis, spans: orderedSpans ?? []))
+        .scrollPosition($position)
         .scrollDisabled(isLocked)
-        .onGeometryChange(for: CGFloat.self) { proxy in
-            axis == .horizontal ? proxy.size.width : proxy.size.height
+        .opacity(isPlaced ? 1 : 0)
+        .onGeometryChange(for: CGFloat.self) { [isHorizontal = horizontal] proxy in
+            isHorizontal ? proxy.size.width : proxy.size.height
         } action: { length in
             viewport = length
         }
-        .onScrollPhaseChange { _, phase in
-            isScrolling = phase != .idle
-            if phase == .idle { settle() }
+        .onScrollGeometryChange(for: CGRect.self) { geometry in
+            geometry.visibleRect
+        } action: { _, rect in
+            visible.value = middle(of: rect)
+            follow()
         }
-        .onAppear { centered = selection }
+        .onScrollPhaseChange { _, phase, context in
+            isScrolling = phase != .idle
+            switch phase {
+            case .idle: settle(atMiddle: middle(of: context.geometry.visibleRect))
+            case .tracking, .interacting: target = nil // the user took over
+            default: break
+            }
+        }
+        // Measured, or the viewport changed (first layout, rotation): put the selection back in the middle.
+        .onChange(of: Layout(viewport: viewport, spans: orderedSpans)) { _, layout in
+            guard layout.spans != nil, !isScrolling else { return }
+            scroll(to: selection, animated: false)
+            isPlaced = true
+        }
         // Changed elsewhere (group toast, restored mode, the other orientation): follow it.
         .onChange(of: selection) { _, value in
-            guard centered != value else { return }
-            scroll(to: value)
+            highlighted = nil
+            guard centeredValue(atMiddle: visible.value) != value else { return }
+            scroll(to: value, animated: true)
         }
-        .onChange(of: isLocked) { _, _ in settle() }
-        .sensoryFeedback(.selection, trigger: selection)
+        .onChange(of: isLocked) { _, _ in
+            highlighted = nil
+            scroll(to: selection, animated: true)
+        }
+        .sensoryFeedback(.selection, trigger: shown)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(L10n.Camera.A11y.shotModes))
         .accessibilityHint(Text(L10n.Camera.A11y.shotModesHint))
@@ -61,48 +100,84 @@ struct ModeCarousel<Value: Hashable, Item: View>: View {
 
     @ViewBuilder
     private var stack: some View {
-        switch axis {
-        case .horizontal:
+        if horizontal {
             HStack(spacing: spacing) { items }
-        case .vertical:
+        } else {
             VStack(spacing: spacing) { items }
         }
     }
 
     private var items: some View {
         ForEach(values, id: \.self) { value in
-            let isSelected = value == selection
             Button {
-                scroll(to: value)
-                // A jump without animation may not report a scroll phase: settle now too.
-                settle(centeredOn: value)
+                choose(value)
             } label: {
-                item(value, isSelected)
-                    .frame(
-                        width: axis == .horizontal ? itemLength : nil,
-                        height: axis == .vertical ? itemLength : nil
-                    )
+                item(value, value == shown)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
-            .disabled(isLocked && !isSelected)
-            .accessibilityAddTraits(isSelected ? .isSelected : [])
-            .id(value)
+            .buttonStyle(RestingButtonStyle())
+            .disabled(isLocked && value != selection)
+            .accessibilityAddTraits(value == selection ? .isSelected : [])
+            .onGeometryChange(for: Span.self) { [isHorizontal = horizontal] proxy in
+                let frame = proxy.frame(in: Space.content)
+                return isHorizontal
+                    ? Span(start: frame.minX, length: frame.width)
+                    : Span(start: frame.minY, length: frame.height)
+            } action: { span in
+                spans[value] = span
+            }
         }
     }
 
-    private func scroll(to value: Value) {
-        withAnimation(Motion.resolve(Motion.mode, reduceMotion: reduceMotion)) {
-            centered = value
-        }
+    // MARK: Geometry
+
+    /// Every item's extent in order, or nil until all of them are measured.
+    private var orderedSpans: [Span]? {
+        let ordered = values.compactMap { spans[$0] }
+        return ordered.count == values.count && !ordered.isEmpty ? ordered : nil
     }
 
-    /// Scrolling stopped: select the middle item, or go back to the selection.
-    private func settle(centeredOn value: Value? = nil) {
+    /// Space before the first and after the last item so either can sit in the middle.
+    private var padding: (leading: CGFloat, trailing: CGFloat) {
+        guard let spans = orderedSpans, let first = spans.first, let last = spans.last else { return (0, 0) }
+        return ModeCarouselGeometry.edgePadding(viewport: viewport, first: first.length, last: last.length)
+    }
+
+    private func middle(of rect: CGRect) -> CGFloat {
+        horizontal ? rect.midX : rect.midY
+    }
+
+    private func centeredValue(atMiddle point: CGFloat) -> Value? {
+        guard let ordered = orderedSpans,
+              let index = ModeCarouselGeometry.nearestIndex(to: point, in: ordered) else { return nil }
+        return values[index]
+    }
+
+    // MARK: Events
+
+    /// The user is scrolling: the item in the middle looks selected.
+    private func follow() {
+        guard isScrolling, target == nil, !isLocked else { return }
+        let value = centeredValue(atMiddle: visible.value)
+        if highlighted != value { highlighted = value }
+    }
+
+    /// A tap: select now and bring the item to the middle.
+    private func choose(_ value: Value) {
+        guard !isLocked || value == selection else { return }
+        highlighted = nil
+        selection = value
+        scroll(to: value, animated: true)
+    }
+
+    /// Scrolling stopped: select the item in the middle, or go back to the selection.
+    private func settle(atMiddle point: CGFloat) {
+        target = nil
+        highlighted = nil
         switch ModeCarouselPolicy.outcome(
             selected: selection,
-            centered: value ?? centered,
-            isScrolling: value == nil && isScrolling,
+            centered: centeredValue(atMiddle: point),
+            isScrolling: false,
             isLocked: isLocked
         ) {
         case .none:
@@ -110,16 +185,52 @@ struct ModeCarousel<Value: Hashable, Item: View>: View {
         case .select(let picked):
             selection = picked
         case .revert(to: let kept):
-            scroll(to: kept)
+            scroll(to: kept, animated: true)
+        }
+    }
+
+    private func scroll(to value: Value, animated: Bool) {
+        guard let span = spans[value], viewport > 0 else { return }
+        let origin = ModeCarouselGeometry.origin(centering: span, viewport: viewport)
+        let move = { if horizontal { position.scrollTo(x: origin) } else { position.scrollTo(y: origin) } }
+        if animated, isPlaced {
+            target = value
+            withAnimation(Motion.resolve(Motion.mode, reduceMotion: reduceMotion), move)
+        } else {
+            move() // a jump may not report a scroll phase, so there is nothing to clear later
+        }
+    }
+
+    // MARK: Helpers
+
+    private enum Space {
+        static let content = NamedCoordinateSpace.named("ModeCarouselContent")
+    }
+
+    /// What decides where the selection has to be scrolled to.
+    private struct Layout: Equatable {
+        var viewport: CGFloat
+        var spans: [Span]?
+    }
+
+    /// A box that can change without redrawing the carousel.
+    private final class VisibleMiddle {
+        var value: CGFloat = 0
+    }
+
+    /// No pressed look: the item under a finger that is about to scroll must not light up.
+    private struct RestingButtonStyle: ButtonStyle {
+        func makeBody(configuration: Configuration) -> some View {
+            configuration.label
         }
     }
 }
 
 #if DEBUG
-#Preview("20 items") {
+#Preview("Chips of different lengths") {
     @Previewable @State var selection = 3
-    ModeCarousel(axis: .horizontal, values: Array(0..<20), itemLength: AppLayout.Camera.modeItemWidth, selection: $selection) { value, isSelected in
-        Text(verbatim: "\(value)")
+    ModeCarousel(axis: .horizontal, values: Array(0..<20), spacing: Spacing.s8, selection: $selection) { value, isSelected in
+        Text(verbatim: String(repeating: "A", count: 2 + value % 5))
             .textStyle(.control)
             .foregroundStyle(isSelected ? AppColor.Accent.base : AppColor.Text.primary)
             .frame(height: Sizes.touchTarget)
