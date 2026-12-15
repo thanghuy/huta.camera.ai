@@ -1,63 +1,81 @@
 import SwiftUI
 
+/// The fixed look of one match state: one value per state, all fields side by side.
+struct MatchStateStyle {
+    /// Guide frame, status-pill icon, arrows.
+    let color: Color
+    /// Highlight in the shutter ring's conic sweep.
+    let lightColor: Color
+    /// Status-pill label ("Gần rồi").
+    let label: LocalizedStringKey
+    /// Whether the status pill shows the match percent.
+    let showsPercent: Bool
+    /// Status-pill icon; nil when it depends on the direction (`close` shows an arrow).
+    let icon: String?
+    /// Guide frame outline width.
+    let frameLineWidth: CGFloat
+    /// Dashed outline while nobody is detected.
+    let isFrameDashed: Bool
+    /// Green glow ring around the matched frame.
+    let hasFrameGlow: Bool
+}
+
 /// Everything a view needs to draw a match state. The ONLY place that maps a
 /// `MatchState` to colors, icons and copy — views never pick these themselves.
 extension MatchState {
-    /// Guide frame, status-pill icon, arrows.
-    var color: Color {
+    /// The one place that says how each state looks. The `switch` is exhaustive, so a new
+    /// state does not compile until it has its row.
+    var style: MatchStateStyle {
         switch self {
-        case .none: AppColor.Match.none
-        case .far: AppColor.Match.far
-        case .close: AppColor.Match.close
-        case .perfect: AppColor.Match.perfect
-        case .lowlight: AppColor.Warning.lowlight
+        case .none:
+            MatchStateStyle(
+                color: AppColor.Match.none, lightColor: AppColor.Match.noneLight, label: L10n.Match.Label.none,
+                showsPercent: false, icon: Icon.matchNone,
+                frameLineWidth: Sizes.Stroke.regular, isFrameDashed: true, hasFrameGlow: false
+            )
+        case .far:
+            MatchStateStyle(
+                color: AppColor.Match.far, lightColor: AppColor.Match.farLight, label: L10n.Match.Label.far,
+                showsPercent: true, icon: Icon.matchFar,
+                frameLineWidth: Sizes.Stroke.regular, isFrameDashed: false, hasFrameGlow: false
+            )
+        case .close:
+            MatchStateStyle(
+                color: AppColor.Match.close, lightColor: AppColor.Match.closeLight, label: L10n.Match.Label.close,
+                showsPercent: true, icon: nil,
+                frameLineWidth: Sizes.Stroke.regular, isFrameDashed: false, hasFrameGlow: false
+            )
+        case .perfect:
+            MatchStateStyle(
+                color: AppColor.Match.perfect, lightColor: AppColor.Match.perfectLight, label: L10n.Match.Label.perfect,
+                showsPercent: true, icon: Icon.matchPerfect,
+                frameLineWidth: Sizes.Stroke.matched, isFrameDashed: false, hasFrameGlow: true
+            )
+        case .lowlight:
+            MatchStateStyle(
+                color: AppColor.Warning.lowlight, lightColor: AppColor.Warning.lowlightLight, label: L10n.Match.Label.lowlight,
+                showsPercent: false, icon: Icon.lowLight,
+                frameLineWidth: Sizes.Stroke.regular, isFrameDashed: false, hasFrameGlow: false
+            )
         }
     }
 
-    /// Highlight in the shutter ring's conic sweep.
-    var lightColor: Color {
-        switch self {
-        case .none: AppColor.Match.noneLight
-        case .far: AppColor.Match.farLight
-        case .close: AppColor.Match.closeLight
-        case .perfect: AppColor.Match.perfectLight
-        case .lowlight: AppColor.Warning.lowlightLight
-        }
-    }
+    var color: Color { style.color }
+    var lightColor: Color { style.lightColor }
+    var label: LocalizedStringKey { style.label }
+    var showsPercent: Bool { style.showsPercent }
+    var frameLineWidth: CGFloat { style.frameLineWidth }
+    var isFrameDashed: Bool { style.isFrameDashed }
+    var hasFrameGlow: Bool { style.hasFrameGlow }
 
     /// Status-pill label color: the state color, except white while nobody is seen.
     var labelColor: Color {
         self == .none ? AppColor.Text.primary : color
     }
 
-    /// Status-pill label ("Gần rồi").
-    var label: LocalizedStringKey {
-        switch self {
-        case .none: L10n.Match.Label.none
-        case .far: L10n.Match.Label.far
-        case .close: L10n.Match.Label.close
-        case .perfect: L10n.Match.Label.perfect
-        case .lowlight: L10n.Match.Label.lowlight
-        }
-    }
-
-    /// Whether the status pill shows the match percent.
-    var showsPercent: Bool {
-        switch self {
-        case .far, .close, .perfect: true
-        case .none, .lowlight: false
-        }
-    }
-
     /// Status-pill icon. `direction` picks the arrow for `close`.
     func icon(direction: MoveDirection?) -> String {
-        switch self {
-        case .none: Icon.matchNone
-        case .far: Icon.matchFar
-        case .perfect: Icon.matchPerfect
-        case .lowlight: Icon.lowLight
-        case .close: Self.icon(for: direction ?? .closer)
-        }
+        style.icon ?? Self.icon(for: direction ?? .closer)
     }
 
     /// What to do next — shown in the pill and spoken by voice guidance.
@@ -90,13 +108,6 @@ extension MatchState {
             }
         }
     }
-
-    /// Guide frame outline width.
-    var frameLineWidth: CGFloat { self == .perfect ? Sizes.Stroke.matched : Sizes.Stroke.regular }
-    /// Dashed outline while nobody is detected.
-    var isFrameDashed: Bool { self == .none }
-    /// Green glow ring around the matched frame.
-    var hasFrameGlow: Bool { self == .perfect }
 
     private static func icon(for direction: MoveDirection) -> String {
         switch direction {

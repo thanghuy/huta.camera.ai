@@ -37,4 +37,61 @@ final class AppLanguageTests: XCTestCase {
         XCTAssertEqual(AppLanguage.vi.locale.language.languageCode?.identifier, "vi")
         XCTAssertEqual(AppLanguage.en.locale.language.languageCode?.identifier, "en")
     }
+
+    // MARK: Table-driven
+
+    func testEveryConcreteLanguageHasACompleteRow() {
+        XCTAssertEqual(AppLanguage.concrete, [.vi, .en])
+        for language in AppLanguage.concrete {
+            XCTAssertFalse(language.info.code.isEmpty, "\(language)")
+            XCTAssertFalse(language.nativeName.isEmpty, "\(language)")
+            XCTAssertTrue(language.speechVoice.contains("-"), "\(language) is a BCP 47 tag")
+            XCTAssertEqual(language.languageCode, language.info.code)
+        }
+    }
+
+    func testCodesAndNamesAreUnique() {
+        let rows = AppLanguage.concrete.map(\.info)
+        XCTAssertEqual(Set(rows.map(\.code)).count, rows.count)
+        XCTAssertEqual(Set(rows.map(\.nativeName)).count, rows.count)
+    }
+
+    func testEachLanguageIsWrittenInItself() {
+        XCTAssertEqual(AppLanguage.vi.nativeName, "Tiếng Việt")
+        XCTAssertEqual(AppLanguage.en.nativeName, "English")
+        XCTAssertEqual(AppLanguage.system.nativeName, "")
+    }
+
+    func testSpeechVoiceFollowsTheLanguage() {
+        XCTAssertEqual(AppLanguage.vi.speechVoice, "vi-VN")
+        XCTAssertEqual(AppLanguage.en.speechVoice, "en-US")
+    }
+
+    func testEveryConcreteLanguageRoundTripsThroughTheBundleOverride() {
+        for language in AppLanguage.concrete {
+            language.applyToBundle(defaults: defaults)
+            XCTAssertEqual(AppLanguage.systemResolved(defaults: defaults), language, "\(language)")
+        }
+    }
+
+    func testSystemRemovesTheOverrideAndTakesTheDevicesRow() {
+        AppLanguage.en.applyToBundle(defaults: defaults)
+        AppLanguage.system.applyToBundle(defaults: defaults)
+        XCTAssertNil(defaults.stringArray(forKey: "AppleLanguages"))
+
+        defaults.set(["en-GB"], forKey: "AppleLanguages")
+        XCTAssertEqual(AppLanguage.system.info, AppLanguage.en.info)
+        XCTAssertEqual(AppLanguage.system.languageCode, "en")
+    }
+
+    func testUnsupportedDeviceLanguageFallsBackToTheSource() {
+        defaults.set(["th-TH"], forKey: "AppleLanguages")
+        XCTAssertEqual(AppLanguage.systemResolved(defaults: defaults), AppLanguage.fallback)
+    }
+
+    func testSavedChoiceDefaultsToSystem() {
+        XCTAssertEqual(AppLanguage.saved(defaults: defaults), .system)
+        defaults.set("en", forKey: AppLanguage.storageKey)
+        XCTAssertEqual(AppLanguage.saved(defaults: defaults), .en)
+    }
 }

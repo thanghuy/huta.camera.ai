@@ -93,6 +93,8 @@ final class CameraStore {
     /// The last photo of this session: gallery thumbnail, review screen (Q6).
     var lastCapture: CapturedPhoto?
     var isReviewOpen = false
+    /// The shot-mode carousel may not change the mode (a photo is being taken or reviewed).
+    private(set) var isModeLocked = false
 
     /// Performs the `.capture` effect; set by the screen that owns the camera.
     @ObservationIgnored var onCapture: (() -> Void)?
@@ -291,6 +293,8 @@ final class CameraStore {
         for effect in flow.handle(event) {
             perform(effect)
         }
+        let isLocked = ModeCarouselPolicy.isLocked(flow.phase)
+        if isModeLocked != isLocked { isModeLocked = isLocked }
     }
 
     private func perform(_ effect: CaptureFlow.Effect) {

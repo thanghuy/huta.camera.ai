@@ -215,6 +215,8 @@ enum L10n {
             /// e.g. "Thu phóng 0.5 lần".
             static func zoomLevel(_ factor: String) -> LocalizedStringKey { "Thu phóng \(factor) lần" }
             static let shotModes: LocalizedStringKey = "Chế độ chụp"
+            /// VoiceOver hint of the scrolling shot-mode strip / list.
+            static let shotModesHint: LocalizedStringKey = "Vuốt để đổi kiểu chụp"
             static let gallery: LocalizedStringKey = "Thư viện ảnh"
             static let flip: LocalizedStringKey = "Đổi camera"
             static let shutter: LocalizedStringKey = "Chụp ảnh"
@@ -269,8 +271,5 @@ enum L10n {
         static let languageSection: LocalizedStringKey = "NGÔN NGỮ"
         static let followSystem: LocalizedStringKey = "Theo hệ thống"
         static let restartNote: LocalizedStringKey = "Lời nhắc quyền của iOS (camera, ảnh) sẽ đổi ngôn ngữ sau khi mở lại ứng dụng."
-        /// Language names are written in their own language and never translated.
-        static let vietnamese = "Tiếng Việt"
-        static let english = "English"
     }
 }

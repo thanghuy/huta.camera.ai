@@ -1079,6 +1079,16 @@
           }
         }
       }
+    },
+    "Vuốt để đổi kiểu chụp": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe to change the shot type"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

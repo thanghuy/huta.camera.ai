@@ -28,7 +28,7 @@ struct CameraLandscapeLayout<Preview: View>: View {
                 preview
             }
 
-            ModeList(selection: $store.shotMode)
+            ModeList(selection: $store.shotMode, isLocked: store.isModeLocked)
                 .frame(width: AppLayout.CameraLandscape.modeColumn)
 
             ShutterRow(
