@@ -51,6 +51,8 @@ struct CameraScreen: View {
                 .environment(\.locale, locale)
             }
         }
+        .sensoryFeedback(.impact(weight: .medium), trigger: store.captureCount)
+        .sensoryFeedback(.error, trigger: store.captureFailureCount)
         .onAppear(perform: startCamera)
         .onDisappear(perform: pauseCamera)
         .task { await followDeviceOrientation() }
@@ -339,13 +341,11 @@ struct CameraScreen: View {
     /// The `.capture` effect: take the photo, crop it to the ratio in memory and hand it
     /// to the store, which opens the review. Nothing is saved here (D2).
     private static func capture(with pipeline: CameraPipeline, store: CameraStore) {
-        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         let match = store.displayMatch
         let mode = store.shotMode
         let ratio = store.aspectRatio
         pipeline.controller.capturePhoto { image in
             guard let image else {
-                UINotificationFeedbackGenerator().notificationOccurred(.error)
                 store.captureFailed()
                 return
             }

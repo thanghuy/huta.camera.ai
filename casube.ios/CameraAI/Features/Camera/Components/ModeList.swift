@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 
 /// The five shot modes as a column (landscape camera): thumbnail + name per row; the
 /// selected row is tinted with an accent ring on its thumbnail, the others fade.
@@ -17,6 +16,7 @@ struct ModeList: View {
         .padding(.horizontal, AppLayout.CameraLandscape.modeColumnPadding)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(L10n.Camera.A11y.shotModes))
+        .sensoryFeedback(.selection, trigger: selection)
     }
 
     private func row(_ mode: ShotMode) -> some View {
@@ -24,7 +24,6 @@ struct ModeList: View {
         let shape = RoundedRectangle(cornerRadius: Radius.landscapeModeRow, style: .continuous)
         return Button {
             guard !isSelected else { return }
-            UISelectionFeedbackGenerator().selectionChanged()
             selection = mode
         } label: {
             HStack(spacing: AppLayout.CameraLandscape.modeLabelGap) {

@@ -156,16 +156,6 @@
         }
       }
     },
-    "CAMERA ĐANG TẮT": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "CAMERA IS OFF"
-          }
-        }
-      }
-    },
     "CHIA SẺ": {
       "localizations": {
         "en": {

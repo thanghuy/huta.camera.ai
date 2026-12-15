@@ -70,8 +70,8 @@ enum AppLayout {
         static let minimumInset = Spacing.s20
         /// The "…" sheet stays as wide as the 16:9 preview box.
         static let sheetMaxWidth: CGFloat = 480
-        /// Under the last row of the "…" sheet.
-        static let sheetBottom = Spacing.s12
+        /// Height of the "…" sheet (title bar + four rows).
+        static let sheetHeight: CGFloat = 320
     }
 
     /// Countdown card in the middle of the preview.
@@ -96,39 +96,5 @@ enum AppLayout {
         static let actionsGap = Spacing.s12
         /// The accent button is this many times as wide as the outline one (design flex 1 : 1.4).
         static let accentWidthRatio: CGFloat = 1.4
-    }
-
-    /// Center alert dialog (save errors).
-    enum Dialog {
-        /// Distance from the screen edges.
-        static let screenHorizontal = Spacing.s28
-        /// Card padding: top / sides / bottom.
-        static let top = Spacing.s24
-        static let horizontal = Spacing.s20
-        static let bottom = Spacing.s16
-        /// Gap between badge, title, body and buttons.
-        static let gap = Spacing.s10
-        /// Extra space under the body, above the buttons.
-        static let bodyBottom = Spacing.s8
-    }
-
-    /// Bottom sheets (language sheet).
-    enum Sheet {
-        /// Height as a fraction of the screen.
-        static let detent: CGFloat = 0.78
-        static let horizontal = Screen.sheet
-        static let bottom = Spacing.s24
-    }
-
-    /// Grouped rows of the language sheet and the landscape "…" sheet.
-    enum Settings {
-        /// Section caption above the grouped rows.
-        static let sectionTop = Spacing.s16
-        static let sectionBottom = Spacing.s8
-        /// Inset of the grouped rows from the sheet edge.
-        static let groupHorizontal = Spacing.s16
-        static let rowHorizontal = Spacing.s16
-        static let rowVertical = Spacing.s8
-        static let noteTop = Spacing.s12
     }
 }

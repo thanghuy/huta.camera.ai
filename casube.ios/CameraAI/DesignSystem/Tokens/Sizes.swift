@@ -14,8 +14,6 @@ enum Sizes {
     static let sideButton: CGFloat = 50
     /// Camera top bar height.
     static let topBar: CGFloat = 48
-    /// Minimum height of a menu row.
-    static let menuItem: CGFloat = 44
 
     enum Button {
         /// Full-width primary buttons; review button pair.
@@ -61,8 +59,6 @@ enum Sizes {
     static let countdownRing: CGFloat = 132
     /// Illustration circle on the permission screens.
     static let permissionBadge: CGFloat = 120
-    /// Illustration circle of the save-error dialog.
-    static let dialogBadge: CGFloat = 64
     /// Review screen header (close · title · share).
     static let reviewHeader: CGFloat = 52
 

@@ -45,7 +45,6 @@ extension IconStyle {
     /// Checkmark in the shutter core when matched.
     static let shutterCheck = IconStyle(size: IconSize.xxxl, weight: .bold)
     /// Checkmark on toggled menu rows.
-    static let menuCheck = IconStyle(size: IconSize.lg, weight: .bold)
     /// Dialog / sheet illustration glyphs.
     static let hero = IconStyle(size: IconSize.hero, weight: .semibold)
     /// Permission / denied illustration.

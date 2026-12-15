@@ -1,86 +1,69 @@
 import SwiftUI
-import UIKit
 
-/// "Cài đặt" bottom sheet. Holds the language picker
-/// (Theo hệ thống / Tiếng Việt / English), styled like the other sheets.
+/// "Cài đặt" sheet built from standard SwiftUI: `NavigationStack` + `Form` + inline `Picker`,
+/// system toolbar close button, system grabber and detents.
 struct SettingsSheet: View {
     @AppStorage(AppLanguage.storageKey) private var language: AppLanguage = .system
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            SheetHeader(title: L10n.Settings.title) { dismiss() }
-
-            Text(L10n.Settings.languageSection)
-                .textStyle(.eyebrow)
-                .foregroundStyle(AppColor.Text.secondary)
-                .padding(.horizontal, AppLayout.Sheet.horizontal)
-                .padding(.top, AppLayout.Settings.sectionTop)
-                .padding(.bottom, AppLayout.Settings.sectionBottom)
-
-            VStack(spacing: 0) {
-                ForEach(AppLanguage.allCases) { option in
-                    if option != AppLanguage.allCases.first {
-                        Rectangle()
-                            .fill(AppColor.Border.subtle)
-                            .frame(height: Sizes.Stroke.hairline)
-                            .padding(.leading, AppLayout.Settings.rowHorizontal)
+        NavigationStack {
+            Form {
+                Section {
+                    Picker(L10n.Settings.language, selection: selection) {
+                        ForEach(AppLanguage.allCases) { option in
+                            label(for: option).tag(option)
+                        }
                     }
-                    row(option)
+                    .pickerStyle(.inline)
+                    .labelsHidden()
+                } header: {
+                    Text(L10n.Settings.language)
+                } footer: {
+                    Text(L10n.Settings.restartNote)
                 }
             }
-            .background(AppColor.Control.row, in: RoundedRectangle(cornerRadius: Radius.row, style: .continuous))
-            .padding(.horizontal, AppLayout.Settings.groupHorizontal)
-
-            Text(L10n.Settings.restartNote)
-                .textStyle(.micro)
-                .foregroundStyle(AppColor.Text.tertiary)
-                .padding(.horizontal, AppLayout.Sheet.horizontal)
-                .padding(.top, AppLayout.Settings.noteTop)
-
-            Spacer(minLength: 0)
+            .navigationTitle(L10n.Settings.title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button { dismiss() } label: {
+                        Label(L10n.Common.close, systemImage: Icon.close)
+                    }
+                }
+            }
         }
-        .sheetChrome(detent: .medium)
+        .tint(AppColor.Accent.base)
+        .sensoryFeedback(.selection, trigger: language)
+        .presentationDetents([.medium])
+        .presentationDragIndicator(.visible)
         .preferredColorScheme(.dark)
     }
 
-    private func row(_ option: AppLanguage) -> some View {
-        let isSelected = language == option
-        return Button {
-            UISelectionFeedbackGenerator().selectionChanged()
-            // Write the bundle override first so `.system` resolves against the
-            // device languages when the root re-renders.
-            option.applyToBundle()
-            withAnimation(Motion.fade) { language = option }
-        } label: {
-            HStack(spacing: Spacing.s12) {
-                VStack(alignment: .leading, spacing: Spacing.s2) {
-                    if option == .system {
-                        Text(L10n.Settings.followSystem)
-                            .textStyle(.body)
-                            .foregroundStyle(AppColor.Text.primary)
-                        Text(verbatim: AppLanguage.systemResolved().nativeName)
-                            .textStyle(.micro)
-                            .foregroundStyle(AppColor.Text.secondary)
-                    } else {
-                        Text(verbatim: option.nativeName)
-                            .textStyle(.body)
-                            .foregroundStyle(AppColor.Text.primary)
-                    }
-                }
-                Spacer()
-                Image(systemName: Icon.checkmark)
-                    .iconStyle(.menuCheck)
-                    .foregroundStyle(AppColor.Accent.base)
-                    .opacity(isSelected ? 1 : 0)
+    /// Writes the bundle override first so `.system` resolves against the device
+    /// languages when the root re-renders.
+    private var selection: Binding<AppLanguage> {
+        Binding(
+            get: { language },
+            set: { option in
+                option.applyToBundle()
+                withAnimation(Motion.fade) { language = option }
             }
-            .padding(.horizontal, AppLayout.Settings.rowHorizontal)
-            .padding(.vertical, AppLayout.Settings.rowVertical)
-            .frame(minHeight: Sizes.menuItem)
-            .contentShape(Rectangle())
+        )
+    }
+
+    @ViewBuilder
+    private func label(for option: AppLanguage) -> some View {
+        if option == .system {
+            VStack(alignment: .leading) {
+                Text(L10n.Settings.followSystem)
+                Text(verbatim: AppLanguage.systemResolved().nativeName)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        } else {
+            Text(verbatim: option.nativeName)
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 

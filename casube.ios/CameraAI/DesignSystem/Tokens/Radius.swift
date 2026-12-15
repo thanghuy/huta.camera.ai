@@ -27,8 +27,6 @@ enum Radius {
     static let landscapeThumbnail = sm
     static let landscapeModeRow = md
     static let statusPill = xl
-    /// Center dialogs.
-    static let dialog = xxl
     /// Bottom-sheet top corners; onboarding illustration card.
     static let sheet = xxxl
     static let card = xxxl
