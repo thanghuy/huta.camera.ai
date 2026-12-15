@@ -27,6 +27,12 @@ final class ShotSpecTests: XCTestCase {
         XCTAssertEqual(Set(ShotSpec.all.map(\.label)).count, ShotSpec.all.count, "names are unique")
     }
 
+    func testEveryModeHasItsOwnGlyph() {
+        let glyphs = ShotSpec.all.map(\.glyph)
+        XCTAssertEqual(Set(glyphs).count, glyphs.count, "two modes share a chip icon")
+        XCTAssertEqual(ShotSpec.spec(for: .free).glyph, .landscape)
+    }
+
     func testGuidedModesHaveAFrameACutAndFigures() {
         for spec in ShotSpec.all {
             XCTAssertEqual(spec.isGuided, spec.mode != .free, "\(spec.mode)")
