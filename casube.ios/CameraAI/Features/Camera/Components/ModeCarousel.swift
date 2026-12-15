@@ -107,10 +107,10 @@ struct ModeCarousel<Value: Hashable, Item: View>: View {
         ) {
         case .none:
             break
-        case .select(let value):
-            selection = value
-        case .revert(let value):
-            scroll(to: value)
+        case .select(let picked):
+            selection = picked
+        case .revert(to: let kept):
+            scroll(to: kept)
         }
     }
 }
