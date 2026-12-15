@@ -15,6 +15,9 @@ struct MatchResult: Equatable {
     /// The prominent people with stable ids and smoothed boxes, the scored ones flagged:
     /// what the camera outlines so the user can see who it is looking at.
     var people: [TrackedPerson] = []
+    /// The photo's edge cuts a scored person badly (see `CutIssue`). While set, the match
+    /// can't reach `perfect`, so AUTO doesn't fire on a fit that makes an ugly crop.
+    var cut: CutIssue?
 
     static let empty = MatchResult(state: .none, percent: 0, direction: nil, personCount: 0)
 }

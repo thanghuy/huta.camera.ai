@@ -55,7 +55,8 @@ struct MatchSmoother {
             percent: shown == .none ? 0 : Int(percent.rounded()),
             direction: arrow,
             personCount: result.personCount,
-            people: result.people
+            people: result.people,
+            cut: result.cut
         )
         return current
     }

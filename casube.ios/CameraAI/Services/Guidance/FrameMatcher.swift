@@ -63,7 +63,7 @@ enum FrameMatcher {
         let subject = tracked.subjects.dropFirst().reduce(first) { $0.union($1) }
         var result = score(subject: subject, frame: frame.rect, personCount: personCount)
         result.people = tracked.people
-        return result
+        return applying(cut: tracked.cuts.min { Self.priority(of: $0) < Self.priority(of: $1) }, to: result)
     }
 
     /// Every person with enough visible joints to count, with their outline and the box
@@ -75,10 +75,31 @@ enum FrameMatcher {
     static func observation(of person: PoseSnapshot, coverage: BodyCoverage) -> PersonTracker.Observation? {
         let visible = visibleJoints(of: person)
         guard visible.count >= Tuning.minJointsPerPerson else { return nil }
+        let subject = subjectBox(visible: visible, coverage: coverage)
         return PersonTracker.Observation(
             outline: outlineBox(visible: visible),
-            subject: subjectBox(visible: visible, coverage: coverage)
+            subject: subject,
+            cut: subject.flatMap { CutChecker.issue(visible: visible, subject: $0, coverage: coverage) }
         )
+    }
+
+    /// A fit that would be `perfect` but crops the person badly is held at `close`, with
+    /// the arrow that fixes the crop. Anything already below `perfect` keeps its own
+    /// verdict and arrow: sizing and position come first.
+    static func applying(cut: CutIssue?, to result: MatchResult) -> MatchResult {
+        guard let cut else { return result }
+        var result = result
+        result.cut = cut
+        if result.state == .perfect {
+            result.state = .close
+            result.percent = min(result.percent, Tuning.perfectFrom - 1)
+            result.direction = cut.direction
+        }
+        return result
+    }
+
+    private static func priority(of cut: CutIssue) -> Int {
+        CutIssue.allCases.firstIndex(of: cut) ?? CutIssue.allCases.count
     }
 
     /// Compares the subject's box with the guide frame.
