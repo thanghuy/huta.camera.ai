@@ -1,6 +1,6 @@
 # Plan: dải kiểu chụp cuộn mượt (`ModeCarousel`)
 
-Nhánh: `feature/chinh-khung-chup`. Trạng thái: **kế hoạch, chưa code**.
+Nhánh: `feature/chinh-khung-chup`. Trạng thái: **GĐ 1–4 đã code** (chưa build Xcode); còn GĐ 5 (Mac + máy thật).
 Đổi quyết định đã chốt sau lần thử máy thật đầu tiên ("dải 6 kiểu cố định") sang dải **cuộn, tự dừng giữa**, để thêm kiểu chụp
 sau này không phải ép chữ hay đổi layout.
 
@@ -22,7 +22,7 @@ sau này không phải ép chữ hay đổi layout.
 - Trong lúc cuộn: chưa đổi `store.shotMode` → `pipeline.configure` không chạy lại liên tục. Khi dừng hẳn mới chọn mục nằm giữa.
 - Rung nhẹ **một lần** khi chọn xong (không rung mỗi mục lướt qua).
 - Đồng bộ hai chiều: khi `store.shotMode` đổi từ nơi khác (toast "chuyển sang Nhóm", khôi phục lúc mở app, xoay máy làm đổi layout), dải tự cuộn tới mục đó.
-- Khoá dải khi đang đếm ngược / chụp / mở Xem lại (xác nhận bằng cách đọc `CaptureFlow` trước khi code).
+- Khoá dải khi đang chụp / mở Xem lại. **Không** khoá khi đang đếm ngược: `CaptureFlow` vốn cho đổi kiểu lúc đếm ngược và huỷ đếm ngược (giữ hành vi cũ).
 - Reduce Motion: nhảy thẳng tới mục, không trượt.
 - VoiceOver: mỗi mục vẫn là nút có trait `isSelected`, chọn được bằng thao tác thường, không bắt buộc cuộn. Thêm gợi ý "Vuốt để đổi kiểu chụp".
 
@@ -80,7 +80,7 @@ Thêm token layout, chuỗi gợi ý VoiceOver (vi + en). Chưa đổi hành vi.
 - Dừng, mục giữa đã là mục đang chọn → nil (không vòng lặp).
 - Đang khoá (đếm ngược / chụp / Xem lại) → nil, kể cả khi mục giữa khác.
 - `edgeInset` đúng với nhiều kích thước màn, và không âm khi mục rộng hơn khung nhìn.
-- Bất biến lặp qua mọi giai đoạn của `CaptureFlow`: chỉ giai đoạn ngắm (aiming) mới cho đổi kiểu (chốt lại sau khi đọc `CaptureFlow`).
+- Giai đoạn của `CaptureFlow`: ngắm và đếm ngược cho đổi kiểu; đang chụp và Xem lại thì khoá.
 
 **iOS-only (Mac, bỏ khỏi script Linux như `MoreOptionTests`):**
 - Số mục của dải = số `ShotMode`, đúng thứ tự.
@@ -96,7 +96,7 @@ Thêm token layout, chuỗi gợi ý VoiceOver (vi + en). Chưa đổi hành vi.
 4. Toast "chuyển sang Nhóm": dải tự cuộn tới Nhóm.
 5. Tắt rồi mở lại app: dải cuộn sẵn tới kiểu đã lưu, không nháy.
 6. Xoay máy giữa chừng khi đang cuộn: không mất vị trí, không đổi kiểu ngoài ý muốn.
-7. Đang đếm ngược: không đổi được kiểu.
+7. Đang đếm ngược: đổi kiểu thì đếm ngược bị huỷ (hành vi cũ). Đang chụp: không đổi được kiểu.
 8. Reduce Motion bật: không trượt. VoiceOver: chọn được từng kiểu.
 9. Dải 20 mục giả (preview): cuộn đủ mượt, không giật.
 

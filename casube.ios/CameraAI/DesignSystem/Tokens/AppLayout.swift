@@ -30,10 +30,11 @@ enum AppLayout {
         static let zoomInset = Spacing.s6
         /// Arrows inside the guide frame, from its edges.
         static let arrowInset = Spacing.s8
-        /// Shot-mode strip padding (top / bottom) and side margin.
+        /// Shot-mode strip padding (top / bottom).
         static let modeStripTop = Spacing.s8
         static let modeStripBottom = Spacing.s4
-        static let modeStripHorizontal = Spacing.s4
+        /// Width of one item of the scrolling shot-mode strip (thumbnail + label).
+        static let modeItemWidth: CGFloat = 72
         /// Shutter row padding (top / bottom); sides use `Screen.wide`.
         static let shutterRowTop = Spacing.s4
         static let shutterRowBottom = Spacing.s16

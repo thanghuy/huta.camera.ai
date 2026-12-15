@@ -215,6 +215,8 @@ enum L10n {
             /// e.g. "Thu phóng 0.5 lần".
             static func zoomLevel(_ factor: String) -> LocalizedStringKey { "Thu phóng \(factor) lần" }
             static let shotModes: LocalizedStringKey = "Chế độ chụp"
+            /// VoiceOver hint of the scrolling shot-mode strip / list.
+            static let shotModesHint: LocalizedStringKey = "Vuốt để đổi kiểu chụp"
             static let gallery: LocalizedStringKey = "Thư viện ảnh"
             static let flip: LocalizedStringKey = "Đổi camera"
             static let shutter: LocalizedStringKey = "Chụp ảnh"

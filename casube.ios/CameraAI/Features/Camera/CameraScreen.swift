@@ -116,8 +116,8 @@ struct CameraScreen: View {
     private var bottomControls: some View {
         @Bindable var store = store
         return VStack(spacing: 0) {
-            ModeStrip(selection: $store.shotMode)
-                .padding(.horizontal, AppLayout.Camera.modeStripHorizontal)
+            // Edge to edge: the strip scrolls and centers the selected mode.
+            ModeStrip(selection: $store.shotMode, isLocked: store.isModeLocked)
                 .padding(.top, AppLayout.Camera.modeStripTop)
                 .padding(.bottom, AppLayout.Camera.modeStripBottom)
 
