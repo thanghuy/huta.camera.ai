@@ -12,7 +12,7 @@ struct ModeStrip: View {
     var body: some View {
         ModeCarousel(
             axis: .horizontal,
-            values: ShotMode.allCases,
+            values: ShotMode.ordered,
             itemLength: AppLayout.Camera.modeItemWidth,
             selection: $selection,
             isLocked: isLocked

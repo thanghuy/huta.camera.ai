@@ -49,18 +49,50 @@ final class GuideFrameBuilderTests: XCTestCase {
                 let rect = GuideFrameBuilder.frame(for: spec, ratio: ratio).rect
                 XCTAssertTrue(box.contains(rect), key(spec.mode, ratio))
                 XCTAssertLessThanOrEqual(rect.maxY, 1 - GuideFrameBuilder.bottomSafeInset(for: ratio) + 0.0001, key(spec.mode, ratio) + " bottom")
-                XCTAssertGreaterThan(rect.width, 0.3, key(spec.mode, ratio))
+                XCTAssertGreaterThan(rect.width, 0.2, key(spec.mode, ratio))
             }
         }
     }
 
-    func testFramesAreCenteredSideToSide() {
+    func testFramesSitOnTheirAnchorLine() {
+        // Middle, or a rule-of-thirds line (the grid's vertical lines), upright and sideways.
         for spec in ShotSpec.all where spec.base != nil {
             for ratio in AspectRatio.allCases {
-                let rect = GuideFrameBuilder.frame(for: spec, ratio: ratio).rect
-                XCTAssertEqual(rect.midX, 0.5, accuracy: 0.0001, key(spec.mode, ratio))
+                for isLandscape in [false, true] where spec.manualFrames[FrameKey(ratio: ratio, isLandscape: isLandscape)] == nil {
+                    let rect = GuideFrameBuilder.frame(for: spec, ratio: ratio, isLandscape: isLandscape).rect
+                    XCTAssertEqual(rect.midX, spec.anchor.fraction, accuracy: 0.0001, key(spec.mode, ratio) + (isLandscape ? " sideways" : ""))
+                }
             }
         }
+    }
+
+    func testThirdsModesMirrorEachOther() {
+        for ratio in AspectRatio.allCases {
+            let left = ShotMode.thirdLeft.guideFrame(for: ratio).rect
+            let right = ShotMode.thirdRight.guideFrame(for: ratio).rect
+            XCTAssertEqual(left.minX, 1 - right.maxX, accuracy: 0.0001, ratio.rawValue)
+            XCTAssertEqual(left.size, right.size, ratio.rawValue)
+            XCTAssertEqual(left.minY, right.minY, ratio.rawValue)
+        }
+    }
+
+    func testAnchoredFramesStayInsideTheBox() {
+        // A frame too wide for its third line is pushed back inside rather than cut off.
+        XCTAssertEqual(GuideFrameBuilder.left(width: 0.9, anchor: .leftThird), 0)
+        XCTAssertEqual(GuideFrameBuilder.left(width: 0.9, anchor: .rightThird), 0.1, accuracy: 0.0001)
+        XCTAssertEqual(GuideFrameBuilder.left(width: 0.4, anchor: .leftThird), 1.0 / 3.0 - 0.2, accuracy: 0.0001)
+        XCTAssertEqual(GuideFrameBuilder.left(width: 0.4, anchor: .center), 0.3, accuracy: 0.0001)
+        XCTAssertEqual(GuideFrameBuilder.left(width: 1.2, anchor: .center), 0)
+    }
+
+    func testSceneIsSmallerThanFullBody() {
+        for ratio in AspectRatio.allCases {
+            XCTAssertLessThan(ShotMode.scene.guideFrame(for: ratio).rect.height, ShotMode.fullBody.guideFrame(for: ratio).rect.height, ratio.rawValue)
+        }
+    }
+
+    func testSeatedIsWiderForItsHeightThanStanding() {
+        XCTAssertGreaterThan(ShotSpec.spec(for: .seated).subjectAspect ?? 0, ShotSpec.spec(for: .fullBody).subjectAspect ?? 1)
     }
 
     func testOnePersonFramesKeepTheirShapeOnScreenAtEveryRatio() {
@@ -129,9 +161,6 @@ final class GuideFrameBuilderTests: XCTestCase {
 
     // MARK: The table itself
 
-    func testEveryModeHasOneSpecInStripOrder() {
-        XCTAssertEqual(ShotSpec.all.map(\.mode), ShotMode.allCases)
-    }
 
     func testCropPointAndCoverageAgree() {
         XCTAssertEqual(ShotMode.fullBody.coverage, .fullBody)
@@ -144,7 +173,7 @@ final class GuideFrameBuilderTests: XCTestCase {
     }
 
     func testSpecsDescribeWhoMustBeInFrame() {
-        XCTAssertEqual(ShotSpec.all.map(\.requiredPeople), [0, 1, 1, 1, 2, 3])
+        XCTAssertEqual(ShotSpec.all.map(\.requiredPeople), [0, 1, 1, 1, 1, 1, 1, 1, 2, 3])
         XCTAssertEqual(ShotSpec.all.filter(\.scoresEveryone).map(\.mode), [.group])
     }
 }

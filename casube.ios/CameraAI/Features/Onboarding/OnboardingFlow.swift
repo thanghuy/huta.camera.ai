@@ -110,7 +110,7 @@ struct OnboardingFlow: View {
             MiniViewfinder()
         case .modes:
             VStack(spacing: Spacing.s8) {
-                ForEach(ShotMode.allCases) { mode in
+                ForEach(ShotMode.ordered) { mode in
                     ModeRow(mode: mode, isSelected: store.shotMode == mode) {
                         store.shotMode = mode
                     }

@@ -15,6 +15,8 @@ enum Motion {
         static let shutter: Double = 0.25
         /// One bob of the "move this way" arrow (repeats).
         static let nudge: Double = 1.2
+        /// Brackets following a person: one detection interval, so each glide ends as the next box arrives.
+        static let track: Double = 0.12
         /// Crossfades — also the Reduce Motion replacement for everything above.
         static let fade: Double = 0.2
         /// One step of the onboarding demo (far → close → perfect): half hold, half change.
@@ -23,6 +25,8 @@ enum Motion {
 
     /// Guide frame / preview box / mode strip: cubic-bezier(.2, .8, .2, 1).
     static let frame = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: Timing.frame)
+    /// Corner brackets gliding after a moving person (linear: no lunge on every detection).
+    static let track = Animation.linear(duration: Timing.track)
     /// Shot-mode thumbnail selection.
     static let mode = Animation.easeOut(duration: Timing.mode)
     /// Shutter core shape change.

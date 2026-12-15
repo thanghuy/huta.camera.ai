@@ -34,6 +34,32 @@ final class FrameMatcherTests: XCTestCase {
         XCTAssertEqual(box.minX, 0.5 - 0.088 - 0.15 * 0.176, accuracy: 0.0001)
     }
 
+    func testHalfBodyIgnoresTheHands() throws {
+        var raised = person
+        raised.points[.leftWrist] = CGPoint(x: 0.2, y: 0.02)
+        raised.points[.rightWrist] = CGPoint(x: 0.8, y: 0.3)
+        XCTAssertEqual(try boxOf(raised, .halfBody), try boxOf(person, .halfBody))
+    }
+
+    func testHalfBodyEstimatesHiddenHipsFromTheShoulders() throws {
+        // Seated behind a table: no hips. Shoulders at 0.252, 0.176 apart; nose → neck 0.072.
+        let seated = PoseFixtures.person(without: [.leftHip, .rightHip, .leftKnee, .rightKnee, .leftAnkle, .rightAnkle])
+        let box = try boxOf(seated, .halfBody)
+        XCTAssertEqual(box.maxY, 0.252 + max(1.4 * 0.176, 3.0 * 0.072), accuracy: 0.0001)
+        // Close to where the real hips are (0.516).
+        XCTAssertEqual(box.maxY, try boxOf(person, .halfBody).maxY, accuracy: 0.03)
+    }
+
+    func testOutlineCoversHeadTopToFeet() throws {
+        let outline = try XCTUnwrap(FrameMatcher.observation(of: person, coverage: .halfBody)).outline
+        // Same reach as the full-body box: every joint, head top, feet and side padding.
+        let full = try boxOf(person)
+        XCTAssertEqual(outline.minY, full.minY, accuracy: 0.0001)
+        XCTAssertEqual(outline.maxY, full.maxY, accuracy: 0.0001)
+        XCTAssertEqual(outline.minX, full.minX, accuracy: 0.0001)
+        XCTAssertEqual(outline.maxX, full.maxX, accuracy: 0.0001)
+    }
+
     func testMissingRequiredJointsGiveNoBox() {
         XCTAssertNil(FrameMatcher.subjectBox(of: PoseFixtures.person(without: [.leftAnkle, .rightAnkle]), coverage: .fullBody))
         XCTAssertNil(FrameMatcher.subjectBox(of: PoseFixtures.person(without: [.rightShoulder]), coverage: .halfBody))
@@ -167,7 +193,30 @@ final class FrameMatcherTests: XCTestCase {
         let frame = PoseFixtures.frame(around: try boxOf(person))
         let result = FrameMatcher.match(persons: [bystander, person], mode: .fullBody, frame: frame)
         XCTAssertEqual(result.state, .perfect)
+        // The small bystander isn't counted or outlined.
+        XCTAssertEqual(result.personCount, 1)
+        XCTAssertEqual(result.people.map(\.isSubject), [true])
+    }
+
+    func testStrangersInTheBackgroundDontCount() throws {
+        let strangers = [0.15, 0.3, 0.85].map { PoseFixtures.person(centerX: $0, top: 0.35, height: 0.3) }
+        let result = FrameMatcher.match(persons: strangers + [person], mode: .halfBody, frame: PoseFixtures.frame(around: try boxOf(person, .halfBody)))
+        XCTAssertEqual(result.state, .perfect)
+        XCTAssertEqual(result.personCount, 1)
+    }
+
+    func testSomeoneAsBigAsTheSubjectIsOutlinedButNotScored() throws {
+        let neighbour = PoseFixtures.person(centerX: 0.85, top: 0.15, height: 0.7)
+        let result = FrameMatcher.match(persons: [neighbour, person], mode: .fullBody, frame: PoseFixtures.frame(around: try boxOf(person)))
+        XCTAssertEqual(result.state, .perfect)
         XCTAssertEqual(result.personCount, 2)
+        XCTAssertEqual(result.people.filter(\.isSubject).count, 1)
+    }
+
+    func testSeatedPersonWithHiddenHipsIsScored() {
+        let seated = PoseFixtures.person(without: [.leftHip, .rightHip, .leftKnee, .rightKnee, .leftAnkle, .rightAnkle])
+        let result = FrameMatcher.match(persons: [seated], mode: .halfBody, frame: ShotMode.halfBody.guideFrame(for: .r4_3))
+        XCTAssertNotEqual(result.state, .none)
     }
 
     func testCoupleNeedsTwoPeople() {
@@ -183,7 +232,7 @@ final class FrameMatcherTests: XCTestCase {
         let union = try boxOf(a, .halfBody).union(try boxOf(b, .halfBody))
         let result = FrameMatcher.match(persons: [a, bystander, b], mode: .couple, frame: PoseFixtures.frame(around: union))
         XCTAssertEqual(result.state, .perfect)
-        XCTAssertEqual(result.personCount, 3)
+        XCTAssertEqual(result.personCount, 2)
     }
 
     func testGroupScoresEveryone() throws {

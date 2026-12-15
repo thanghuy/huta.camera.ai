@@ -44,7 +44,7 @@ struct ModeThumbnail: View {
 #if DEBUG
 #Preview {
     HStack(spacing: Spacing.s8) {
-        ForEach(ShotMode.allCases) { ModeThumbnail(mode: $0) }
+        ForEach(ShotMode.ordered) { ModeThumbnail(mode: $0) }
     }
     .padding(AppLayout.Screen.gutter)
     .background(AppColor.Surface.base)

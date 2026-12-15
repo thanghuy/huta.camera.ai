@@ -12,7 +12,7 @@ struct ModeList: View {
     var body: some View {
         ModeCarousel(
             axis: .vertical,
-            values: ShotMode.allCases,
+            values: ShotMode.ordered,
             itemLength: Sizes.touchTarget,
             spacing: AppLayout.CameraLandscape.modeRowGap,
             selection: $selection,

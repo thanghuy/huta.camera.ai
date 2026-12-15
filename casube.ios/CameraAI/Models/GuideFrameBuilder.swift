@@ -3,7 +3,8 @@ import CoreGraphics
 // PURE — no UIKit / SwiftUI / AVFoundation / Vision imports (unit-tested).
 
 /// Computes a guide frame from a `ShotSpec`: headroom and height from the ratio's layout,
-/// width from the person's on-screen shape (or the side margin), centered.
+/// width from the person's on-screen shape (or the side margin), centered on the spec's
+/// anchor (the middle or a third line).
 enum GuideFrameBuilder {
     /// The free mode has no frame; the full box stands in for "everything".
     private static let fullBox = GuideFrame(percentLeft: 0, top: 0, width: 100, height: 100)
@@ -23,11 +24,11 @@ enum GuideFrameBuilder {
         if let manual = spec.manualFrames[FrameKey(ratio: ratio, isLandscape: false)] { return manual }
         guard let layout = spec.layout(for: ratio) else { return fullBox }
         let width = width(for: layout, spec: spec, boxRatio: ratio.previewRatio)
-        return GuideFrame(rect: CGRect(x: (1 - width) / 2, y: layout.top, width: width, height: layout.height))
+        return GuideFrame(rect: CGRect(x: left(width: width, anchor: spec.anchor), y: layout.top, width: width, height: layout.height))
     }
 
     /// Guide frame in the preview box, upright or held sideways. Sideways frames keep the
-    /// height and top of the square (1:1) frame and its shape on screen, centered: in a box
+    /// height and top of the square (1:1) frame, its shape on screen and its anchor: in a box
     /// `A` times as wide as it is tall, the width shrinks to `width / A`.
     static func frame(for spec: ShotSpec, ratio: AspectRatio, isLandscape: Bool) -> GuideFrame {
         // A square box looks the same either way.
@@ -35,7 +36,12 @@ enum GuideFrameBuilder {
         if let manual = spec.manualFrames[FrameKey(ratio: ratio, isLandscape: true)] { return manual }
         let square = frame(for: spec, ratio: .r1_1).rect
         let width = square.width / ratio.longOverShort
-        return GuideFrame(rect: CGRect(x: (1 - width) / 2, y: square.minY, width: width, height: square.height))
+        return GuideFrame(rect: CGRect(x: left(width: width, anchor: spec.anchor), y: square.minY, width: width, height: square.height))
+    }
+
+    /// Left edge that centers the frame on the anchor line, kept inside the box.
+    static func left(width: CGFloat, anchor: HorizontalAnchor) -> CGFloat {
+        min(max(0, anchor.fraction - width / 2), max(0, 1 - width))
     }
 
     private static func width(for layout: LayoutParams, spec: ShotSpec, boxRatio: CGFloat) -> CGFloat {

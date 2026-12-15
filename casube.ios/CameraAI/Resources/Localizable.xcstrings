@@ -45,7 +45,8 @@
             "value": "Three or more people"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
     "Bước %lld trên %lld": {
       "localizations": {
@@ -434,7 +435,8 @@
             "value": "Whole body, head to toe"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
     "CẬN CẢNH": {
       "localizations": {
@@ -444,7 +446,8 @@
             "value": "CLOSE-UP"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
     "Dịch theo mũi tên": {
       "localizations": {
@@ -526,7 +529,8 @@
             "value": "Two people"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
     "Hướng dẫn bằng giọng nói": {
       "localizations": {
@@ -667,7 +671,8 @@
             "value": "Face and shoulders"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
     "Mỗi kiểu chụp một khung riêng": {
       "localizations": {
@@ -717,7 +722,8 @@
             "value": "GROUP"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
     "Ngôn ngữ": {
       "localizations": {
@@ -737,7 +743,8 @@
             "value": "HALF BODY"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
     "QUYỀN TRUY CẬP": {
       "localizations": {
@@ -777,7 +784,8 @@
             "value": "FULL BODY"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
     "Theo hệ thống": {
       "localizations": {
@@ -898,7 +906,8 @@
             "value": "Head to waist"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
     "TỰ ĐỘNG CHỤP": {
       "localizations": {
@@ -958,7 +967,8 @@
             "value": "COUPLE"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
     "Đã lưu": {
       "localizations": {
@@ -1068,7 +1078,8 @@
             "value": "FREE"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
     "Đồ vật, phong cảnh, không khung căn": {
       "localizations": {
@@ -1078,7 +1089,8 @@
             "value": "Objects and scenery, no guide"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
     "Vuốt để đổi kiểu chụp": {
       "localizations": {
@@ -1089,6 +1101,94 @@
           }
         }
       }
+    },
+    "NGỒI": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SEATED"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Ngồi, cả người trong khung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sitting, the whole body in the frame"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "1/3 TRÁI": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LEFT THIRD"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Đứng ở đường 1/3 bên trái, chừa khoảng trống phía trước": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stand on the left third line, with room in front"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "1/3 PHẢI": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RIGHT THIRD"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Đứng ở đường 1/3 bên phải, chừa khoảng trống phía trước": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stand on the right third line, with room in front"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "NGƯỜI & CẢNH": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PERSON & SCENE"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Người nhỏ trên đường 1/3, chừa nhiều cảnh": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A small figure on a third line, with lots of scenery"
+          }
+        }
+      },
+      "extractionState": "manual"
     }
   },
   "version": "1.0"

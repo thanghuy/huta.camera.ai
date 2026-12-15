@@ -81,23 +81,7 @@ enum L10n {
     }
 
     /// Shot types (strip above the shutter, onboarding list, review subtitle).
-    enum ShotMode {
-        static let free: LocalizedStringKey = "TỰ DO"
-        static let fullBody: LocalizedStringKey = "TOÀN THÂN"
-        static let halfBody: LocalizedStringKey = "NỬA NGƯỜI"
-        static let closeUp: LocalizedStringKey = "CẬN CẢNH"
-        static let couple: LocalizedStringKey = "ĐÔI"
-        static let group: LocalizedStringKey = "NHÓM"
-
-        enum Detail {
-            static let free: LocalizedStringKey = "Đồ vật, phong cảnh, không khung căn"
-            static let fullBody: LocalizedStringKey = "Cả người, từ đầu tới chân"
-            static let halfBody: LocalizedStringKey = "Từ đầu tới eo"
-            static let closeUp: LocalizedStringKey = "Mặt và vai"
-            static let couple: LocalizedStringKey = "Hai người"
-            static let group: LocalizedStringKey = "Ba người trở lên"
-        }
-    }
+    // Shot-mode names and descriptions are in `ShotSpec.all` (one row per mode).
 
     enum Permission {
         static let eyebrow: LocalizedStringKey = "QUYỀN TRUY CẬP"

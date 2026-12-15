@@ -9,11 +9,12 @@ struct MatchResult: Equatable {
     var percent: Int
     /// The single most useful correction, or nil when nothing to fix / nobody seen.
     var direction: MoveDirection?
-    /// People detected anywhere in the preview (drives the group suggestion).
+    /// Prominent people in the preview — about as big as the biggest one, so strangers in
+    /// the background don't count (drives the group suggestion and the mask).
     var personCount: Int
-    /// A loose box around each detected person, preview space: what the camera outlines
-    /// so the user can see who it is looking at.
-    var people: [CGRect] = []
+    /// The prominent people with stable ids and smoothed boxes, the scored ones flagged:
+    /// what the camera outlines so the user can see who it is looking at.
+    var people: [TrackedPerson] = []
 
     static let empty = MatchResult(state: .none, percent: 0, direction: nil, personCount: 0)
 }
