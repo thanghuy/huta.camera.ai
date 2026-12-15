@@ -1101,6 +1101,94 @@
           }
         }
       }
+    },
+    "NGỒI": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SEATED"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Ngồi, cả người trong khung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sitting, the whole body in the frame"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "1/3 TRÁI": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LEFT THIRD"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Đứng ở đường 1/3 bên trái, chừa khoảng trống phía trước": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stand on the left third line, with room in front"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "1/3 PHẢI": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RIGHT THIRD"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Đứng ở đường 1/3 bên phải, chừa khoảng trống phía trước": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stand on the right third line, with room in front"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "NGƯỜI & CẢNH": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PERSON & SCENE"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Người nhỏ trên đường 1/3, chừa nhiều cảnh": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A small figure on a third line, with lots of scenery"
+          }
+        }
+      },
+      "extractionState": "manual"
     }
   },
   "version": "1.0"

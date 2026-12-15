@@ -10,6 +10,8 @@ enum ShotMode: String, CaseIterable, Identifiable, Codable {
     /// Objects, scenery, anything: no guide frame and no scoring — a plain camera.
     case free
     case fullBody, halfBody, closeUp, couple, group
+    /// Added after the first six; the strip order is `ShotSpec.all`, not this list.
+    case seated, thirdLeft, thirdRight, scene
 
     var id: String { rawValue }
 

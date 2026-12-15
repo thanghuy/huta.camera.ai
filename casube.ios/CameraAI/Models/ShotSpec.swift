@@ -20,6 +20,21 @@ struct LayoutOverride: Equatable {
     var sideMargin: CGFloat?
 }
 
+/// Where the frame (and the person in it) sits side to side: in the middle, or on one of
+/// the rule-of-thirds lines (the grid's vertical lines).
+enum HorizontalAnchor: Equatable {
+    case center, leftThird, rightThird
+
+    /// The frame's center as a fraction of the box width.
+    var fraction: CGFloat {
+        switch self {
+        case .center: 0.5
+        case .leftThird: 1.0 / 3.0
+        case .rightThird: 2.0 / 3.0
+        }
+    }
+}
+
 /// How the people are drawn in the mode's thumbnail (`ModeFiguresShape`). The figure is
 /// cut where the mode cuts (`cropPoint`) and repeated `requiredPeople` times.
 struct ThumbnailFigures: Equatable {
@@ -62,6 +77,8 @@ struct ShotSpec: Equatable {
     /// On-screen width ÷ height of the frame for one person, the same at every aspect ratio.
     /// Nil when the width comes from `sideMargin`.
     let subjectAspect: CGFloat?
+    /// Side-to-side position of the frame, at every ratio and orientation.
+    let anchor: HorizontalAnchor
     /// Layout at 4:3; nil for the free mode (no frame).
     let base: LayoutParams?
     /// What 16:9 and 1:1 change.
@@ -79,6 +96,7 @@ struct ShotSpec: Equatable {
         scoresEveryone: Bool = false,
         cropPoint: CropPoint?,
         subjectAspect: CGFloat? = nil,
+        anchor: HorizontalAnchor = .center,
         base: LayoutParams? = nil,
         overrides: [AspectRatio: LayoutOverride] = [:],
         manualFrames: [FrameKey: GuideFrame] = [:],
@@ -91,6 +109,7 @@ struct ShotSpec: Equatable {
         self.scoresEveryone = scoresEveryone
         self.cropPoint = cropPoint
         self.subjectAspect = subjectAspect
+        self.anchor = anchor
         self.base = base
         self.overrides = overrides
         self.manualFrames = manualFrames
@@ -151,6 +170,50 @@ extension ShotSpec {
                 .r1_1: LayoutOverride(top: 0.16, height: 0.56),
             ],
             thumbnail: ThumbnailFigures(height: 0.9)
+        ),
+        // Seated, whole body: a lower, wider frame than standing.
+        ShotSpec(
+            mode: .seated, label: "NGỒI", detail: "Ngồi, cả người trong khung",
+            requiredPeople: 1, cropPoint: .belowFeet, subjectAspect: 0.75,
+            base: LayoutParams(top: 0.22, height: 0.60),
+            overrides: [
+                .r16_9: LayoutOverride(top: 0.14, height: 0.48),
+                .r1_1: LayoutOverride(top: 0.16, height: 0.66),
+            ],
+            thumbnail: ThumbnailFigures(height: 0.7, bottomGap: 0.1)
+        ),
+        // Rule of thirds, cut at the waist: the person on the left third line, room on the right.
+        ShotSpec(
+            mode: .thirdLeft, label: "1/3 TRÁI", detail: "Đứng ở đường 1/3 bên trái, chừa khoảng trống phía trước",
+            requiredPeople: 1, cropPoint: .waist, subjectAspect: 0.8, anchor: .leftThird,
+            base: LayoutParams(top: 0.18, height: 0.50),
+            overrides: [
+                .r16_9: LayoutOverride(top: 0.16, height: 0.44),
+                .r1_1: LayoutOverride(top: 0.14, height: 0.60),
+            ],
+            thumbnail: ThumbnailFigures(height: 0.8)
+        ),
+        // The mirror of the left third.
+        ShotSpec(
+            mode: .thirdRight, label: "1/3 PHẢI", detail: "Đứng ở đường 1/3 bên phải, chừa khoảng trống phía trước",
+            requiredPeople: 1, cropPoint: .waist, subjectAspect: 0.8, anchor: .rightThird,
+            base: LayoutParams(top: 0.18, height: 0.50),
+            overrides: [
+                .r16_9: LayoutOverride(top: 0.16, height: 0.44),
+                .r1_1: LayoutOverride(top: 0.14, height: 0.60),
+            ],
+            thumbnail: ThumbnailFigures(height: 0.8)
+        ),
+        // Environmental portrait: a small whole-body figure on the left third, lots of scenery.
+        ShotSpec(
+            mode: .scene, label: "NGƯỜI & CẢNH", detail: "Người nhỏ trên đường 1/3, chừa nhiều cảnh",
+            requiredPeople: 1, cropPoint: .belowFeet, subjectAspect: 0.5, anchor: .leftThird,
+            base: LayoutParams(top: 0.36, height: 0.44),
+            overrides: [
+                .r16_9: LayoutOverride(top: 0.30, height: 0.34),
+                .r1_1: LayoutOverride(top: 0.38, height: 0.48),
+            ],
+            thumbnail: ThumbnailFigures(height: 0.5, bottomGap: 0.12)
         ),
         // Two people: wide frame, centered, margin at both sides.
         ShotSpec(

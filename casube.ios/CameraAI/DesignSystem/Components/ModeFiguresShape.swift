@@ -15,6 +15,8 @@ struct ModeFiguresShape: Shape {
         let height: CGFloat
         /// Gap under the figures as a fraction of the height (0 = cut by the bottom edge).
         let bottomGap: CGFloat
+        /// Center of the figures as a fraction of the width (a third line for those modes).
+        let anchor: CGFloat
     }
 
     private static let wholeBody = CGRect(x: 0, y: 0, width: 200, height: 360)
@@ -29,7 +31,8 @@ struct ModeFiguresShape: Shape {
             crop: Self.crop(for: spec.cropPoint),
             count: spec.requiredPeople,
             height: spec.thumbnail.height,
-            bottomGap: spec.thumbnail.bottomGap
+            bottomGap: spec.thumbnail.bottomGap,
+            anchor: spec.anchor.fraction
         )
     }
 
@@ -50,11 +53,16 @@ struct ModeFiguresShape: Shape {
         let groupWidth = width + stride * CGFloat(layout.count - 1)
         let originY = rect.maxY - height - rect.height * layout.bottomGap
         let figure = SilhouetteShape(viewBox: layout.crop)
+        // Centered on the anchor (middle or a third line), kept inside the thumbnail.
+        let groupLeft = min(
+            max(rect.minX, rect.minX + rect.width * layout.anchor - groupWidth / 2),
+            max(rect.minX, rect.maxX - groupWidth)
+        )
 
         var path = Path()
         for index in 0..<layout.count where layout.height > 0 {
             let cell = CGRect(
-                x: rect.midX - groupWidth / 2 + stride * CGFloat(index),
+                x: groupLeft + stride * CGFloat(index),
                 y: originY,
                 width: width,
                 height: height

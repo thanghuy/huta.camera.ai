@@ -18,14 +18,17 @@ final class ShotModeTests: XCTestCase {
             for ratio in AspectRatio.allCases {
                 let rect = mode.guideFrame(for: ratio).rect
                 XCTAssertTrue(preview.contains(rect), "\(mode) \(ratio.rawValue)")
-                XCTAssertGreaterThan(rect.width, 0.3, "\(mode) \(ratio.rawValue)")
+                XCTAssertGreaterThan(rect.width, 0.2, "\(mode) \(ratio.rawValue)")
             }
         }
     }
 
     func testRequiredPeopleAndCoverage() {
-        XCTAssertEqual(ShotMode.allCases.map(\.requiredPeople), [0, 1, 1, 1, 2, 3])
-        XCTAssertEqual(ShotMode.allCases.map(\.coverage), [.halfBody, .fullBody, .halfBody, .headAndShoulders, .halfBody, .halfBody])
+        XCTAssertEqual(ShotMode.allCases.map(\.requiredPeople), [0, 1, 1, 1, 2, 3, 1, 1, 1, 1])
+        XCTAssertEqual(
+            ShotMode.allCases.map(\.coverage),
+            [.halfBody, .fullBody, .halfBody, .headAndShoulders, .halfBody, .halfBody, .fullBody, .halfBody, .halfBody, .fullBody]
+        )
         XCTAssertEqual(ShotMode.allCases.filter(\.scoresEveryone), [.group])
     }
 
@@ -85,7 +88,7 @@ final class ShotModeTests: XCTestCase {
                 let frame = mode.guideFrame(for: ratio, isLandscape: true).rect
                 XCTAssertEqual(frame.minY, square.minY, accuracy: 0.0001)
                 XCTAssertEqual(frame.height, square.height, accuracy: 0.0001)
-                XCTAssertEqual(frame.midX, 0.5, accuracy: 0.0001, "\(mode) \(ratio) centered")
+                XCTAssertEqual(frame.midX, mode.spec.anchor.fraction, accuracy: 0.0001, "\(mode) \(ratio) on its anchor")
                 // Same shape on screen: width × box width ÷ (height × box height) is unchanged.
                 let onScreen = frame.width * ratio.longOverShort / frame.height
                 XCTAssertEqual(onScreen, square.width / square.height, accuracy: 0.0001, "\(mode) \(ratio)")

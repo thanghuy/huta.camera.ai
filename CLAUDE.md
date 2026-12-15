@@ -1,7 +1,7 @@
 # Camera.AI — iOS app (SwiftUI)
 
 App camera cho thị trường Việt Nam, giúp người dùng **căn khung khi chụp ảnh**: chọn một
-**kiểu chụp** (Tự do / Toàn thân / Nửa người / Cận cảnh / Đôi / Nhóm) → app vẽ **khung căn** lên khung
+**kiểu chụp** (Tự do / Toàn thân / Nửa người / Cận cảnh / Ngồi / 1/3 Trái / 1/3 Phải / Người & cảnh / Đôi / Nhóm) → app vẽ **khung căn** lên khung
 ngắm (Tự do: không khung, camera thường, cho đồ vật / phong cảnh), nhận diện người bằng Vision, chấm "% khớp" theo thời gian thực và tô màu khung / pill trạng
 thái / vòng nút chụp theo mức khớp. Khớp khung → app **tự đếm ngược và chụp** (AUTO) → màn
 **Xem lại** → người dùng bấm "Lưu ảnh" mới lưu vào Photos, có thể chia sẻ hoặc chụp lại.
@@ -90,8 +90,10 @@ thì token là nguồn sự thật.
 - **Màn hình:** Onboarding (3 trang) → Xin quyền camera / Chưa có quyền → Camera → Xem lại ảnh.
   Sheet/overlay: menu tỉ lệ, menu "…", sheet ngôn ngữ, toast gợi ý nhóm,
   hộp thoại lỗi lưu.
-- **6 kiểu chụp**: Tự do (không khung, không chấm điểm, không AUTO) + 5 kiểu người, mỗi kiểu một khung căn theo
-  tỉ lệ 4:3 / 16:9 / 1:1. **Không có thư viện dáng mẫu**.
+- **10 kiểu chụp** (duyệt mở rộng 2026-12-15, trước là 6): Tự do (không khung, không chấm điểm, không AUTO) + 9 kiểu
+  người: Toàn thân, Nửa người, Cận cảnh, Ngồi, 1/3 Trái, 1/3 Phải (người trên đường 1/3, cắt eo), Người & cảnh (người
+  nhỏ toàn thân trên đường 1/3), Đôi, Nhóm. Mỗi kiểu một dòng `ShotSpec.all`, khung căn theo tỉ lệ 4:3 / 16:9 / 1:1.
+  **Không có thư viện dáng mẫu**.
 - Preview **tràn sát hai mép** màn hình; thanh công cụ và cụm nút dưới đè lên hình khi tỉ lệ cao. Lưới bật mặc định.
 - Không thấy ai: chỉ viền khung đứt, **không tối, không thông báo**. Thấy người: viền bám theo người + tối nhẹ
   (đen 40%, không blur) ngoài khung.
@@ -160,7 +162,9 @@ thì token là nguồn sự thật.
 - **Thêm kiểu chụp = thêm dòng `ShotSpec.all`:** tên, mô tả, số người, điểm cắt, bố cục khung theo tỉ lệ và hình
   thumbnail đều ở một dòng; thứ tự mảng là thứ tự trên dải. Thêm kiểu: một `case` trong `ShotMode` (định danh để lưu,
   không đổi tên) + một dòng trong `ShotSpec.all` + bản dịch tiếng Anh của tên và mô tả. `ShotSpecTests` kiểm dòng
-  đủ trường, không trùng, có bản dịch. Thêm kiểu vẫn là mở rộng phạm vi "6 kiểu chụp" → cần duyệt.
+  đủ trường, không trùng, có bản dịch. Thêm kiểu vẫn là mở rộng phạm vi → cần duyệt. Khung có thể đặt giữa hoặc trên
+  đường 1/3 (`HorizontalAnchor`). Đợt 1 (2026-12-15): Ngồi, 1/3 Trái, 1/3 Phải, Người & cảnh — test thuần pass trên Linux,
+  **chưa build Xcode**, chưa thử máy thật (Vision với người nhỏ ở Người & cảnh, người ngồi ở Ngồi; số khung là giả thuyết).
 - **Dải kiểu chụp cuộn (`docs/plan-mode-carousel.md`, cùng nhánh):** `ModeStrip` (dọc) và `ModeList` (ngang) dùng chung
   `ModeCarousel`: cuộn, tự dừng giữa, **chỉ chọn khi dừng hẳn** (`ModeCarouselPolicy` thuần), khoá khi đang chụp / Xem lại
   (`store.isModeLocked`). Thay quyết định cũ "dải 6 kiểu cố định". Test thuần pass trên Linux; **chưa build Xcode**,
