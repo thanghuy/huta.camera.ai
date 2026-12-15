@@ -74,14 +74,14 @@ DesignSystem/
     Elevation.swift    popover, toast, card, arrow (bóng mũi tên nhún)
     Icons.swift        enum Icon — tên SF Symbols theo vai trò
   Modifiers/
-    View+DesignSystem.swift   .textStyle(_:), .iconStyle(_:), .elevation(_:), .sheetChrome()
+    View+DesignSystem.swift   .textStyle(_:), .iconStyle(_:), .elevation(_:)
     ButtonScale.swift         large 56 / medium 50 / small 36 (chiều cao + kiểu chữ nút)
     PrimaryButtonStyle.swift  .buttonStyle(.primary) / .primary(.medium) — capsule accent
     SecondaryButtonStyle.swift .buttonStyle(.secondary) — capsule viền
     TextLinkStyle.swift       .buttonStyle(.textLink) — link chữ, vùng bấm 44
     CapsuleButtonBody.swift   thân capsule dùng chung (đọc isEnabled, mờ khi disabled)
   Components/
-    PrimaryButton, Eyebrow (key | verbatim), HeadingBlock (eyebrow + h1 + body), IconBadge, SheetHeader,
+    PrimaryButton, Eyebrow (key | verbatim), HeadingBlock (eyebrow + h1 + body), IconBadge,
     IconCircle (mặt nút tròn 34; dùng cho nhãn `ShareLink`), IconCircleButton (IconCircle trong vùng bấm 44, có badge), SilhouetteShape, FillingScrollView (cuộn khi màn thấp, cao tối thiểu = màn),
     StatusPill + MatchStatusLine (pill trạng thái), GuideFrameOutline (viền khung theo MatchState),
     GuideCutoutShape (mặt nạ khoét lỗ), GridLinesShape, ModeThumbnail + ModeFiguresShape

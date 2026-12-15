@@ -108,7 +108,6 @@ enum L10n {
     }
 
     enum PermissionDenied {
-        static let eyebrow: LocalizedStringKey = "CAMERA ĐANG TẮT"
         static let title: LocalizedStringKey = "Chưa có quyền camera"
         static let body: LocalizedStringKey = "Không có camera thì app chưa thể căn khung cho bạn. Bật lại trong Cài đặt, mất chưa tới 10 giây."
         static let stepOpenSettings: LocalizedStringKey = "Mở Cài đặt"

@@ -61,10 +61,10 @@ Services/
 DesignSystem/
   Tokens/                 Hằng số thiết kế: Palette, AppColor, AppFont, TextStyle, IconStyle, Spacing,
                           Radius, Sizes, AppLayout, Opacity, Motion, Elevation, Icons
-  Modifiers/              View+DesignSystem (.textStyle, .iconStyle, .elevation, .sheetChrome),
+  Modifiers/              View+DesignSystem (.textStyle, .iconStyle, .elevation),
                           ButtonScale + Primary/Secondary/TextLink ButtonStyle
   Components/             Component dùng chung ≥ 2 feature: PrimaryButton, Eyebrow, HeadingBlock, IconBadge,
-                          IconCircle, IconCircleButton, SheetHeader, SilhouetteShape, StatusPill, GuideFrameOutline,
+                          IconCircle, IconCircleButton, SilhouetteShape, StatusPill, GuideFrameOutline,
                           GuideCutoutShape, GridLinesShape, ModeThumbnail, FillingScrollView
   Styles/                 Phần hiển thị của model thuần: MatchState+Style (màu/icon/nhãn/hint/mũi tên/viền),
                           ShotMode+Style, GuideArrows

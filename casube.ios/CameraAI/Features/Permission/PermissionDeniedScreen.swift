@@ -5,6 +5,7 @@ import SwiftUI
 /// (the user tapped "Để sau"), shows the system prompt, because Settings has no camera
 /// switch until the app has asked once. Coming back from Settings with access granted
 /// lands on the camera (`RootView` re-reads the status when the app becomes active).
+/// Built on the standard `ContentUnavailableView`.
 struct PermissionDeniedScreen: View {
     let onOpenSettings: () -> Void
     let onReplayIntro: () -> Void
@@ -16,20 +17,21 @@ struct PermissionDeniedScreen: View {
     ]
 
     var body: some View {
-        PermissionLayout {
-            IconBadge(systemName: Icon.cameraDenied, tint: AppColor.Danger.base, fill: AppColor.Danger.badge)
-            HeadingBlock(
-                eyebrow: Eyebrow(L10n.PermissionDenied.eyebrow),
-                title: L10n.PermissionDenied.title,
-                message: L10n.PermissionDenied.body,
-                alignment: .center
-            )
-            NumberedSteps(steps: Self.steps)
+        ContentUnavailableView {
+            Label(L10n.PermissionDenied.title, systemImage: Icon.cameraDenied)
+        } description: {
+            VStack(spacing: AppLayout.Screen.gutter) {
+                Text(L10n.PermissionDenied.body)
+                NumberedSteps(steps: Self.steps)
+            }
         } actions: {
-            PrimaryButton(title: L10n.PermissionDenied.openSettings, action: onOpenSettings)
+            Button(L10n.PermissionDenied.openSettings, action: onOpenSettings)
+                .buttonStyle(.borderedProminent)
             Button(L10n.PermissionDenied.replayIntro, action: onReplayIntro)
-                .buttonStyle(.textLink)
         }
+        .tint(AppColor.Accent.base)
+        .background(AppColor.Surface.base.ignoresSafeArea())
+        .preferredColorScheme(.dark)
     }
 }
 

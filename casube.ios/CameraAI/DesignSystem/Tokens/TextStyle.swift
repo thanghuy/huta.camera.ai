@@ -29,8 +29,6 @@ extension TextStyle {
     static let countdown = TextStyle(face: .display, size: 84, relativeTo: .largeTitle)
     /// Onboarding / permission headline.
     static let displayL = TextStyle(face: .display, size: 36, lineHeight: 1.12, tracking: 0.2, relativeTo: .largeTitle)
-    /// Dialog title ("Bộ nhớ đầy, chưa lưu được ảnh").
-    static let title = TextStyle(face: .display, size: 24, lineHeight: 1.2, relativeTo: .title)
     /// Bottom-sheet title ("Chưa thấy ai trong khung").
     static let titleS = TextStyle(face: .display, size: 22, lineHeight: 1.2, tracking: 0.3, relativeTo: .title2)
     /// Full-width primary buttons ("TIẾP TỤC"); review header title (design 18 / .5, snapped).
