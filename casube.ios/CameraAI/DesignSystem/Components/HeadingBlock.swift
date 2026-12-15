@@ -1,16 +1,16 @@
 import SwiftUI
 
-/// Eyebrow + display headline + paragraph: the text block of the onboarding pages
+/// Optional eyebrow + display headline + paragraph: the text block of the onboarding pages
 /// (leading) and the permission screens (centered).
 struct HeadingBlock: View {
-    let eyebrow: Eyebrow
+    var eyebrow: Eyebrow?
     let title: LocalizedStringKey
     let message: LocalizedStringKey
     var alignment: HorizontalAlignment = .leading
 
     var body: some View {
         VStack(alignment: alignment, spacing: AppLayout.Screen.headingGap) {
-            eyebrow
+            if let eyebrow { eyebrow }
             Text(title)
                 .textStyle(.displayL)
                 .foregroundStyle(AppColor.Text.primary)

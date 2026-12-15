@@ -34,8 +34,9 @@ struct ReviewScreen: View {
         }
         .background(AppColor.Surface.viewfinder.ignoresSafeArea())
         .alert(alertTitle, isPresented: isAlertPresented, presenting: failure) { failure in
-            Button(primaryTitle(for: failure)) { handlePrimary(failure) }
             Button(L10n.SaveError.later, role: .cancel, action: dismissError)
+            Button(primaryTitle(for: failure)) { handlePrimary(failure) }
+                .keyboardShortcut(.defaultAction)
         } message: { failure in
             Text(alertMessage(for: failure))
         }
@@ -43,6 +44,7 @@ struct ReviewScreen: View {
         .animation(Motion.fade, value: failure)
         .sensoryFeedback(.success, trigger: photo.isSaved) { _, isSaved in isSaved }
         .sensoryFeedback(.error, trigger: failure) { _, failure in failure != nil }
+        .tint(AppColor.Accent.base)
         .preferredColorScheme(.dark)
     }
 

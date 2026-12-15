@@ -53,7 +53,7 @@ enum AppLayout {
         /// Flash / timer / "…" / AUTO column.
         static let toolColumn: CGFloat = 56
         /// Vertical list of shot modes.
-        static let modeColumn: CGFloat = 128
+        static let modeColumn: CGFloat = 148
         /// Flip · shutter · gallery column.
         static let shutterColumn: CGFloat = 104
         /// Gap between the tools; between mode rows.
@@ -73,12 +73,12 @@ enum AppLayout {
         static let sheetHeight: CGFloat = 320
     }
 
-    /// Countdown card in the middle of the preview.
+    /// Countdown card at the bottom of the preview, in the zoom pill's slot.
     enum Countdown {
         /// Card padding: top and bottom / sides.
-        static let cardVertical = Spacing.s16
-        static let cardHorizontal = Spacing.s24
-        /// Gap between the label, the ring and "HUỶ".
+        static let cardVertical = Spacing.s4
+        static let cardHorizontal = Spacing.s16
+        /// Gap between the ring and the label / "HUỶ".
         static let gap = Spacing.s16
         /// "HUỶ" outline button label padding.
         static let cancelHorizontal = Spacing.s24

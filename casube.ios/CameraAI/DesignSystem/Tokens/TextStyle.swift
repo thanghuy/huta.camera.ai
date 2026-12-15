@@ -26,7 +26,7 @@ extension TextStyle {
     // MARK: Barlow Condensed — display & UI
 
     /// Countdown digits ("3").
-    static let countdown = TextStyle(face: .display, size: 84, relativeTo: .largeTitle)
+    static let countdown = TextStyle(face: .display, size: 36, relativeTo: .title)
     /// Onboarding / permission headline.
     static let displayL = TextStyle(face: .display, size: 36, lineHeight: 1.12, tracking: 0.2, relativeTo: .largeTitle)
     /// Bottom-sheet title ("Chưa thấy ai trong khung").

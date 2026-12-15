@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// Card in the middle of the preview while a countdown runs: "TỰ ĐỘNG CHỤP SAU" /
-/// "HẸN GIỜ · CHỤP SAU", the seconds in a green ring, and "HUỶ". A light tap of haptics
-/// marks each second.
+/// Compact card at the bottom of the preview while a countdown runs, in the slot of the zoom
+/// pill: the seconds in a green ring, and beside it "TỰ ĐỘNG CHỤP SAU" / "HẸN GIỜ · CHỤP SAU"
+/// over "HUỶ". It sits below the guide frame so the person who has to hold still stays in
+/// view. A light tap of haptics marks each second.
 struct CountdownOverlay: View {
     let kind: CaptureFlow.CountdownKind
     let secondsLeft: Int
@@ -11,14 +12,12 @@ struct CountdownOverlay: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        VStack(spacing: AppLayout.Countdown.gap) {
-            Text(title)
-                .textStyle(.eyebrow)
-                .foregroundStyle(AppColor.Text.primary)
-
+        HStack(spacing: AppLayout.Countdown.gap) {
             Text(verbatim: "\(secondsLeft)")
                 .textStyle(.countdown)
                 .monospacedDigit()
+                .minimumScaleFactor(ButtonScale.minimumTextScale)
+                .lineLimit(1)
                 .foregroundStyle(AppColor.Text.primary)
                 .contentTransition(reduceMotion ? .opacity : .numericText(countsDown: true))
                 .animation(Motion.fade, value: secondsLeft)
@@ -29,18 +28,24 @@ struct CountdownOverlay: View {
                 }
                 .accessibilityAddTraits(.updatesFrequently)
 
-            Button(action: onCancel) {
-                Text(L10n.Camera.Countdown.cancel)
-                    .textStyle(.nav)
+            VStack(alignment: .leading, spacing: Spacing.s2) {
+                Text(title)
+                    .textStyle(.eyebrow)
                     .foregroundStyle(AppColor.Text.primary)
-                    .padding(.horizontal, AppLayout.Countdown.cancelHorizontal)
-                    .frame(minHeight: Sizes.touchTarget)
-                    .overlay {
-                        Capsule().strokeBorder(AppColor.Border.strong, lineWidth: Sizes.Stroke.hairline)
-                    }
-                    .contentShape(Capsule())
+
+                Button(action: onCancel) {
+                    Text(L10n.Camera.Countdown.cancel)
+                        .textStyle(.nav)
+                        .foregroundStyle(AppColor.Text.primary)
+                        .padding(.horizontal, AppLayout.Countdown.cancelHorizontal)
+                        .frame(minHeight: Sizes.touchTarget)
+                        .overlay {
+                            Capsule().strokeBorder(AppColor.Border.strong, lineWidth: Sizes.Stroke.hairline)
+                        }
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
         }
         .padding(.vertical, AppLayout.Countdown.cardVertical)
         .padding(.horizontal, AppLayout.Countdown.cardHorizontal)

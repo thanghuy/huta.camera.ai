@@ -208,17 +208,6 @@ struct CameraScreen: View {
         .animation(frameAnimation, value: guide)
         .animation(Motion.fade, value: match.state)
         .animation(Motion.fade, value: match.personCount > 0)
-        .overlay {
-            if let countdown = store.countdown {
-                CountdownOverlay(
-                    kind: countdown.kind,
-                    secondsLeft: store.countdownSecondsLeft,
-                    onCancel: { store.cancelCountdown() }
-                )
-                .transition(.opacity)
-            }
-        }
-        .animation(Motion.fade, value: store.isCountingDown)
         .overlay(alignment: .top) {
             if store.showsStatus {
                 StatusPill(
@@ -242,8 +231,21 @@ struct CameraScreen: View {
                     )
                     .transition(.opacity)
                 }
-                ZoomPill(options: store.zoomOptions, selection: $store.zoom)
+                // Zoom is of no use while counting down: its slot shows the countdown, below
+                // the guide frame, so the person holding still stays in view.
+                if let countdown = store.countdown {
+                    CountdownOverlay(
+                        kind: countdown.kind,
+                        secondsLeft: store.countdownSecondsLeft,
+                        onCancel: { store.cancelCountdown() }
+                    )
+                    .transition(.opacity)
+                } else {
+                    ZoomPill(options: store.zoomOptions, selection: $store.zoom)
+                        .transition(.opacity)
+                }
             }
+            .animation(Motion.fade, value: store.isCountingDown)
             .padding(.horizontal, AppLayout.Camera.zoomInset)
             .padding(.bottom, AppLayout.Camera.zoomInset + bottomCovered)
         }

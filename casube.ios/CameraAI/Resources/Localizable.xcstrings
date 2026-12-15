@@ -756,12 +756,12 @@
         }
       }
     },
-    "THỬ LẠI": {
+    "Thử lại": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "TRY AGAIN"
+            "value": "Try again"
           }
         }
       }
@@ -1056,16 +1056,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your photo"
-          }
-        }
-      }
-    },
-    "Ảnh đã nằm trong thư viện Ảnh của máy": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The photo is in your Photos library"
           }
         }
       }

@@ -1,11 +1,12 @@
 import SwiftUI
 
-/// Shown when the camera is off for the app (denied, restricted, or "Để sau").
+/// Shown when the camera is off for the app (denied, restricted, or "Để sau"). Same layout
+/// as `PermissionScreen`: badge, headline, then the three steps, with "MỞ CÀI ĐẶT" and a
+/// quiet "Xem lại giới thiệu" pinned to the bottom.
 /// "MỞ CÀI ĐẶT" opens the app's Settings page — or, if the app has never asked yet
 /// (the user tapped "Để sau"), shows the system prompt, because Settings has no camera
 /// switch until the app has asked once. Coming back from Settings with access granted
 /// lands on the camera (`RootView` re-reads the status when the app becomes active).
-/// Built on the standard `ContentUnavailableView`.
 struct PermissionDeniedScreen: View {
     let onOpenSettings: () -> Void
     let onReplayIntro: () -> Void
@@ -17,21 +18,23 @@ struct PermissionDeniedScreen: View {
     ]
 
     var body: some View {
-        ContentUnavailableView {
-            Label(L10n.PermissionDenied.title, systemImage: Icon.cameraDenied)
-        } description: {
-            VStack(spacing: AppLayout.Screen.gutter) {
-                Text(L10n.PermissionDenied.body)
-                NumberedSteps(steps: Self.steps)
-            }
+        PermissionLayout {
+            IconBadge(
+                systemName: Icon.cameraDenied,
+                tint: AppColor.Text.secondary,
+                fill: AppColor.Control.row
+            )
+            HeadingBlock(
+                title: L10n.PermissionDenied.title,
+                message: L10n.PermissionDenied.body,
+                alignment: .center
+            )
+            NumberedSteps(steps: Self.steps)
         } actions: {
-            Button(L10n.PermissionDenied.openSettings, action: onOpenSettings)
-                .buttonStyle(.borderedProminent)
+            PrimaryButton(title: L10n.PermissionDenied.openSettings, action: onOpenSettings)
             Button(L10n.PermissionDenied.replayIntro, action: onReplayIntro)
+                .buttonStyle(.textLink)
         }
-        .tint(AppColor.Accent.base)
-        .background(AppColor.Surface.base.ignoresSafeArea())
-        .preferredColorScheme(.dark)
     }
 }
 

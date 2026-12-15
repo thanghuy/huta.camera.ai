@@ -29,11 +29,6 @@
 		};
 		CA0000000000000000000002 /* CameraAITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			explicitFolders = (
-				Benchmarks,
-				Fixtures,
-				Support,
-			);
 			path = CameraAITests;
 			sourceTree = "<group>";
 		};

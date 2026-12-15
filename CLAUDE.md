@@ -119,7 +119,7 @@ thì token là nguồn sự thật.
    `store.displayMatchState` (đã gộp thiếu sáng + DEBUG override), không đọc kết quả AI trực tiếp.
 4. **File THUẦN không import UIKit/AVFoundation/Vision/SwiftUI** để test được không cần thiết bị:
    `Models/{PoseSnapshot, ShotMode, ShotSpec, ModeGlyph, CropPoint, GuideFrameBuilder, BodyCoverage, GuideFrame, MatchState, MatchResult, TrackedPerson, MoveDirection,
-   TimerOption, AspectRatio, Zoom, CameraPreferences, DeviceOrientation, CameraRotation}`, `Features/Settings/AppLanguage`, `DesignSystem/Styles/GuideArrows`, `App/AppPhase`,
+   TimerOption, AspectRatio, Zoom, ZoomBaseline, CameraPreferences, DeviceOrientation, CameraRotation}`, `Features/Settings/AppLanguage`, `DesignSystem/Styles/GuideArrows`, `App/AppPhase`,
    `Features/Camera/{CaptureFlow, CameraLayout, ModeCarouselPolicy, ModeCarouselGeometry}`, `Services/Guidance/{FrameMatcher, PersonTracker, PreviewMapping, MatchSmoother,
    LightMeter, SpeechPacer}`, `Services/Camera/SaveErrorClassifier`, `Services/Diagnostics/PerfStats`. Dòng đầu file ghi `// PURE …` (script Linux tìm
    theo dấu này). Thời gian truyền vào dưới dạng tham số (`now`), không gọi `Date()` bên trong.
