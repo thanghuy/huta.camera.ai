@@ -117,8 +117,10 @@ enum AppColor {
         static let viewfinderMask = Palette.black.opacity(0.4)
         /// Behind the bottom controls when they lie over the picture.
         static let controls = Palette.black.opacity(0.35)
-        /// Corner brackets around a detected person.
+        /// Corner brackets around the person (people) being scored.
         static let personOutline = Palette.white.opacity(0.9)
+        /// Corner brackets around someone else in the picture who isn't scored.
+        static let personOutlineOther = Palette.white.opacity(0.35)
         /// Shadow that keeps the bobbing guide arrow readable on any background.
         static let arrowShadow = Palette.black.opacity(0.8)
         /// Inside the countdown ring, behind the digits.

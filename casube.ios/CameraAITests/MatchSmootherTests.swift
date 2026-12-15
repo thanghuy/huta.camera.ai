@@ -68,12 +68,30 @@ final class MatchSmootherTests: XCTestCase {
         XCTAssertEqual(smoother.current.percent, 20)
     }
 
-    func testDirectionAndCountFollowTheLatestFrame() {
+    func testCountFollowsTheLatestFrameButTheArrowWaits() {
         var smoother = MatchSmoother()
         feed(&smoother, result(.close, 70, .left), from: 0, to: 1)
         let out = smoother.feed(result(.close, 70, .down, people: 4), now: 1.1)
-        XCTAssertEqual(out.direction, .down)
+        XCTAssertEqual(out.direction, .left)
         XCTAssertEqual(out.personCount, 4)
+        XCTAssertEqual(feed(&smoother, result(.close, 70, .down), from: 1.2, to: 1.4).direction, .down)
+    }
+
+    func testOneOddArrowDoesNotFlicker() {
+        var smoother = MatchSmoother()
+        feed(&smoother, result(.close, 70, .left), from: 0, to: 1)
+        XCTAssertEqual(smoother.feed(result(.close, 70, .right), now: 1.1).direction, .left)
+        XCTAssertEqual(smoother.feed(result(.close, 70, .up), now: 1.2).direction, .left)
+        XCTAssertEqual(feed(&smoother, result(.close, 70, .left), from: 1.3, to: 2).direction, .left)
+    }
+
+    func testFramesWithoutAnArrowKeepTheShownOne() {
+        var smoother = MatchSmoother()
+        feed(&smoother, result(.close, 70, .left), from: 0, to: 1)
+        // A raw perfect frame (no arrow) that the average doesn't turn into perfect yet.
+        let out = smoother.feed(result(.perfect, 92), now: 1.1)
+        XCTAssertEqual(out.state, .close)
+        XCTAssertEqual(out.direction, .left)
     }
 
     func testReset() {

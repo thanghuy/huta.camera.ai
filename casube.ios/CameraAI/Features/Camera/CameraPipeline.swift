@@ -3,7 +3,7 @@ import QuartzCore
 import os
 
 /// Connects the camera to the guidance logic: every video frame feeds the light meter;
-/// a throttled subset runs Vision → preview mapping → `FrameMatcher` → `MatchSmoother`.
+/// a throttled subset runs Vision → preview mapping → `PersonTracker` → `FrameMatcher` → `MatchSmoother`.
 /// All guidance state lives on the camera's video queue; results reach the UI through
 /// `onOutput` on the main queue (only when something changed).
 final class CameraPipeline {
@@ -33,6 +33,7 @@ final class CameraPipeline {
     private let config: OSAllocatedUnfairLock<Config>
     // Video-queue state.
     private let detector = PoseDetector()
+    private var tracker = PersonTracker()
     private var smoother = MatchSmoother()
     private var lightMeter = LightMeter()
     private var perf = PerfStats()
@@ -97,6 +98,7 @@ final class CameraPipeline {
         var startsOver = false
         if config.generation != generation {
             generation = config.generation
+            tracker.reset()
             smoother.reset()
             output.match = .empty
             startsOver = true
@@ -111,7 +113,9 @@ final class CameraPipeline {
             // The front camera's buffer is already mirrored by its Vision orientation.
             let mapped = PreviewMapping(ratio: config.ratio, isLandscape: config.isLandscape).map(persons)
             let guide = config.mode.guideFrame(for: config.ratio, isLandscape: config.isLandscape)
-            let raw = FrameMatcher.match(persons: mapped, mode: config.mode, frame: guide)
+            let observations = FrameMatcher.observations(of: mapped, coverage: config.mode.coverage)
+            let tracked = tracker.update(observations, for: config.mode, now: now)
+            let raw = FrameMatcher.match(tracked: tracked, mode: config.mode, frame: guide)
             output.match = smoother.feed(raw, now: now)
             signposter.endInterval("map+match", matchInterval)
             if config.measuresPerformance {

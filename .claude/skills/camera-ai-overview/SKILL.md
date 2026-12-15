@@ -57,7 +57,9 @@ CameraController.onFrame(CameraFrame{pixelBuffer, orientation, brightness})   [v
   │                               nil = frame bị bỏ do throttle, [] = không thấy ai)
   ├─ PreviewMapping               buffer dọc 3:4 → toạ độ trong khung preview theo tỉ lệ (aspectFill:
   │                               16:9 cắt hai bên, 1:1 cắt trên/dưới); camera trước đã mirror bởi `.leftMirrored`
-  ├─ FrameMatcher.match(persons, mode, guideFrame)  → MatchResult(state, percent, direction, personCount)
+  ├─ FrameMatcher.observations   mỗi người: outline (cả đỉnh đầu) + khung chấm theo coverage (nil nếu thiếu khớp)
+  ├─ PersonTracker.update        id cố định qua frame, làm mượt khung, lọc người nhỏ, khoá người đang chấm
+  ├─ FrameMatcher.match(tracked:, mode, guideFrame)  → MatchResult(state, percent, direction, personCount, people)
   ├─ MatchSmoother                EMA % + trễ (vào perfect ≥ 90, ra < 85) + giữ tối thiểu → chống nhấp nháy
   └─ main (chỉ khi đổi, hoặc khi bắt đầu lại sau đổi kiểu/tỉ lệ/restart): CameraPipeline.Output{match, isLowLight}
        → store.apply(...) → CaptureFlow.handle(.match) → effects
@@ -87,21 +89,30 @@ Chi tiết đã code (GĐ 2):
 - Khớp "thấy được" = confidence ≥ 0.3 và nằm trong preview ±2%. Khớp bắt buộc theo `BodyCoverage`
   (`ShotMode.coverage`: toàn thân `.fullBody`; nửa người / đôi / nhóm `.halfBody`; cận cảnh
   `.headAndShoulders`) — mỗi nhóm khớp cần ≥ 1 khớp thấy được; `boxJoints` quyết định khớp nào kéo giãn khung.
+  Nửa người **không bắt buộc hông** (người ngồi sau bàn): thiếu hông → hông = vai + max(1.4 × rộng vai, 3 × mũi→cổ);
+  khung nửa người **không tính tay** (cổ tay/khuỷu) để cử chỉ không làm khung nhảy.
 - Khung người: bbox các `boxJoints` + đỉnh đầu (0.9 × mũi→cổ phía trên mũi) + đáy theo coverage (mắt cá + 4%
-  chiều cao / hông / vai + 0.6 × mũi→cổ) + 15% bề rộng vai mỗi bên. Kiểu 1 người lấy người **lớn nhất**,
-  đôi lấy **2 người lớn nhất** (người qua đường bị bỏ), nhóm lấy **mọi người**; nhiều người = hợp các khung.
+  chiều cao / hông / vai + 0.6 × mũi→cổ) + 15% bề rộng vai mỗi bên. Ai chấm do `PersonTracker` chọn: kiểu 1 người
+  lấy người **lớn nhất** rồi **khoá** (người khác phải to hơn 1,5× diện tích liên tục 0,6 s mới thay), đôi khoá
+  **2 người lớn nhất**, nhóm lấy **mọi người nổi bật**; nhiều người = hợp các khung.
+- `PersonTracker` (thuần): ghép người với frame trước theo IoU ≥ 0.2 → id cố định (Vision không giữ thứ tự); khung
+  làm mượt 50%; mất ≤ 0,4 s vẫn giữ; khung chấm giữ 0,5 s khi khớp bắt buộc chập chờn. "Nổi bật" = cao ≥ 60% người cao
+  nhất — người lạ nhỏ phía sau không được vẽ, đếm hay chấm.
 - `sizeRatio = max(w/w_khung, h/h_khung)`; điểm kích thước = 1 trong ±12%, giảm tuyến tính về 0 thêm 60%;
   điểm vị trí theo độ lệch tâm lớn nhất (theo % khung) = 1 trong 8%, về 0 thêm 50%; `percent = round(100 × hai điểm)`.
   ≥ 90 perfect, < 50 far, còn lại close. Thiếu khớp / thiếu người → none, 0%.
 - `direction` (nil khi perfect): `sizeRatio > 1.25` → `back`; điểm kích thước kém hơn điểm vị trí → `closer`
   (nhỏ) / `back` (to); còn lại theo trục lệch lớn nhất, **toạ độ màn hình** (người lệch trái → `.right`).
   far vẫn có thể mang mũi tên ngang: hint/mũi tên đi theo direction (`MatchState+Style`).
-- `personCount` = số người có ≥ 4 khớp thấy được (kể cả người chưa đủ khớp bắt buộc) → gợi ý nhóm, sheet mất người.
+- `personCount` = số người **nổi bật** (≥ 4 khớp thấy được, cao ≥ 60% người cao nhất) → gợi ý nhóm, mặt nạ tối.
+  `people: [TrackedPerson]` (id, outline có đỉnh đầu, `isSubject`) → `PeopleOutline` (người đang chấm sáng, người khác mờ,
+  `ForEach` theo id, `Motion.track` tuyến tính 0,12 s).
 - Hiệu năng: tập khớp dựng một lần (static), lọc khớp một lần mỗi người; ~0.01 ms/người (debug, Linux).
 
 `MatchSmoother`: EMA α 0.35; perfect vào ≥ 90 / ra < 85; state mới phải giữ 0.3 s mới hiện (cả khi về none);
 frame none không kéo % xuống (giữ % cũ trong lúc chờ), về hẳn none thì người tiếp theo bắt đầu trung bình mới;
-`direction` / `personCount` luôn lấy frame mới nhất. `LightMeter`: tối khi Bv < −1.5 liên tục 1 s, hết tối khi
+`personCount` / `people` luôn lấy frame mới nhất; `direction` mới phải giữ 0,3 s mới thay mũi tên đang hiện (frame
+không có mũi tên giữ mũi tên cũ). `LightMeter`: tối khi Bv < −1.5 liên tục 1 s, hết tối khi
 > −0.5 liên tục 1 s; frame không có EXIF giữ nguyên kết luận.
 
 ## MatchState — nguồn duy nhất
