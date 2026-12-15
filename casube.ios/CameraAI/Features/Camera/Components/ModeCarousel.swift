@@ -1,5 +1,10 @@
 import SwiftUI
 
+/// Static properties can't live inside the generic `ModeCarousel`, so the coordinate space is here.
+private enum ModeCarouselSpace {
+    static let content = NamedCoordinateSpace.named("ModeCarouselContent")
+}
+
 /// A scrolling list of options that snaps one to the middle, like the mode dial of the system
 /// camera. Items may be as long as their content. Two things are tracked separately:
 ///
@@ -50,7 +55,7 @@ struct ModeCarousel<Value: Hashable, Item: View>: View {
             stack
                 .padding(horizontal ? .leading : .top, padding.leading)
                 .padding(horizontal ? .trailing : .bottom, padding.trailing)
-                .coordinateSpace(Space.content)
+                .coordinateSpace(ModeCarouselSpace.content)
         }
         .scrollIndicators(.hidden)
         .scrollTargetBehavior(ModeCarouselSnap(axis: axis, spans: orderedSpans ?? []))
@@ -119,7 +124,7 @@ struct ModeCarousel<Value: Hashable, Item: View>: View {
             .disabled(isLocked && value != selection)
             .accessibilityAddTraits(value == selection ? .isSelected : [])
             .onGeometryChange(for: Span.self) { [isHorizontal = horizontal] proxy in
-                let frame = proxy.frame(in: Space.content)
+                let frame = proxy.frame(in: ModeCarouselSpace.content)
                 return isHorizontal
                     ? Span(start: frame.minX, length: frame.width)
                     : Span(start: frame.minY, length: frame.height)
@@ -202,10 +207,6 @@ struct ModeCarousel<Value: Hashable, Item: View>: View {
     }
 
     // MARK: Helpers
-
-    private enum Space {
-        static let content = NamedCoordinateSpace.named("ModeCarouselContent")
-    }
 
     /// What decides where the selection has to be scrolled to.
     private struct Layout: Equatable {
