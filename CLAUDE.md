@@ -44,11 +44,11 @@ Features/                 Mỗi màn/tính năng một thư mục: Screen + stat
                           CameraPipeline (nối services ↔ store), CaptureFlow, CameraLayout (THUẦN)
     Components/           CameraTopBar, CameraTool, CameraPill, CameraPillFace, TimerBadge, MoreMenu (Menu chuẩn), MoreSheet (ngang), AspectRatioMenu (Menu + Picker),
                           Viewfinder (ngang), GuideMask, PeopleOutline, GuideFrameOverlay, GridOverlay, MatchArrows, ZoomPill,
-                          ModeStrip, ModeList (ngang), ShutterRow, ShutterButton, CameraSideButton, CountdownOverlay,
+                          ModeStrip, ModeList (ngang), MoreOption + MoreOptionControl (danh sách mục "…" dùng chung cho menu và sheet), ShutterRow, ShutterButton, CameraSideButton, CountdownOverlay,
                           SuggestGroupToast, CameraPreview, MatchStateDevSwitch + PerfOverlay (DEBUG), ...
   Review/                 ReviewScreen (xem lại, lưu, chia sẻ, lỗi lưu), CapturedPhoto (+Transferable, +Sample DEBUG)
     Components/           ReviewHeader, ReviewMatchPill, SavedPill, ReviewActions, PhotoShareLink
-  Settings/               SettingsSheet (chọn ngôn ngữ), AppLanguage
+  Settings/               SettingsSheet (chọn ngôn ngữ), AppLanguage (THUẦN; bảng thông tin mỗi ngôn ngữ)
 Models/                   ShotMode, BodyCoverage, GuideFrame, AspectRatio, Zoom, MatchState, MatchResult,
                           MoveDirection, TimerOption, PoseSnapshot (+ PoseJoint), CameraPreferences, CameraRotation,
                           DeviceOrientation (đều THUẦN)
@@ -114,7 +114,7 @@ thì token là nguồn sự thật.
    `store.displayMatchState` (đã gộp thiếu sáng + DEBUG override), không đọc kết quả AI trực tiếp.
 4. **File THUẦN không import UIKit/AVFoundation/Vision/SwiftUI** để test được không cần thiết bị:
    `Models/{PoseSnapshot, ShotMode, ShotSpec, CropPoint, GuideFrameBuilder, BodyCoverage, GuideFrame, MatchState, MatchResult, MoveDirection,
-   TimerOption, AspectRatio, Zoom, CameraPreferences, DeviceOrientation, CameraRotation}`, `DesignSystem/Styles/GuideArrows`, `App/AppPhase`,
+   TimerOption, AspectRatio, Zoom, CameraPreferences, DeviceOrientation, CameraRotation}`, `Features/Settings/AppLanguage`, `DesignSystem/Styles/GuideArrows`, `App/AppPhase`,
    `Features/Camera/{CaptureFlow, CameraLayout}`, `Services/Guidance/{FrameMatcher, PreviewMapping, MatchSmoother,
    LightMeter, SpeechPacer}`, `Services/Camera/SaveErrorClassifier`, `Services/Diagnostics/PerfStats`. Dòng đầu file ghi `// PURE …` (script Linux tìm
    theo dấu này). Thời gian truyền vào dưới dạng tham số (`now`), không gọi `Date()` bên trong.
@@ -140,6 +140,12 @@ thì token là nguồn sự thật.
 - Commit theo từng bước nhỏ, message tiếng Anh dạng mệnh lệnh.
 
 ## Việc đang dở
+
+- **Gom dữ liệu vào bảng (nhánh `feature/chinh-khung-chup`, PR #5):** `ShotSpec` + `GuideFrameBuilder` (khung căn tính từ
+  tham số), `AppLanguage` (một dòng mỗi ngôn ngữ, giờ là file thuần và test được trên Linux), `MoreOption` (một danh sách
+  cho menu "…" dọc và sheet ngang), `MatchStateStyle` (mỗi trạng thái khớp một giá trị, `switch` vẫn đầy đủ). Test thuần +
+  benchmark pass trên Linux; **chưa build Xcode** (phần SwiftUI và `MoreOptionTests`, `MatchStateStyleTests` chỉ chạy được
+  trên Mac), chưa thử máy thật (tinh chỉnh số khung căn).
 
 - **Sửa sau lần thử máy thật đầu tiên (2026-12-14):** preview tràn mép, kiểu Tự do, bỏ sheet mất người, tối ngoài
   khung 40%, viền bám người, dải 6 kiểu cố định, nút menu cùng cỡ, lưới bật mặc định, góc xoay camera lấy từ

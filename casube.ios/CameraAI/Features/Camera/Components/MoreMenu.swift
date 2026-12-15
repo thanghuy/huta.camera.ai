@@ -5,8 +5,6 @@ import SwiftUI
 /// the two actions close it. Sideways the button opens `MoreSheet` instead (the app is
 /// portrait-locked, so a system menu would come up turned 90°).
 struct MoreMenu: View {
-    @Environment(CameraStore.self) private var store
-
     var body: some View {
         // The system gives a `Menu` label its own, larger glass: draw the face ourselves so
         // it matches the other tools, and lay a clear menu over it.
@@ -16,24 +14,13 @@ struct MoreMenu: View {
     }
 
     private var menu: some View {
-        @Bindable var store = store
-        return Menu {
+        Menu {
             Section {
-                Toggle(isOn: $store.preferences.grid) {
-                    Label(L10n.Camera.Menu.grid, systemImage: Icon.grid)
-                }
-                Toggle(isOn: $store.preferences.voice) {
-                    Label(L10n.Camera.Menu.voice, systemImage: Icon.voice)
-                }
+                ForEach(MoreOption.toggles) { MoreOptionControl(option: $0) }
             }
             .menuActionDismissBehavior(.disabled)
             Section {
-                Button(L10n.Camera.Menu.language, systemImage: Icon.language) {
-                    store.isSettingsOpen = true
-                }
-                Button(L10n.Camera.Menu.replayGuide, systemImage: Icon.replayGuide) {
-                    store.isGuideReplayOpen = true
-                }
+                ForEach(MoreOption.actions) { MoreOptionControl(option: $0) }
             }
         } label: {
             Color.clear

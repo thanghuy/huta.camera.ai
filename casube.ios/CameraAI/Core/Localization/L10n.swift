@@ -269,8 +269,5 @@ enum L10n {
         static let languageSection: LocalizedStringKey = "NGÔN NGỮ"
         static let followSystem: LocalizedStringKey = "Theo hệ thống"
         static let restartNote: LocalizedStringKey = "Lời nhắc quyền của iOS (camera, ảnh) sẽ đổi ngôn ngữ sau khi mở lại ứng dụng."
-        /// Language names are written in their own language and never translated.
-        static let vietnamese = "Tiếng Việt"
-        static let english = "English"
     }
 }

@@ -8,27 +8,9 @@ struct MoreSheet: View {
     @Environment(CameraStore.self) private var store
 
     var body: some View {
-        @Bindable var store = store
         NavigationStack {
             Form {
-                Toggle(isOn: $store.preferences.grid) {
-                    Label(L10n.Camera.Menu.grid, systemImage: Icon.grid)
-                }
-                Toggle(isOn: $store.preferences.voice) {
-                    Label(L10n.Camera.Menu.voice, systemImage: Icon.voice)
-                }
-                Button {
-                    store.isMoreSheetOpen = false
-                    store.isSettingsOpen = true
-                } label: {
-                    Label(L10n.Camera.Menu.language, systemImage: Icon.language)
-                }
-                Button {
-                    store.isMoreSheetOpen = false
-                    store.isGuideReplayOpen = true
-                } label: {
-                    Label(L10n.Camera.Menu.replayGuide, systemImage: Icon.replayGuide)
-                }
+                ForEach(MoreOption.allCases) { MoreOptionControl(option: $0) }
             }
             .navigationTitle(L10n.Camera.Menu.title)
             .navigationBarTitleDisplayMode(.inline)
