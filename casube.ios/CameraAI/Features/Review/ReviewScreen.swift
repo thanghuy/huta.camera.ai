@@ -36,7 +36,6 @@ struct ReviewScreen: View {
         .alert(alertTitle, isPresented: isAlertPresented, presenting: failure) { failure in
             Button(L10n.SaveError.later, role: .cancel, action: dismissError)
             Button(primaryTitle(for: failure)) { handlePrimary(failure) }
-                .keyboardShortcut(.defaultAction)
         } message: { failure in
             Text(alertMessage(for: failure))
         }
