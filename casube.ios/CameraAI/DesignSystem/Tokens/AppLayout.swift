@@ -70,8 +70,8 @@ enum AppLayout {
         static let minimumInset = Spacing.s20
         /// The "…" sheet stays as wide as the 16:9 preview box.
         static let sheetMaxWidth: CGFloat = 480
-        /// Under the last row of the "…" sheet.
-        static let sheetBottom = Spacing.s12
+        /// Height of the "…" sheet (title bar + four rows).
+        static let sheetHeight: CGFloat = 320
     }
 
     /// Countdown card in the middle of the preview.

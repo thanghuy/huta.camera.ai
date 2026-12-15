@@ -146,7 +146,7 @@ Chụp: `CameraController.capturePhoto` (flash theo cài đặt, camera trước
 → dừng session (`pauseCamera`) → `ReviewScreen` (fullScreenCover, binding vào `store.lastCapture`). Ảnh **chưa lưu**
 cho tới khi bấm "LƯU ẢNH" → `PhotoSaver.save`: JPEG 0.92 → `StorageChecker` + `SaveErrorClassifier.preflight`
 (≥ 50 MB trống) → quyền `addOnly` → `PHAssetCreationRequest`; lỗi luôn là `SaveFailure` (bộ nhớ đầy / chưa có quyền /
-khác) → `SaveErrorDialog` ("THỬ LẠI" hoặc "MỞ CÀI ĐẶT" + "Để sau"; `.other` chỉ haptic); ảnh vẫn giữ trên màn.
+khác) → `.alert` hệ thống ("THỬ LẠI" hoặc "MỞ CÀI ĐẶT" + "Để sau"; `.other` chỉ haptic); ảnh vẫn giữ trên màn.
 "CHIA SẺ" và nút header dùng `PhotoShareLink` (`CapturedPhoto: Transferable`, JPEG). Đóng Review → `reviewClosed`
 (D7) → chạy lại camera. Nút thư viện ở camera chỉ mở lại ảnh vừa chụp **trong phiên**, đúng trạng thái đã lưu/chưa (Q6).
 

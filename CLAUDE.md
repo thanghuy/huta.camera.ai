@@ -47,7 +47,7 @@ Features/                 Mỗi màn/tính năng một thư mục: Screen + stat
                           ModeStrip, ModeList (ngang), ShutterRow, ShutterButton, CameraSideButton, CountdownOverlay,
                           SuggestGroupToast, CameraPreview, MatchStateDevSwitch + PerfOverlay (DEBUG), ...
   Review/                 ReviewScreen (xem lại, lưu, chia sẻ, lỗi lưu), CapturedPhoto (+Transferable, +Sample DEBUG)
-    Components/           ReviewHeader, ReviewMatchPill, SavedPill, ReviewActions, PhotoShareLink, SaveErrorDialog
+    Components/           ReviewHeader, ReviewMatchPill, SavedPill, ReviewActions, PhotoShareLink
   Settings/               SettingsSheet (chọn ngôn ngữ), AppLanguage
 Models/                   ShotMode, BodyCoverage, GuideFrame, AspectRatio, Zoom, MatchState, MatchResult,
                           MoveDirection, TimerOption, PoseSnapshot (+ PoseJoint), CameraPreferences, CameraRotation,

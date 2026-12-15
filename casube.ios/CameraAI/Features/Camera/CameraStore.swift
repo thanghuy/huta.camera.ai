@@ -105,6 +105,9 @@ final class CameraStore {
 
     /// The "…" options sheet, only sideways (upright they are a system `Menu`).
     var isMoreSheetOpen = false
+    /// Bumped per photo taken / failed capture; the camera screen plays haptics off them.
+    private(set) var captureCount = 0
+    private(set) var captureFailureCount = 0
     var isSettingsOpen = false {
         // A countdown must not capture behind a sheet.
         didSet { if isSettingsOpen { send(.cancelTapped) } }
@@ -227,11 +230,13 @@ final class CameraStore {
     /// The photo is cropped and in memory: show it for review.
     func captured(_ photo: CapturedPhoto) {
         lastCapture = photo
+        captureCount += 1
         send(.captured)
         isReviewOpen = true
     }
 
     func captureFailed() {
+        captureFailureCount += 1
         send(.captureFailed)
     }
 

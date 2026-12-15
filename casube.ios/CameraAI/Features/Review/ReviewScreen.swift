@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The photo just taken (design "Xem lại" / "Đã lưu"). Nothing is saved until
-/// "LƯU ẢNH" (D2); a failed save shows `SaveErrorDialog` and keeps the photo here.
+/// "LƯU ẢNH" (D2); a failed save shows a system `.alert` and keeps the photo here.
 /// Closing (×, "CHỤP LẠI", "CHỤP TIẾP") goes back to the camera; the photo stays as the
 /// gallery thumbnail and reopens in the same state (Q6).
 struct ReviewScreen: View {
@@ -33,11 +33,11 @@ struct ReviewScreen: View {
             )
         }
         .background(AppColor.Surface.viewfinder.ignoresSafeArea())
-        .overlay {
-            if let failure, failure != .other {
-                SaveErrorDialog(failure: failure, onPrimary: { handlePrimary(failure) }, onLater: dismissError)
-                    .transition(.opacity)
-            }
+        .alert(alertTitle, isPresented: isAlertPresented, presenting: failure) { failure in
+            Button(primaryTitle(for: failure)) { handlePrimary(failure) }
+            Button(L10n.SaveError.later, role: .cancel, action: dismissError)
+        } message: { failure in
+            Text(alertMessage(for: failure))
         }
         .animation(Motion.fade, value: photo.isSaved)
         .animation(Motion.fade, value: failure)
@@ -64,6 +64,28 @@ struct ReviewScreen: View {
                         .padding(AppLayout.Review.photoInset)
                 }
             }
+    }
+
+    // MARK: - Save error alert
+
+    /// `.other` has no alert (haptic only).
+    private var isAlertPresented: Binding<Bool> {
+        Binding(
+            get: { failure != nil && failure != .other },
+            set: { if !$0 { failure = nil } }
+        )
+    }
+
+    private var alertTitle: LocalizedStringKey {
+        failure == .notAuthorized ? L10n.SaveError.authTitle : L10n.SaveError.storageTitle
+    }
+
+    private func alertMessage(for failure: SaveFailure) -> LocalizedStringKey {
+        failure == .notAuthorized ? L10n.SaveError.authBody : L10n.SaveError.storageBody
+    }
+
+    private func primaryTitle(for failure: SaveFailure) -> LocalizedStringKey {
+        failure == .notAuthorized ? L10n.SaveError.openSettings : L10n.SaveError.retry
     }
 
     // MARK: - Saving
