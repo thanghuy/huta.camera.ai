@@ -52,7 +52,7 @@ struct MatchSmoother {
         let arrow = steadyDirection(shown: shown, latest: result.direction, now: now)
         current = MatchResult(
             state: shown,
-            percent: shown == .none ? 0 : Int(percent.rounded()),
+            percent: shown == .none ? 0 : Int(min(max(percent, 0), 100).rounded()),
             direction: arrow,
             personCount: result.personCount,
             people: result.people,

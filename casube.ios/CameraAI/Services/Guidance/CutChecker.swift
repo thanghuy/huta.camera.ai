@@ -13,17 +13,14 @@ enum CutChecker {
         static let jointBand: CGFloat = 0.04
     }
 
-    /// Joints a bottom-edge cut must stay clear of when the shot isn't full body.
-    private static let jointsToAvoid: [PoseJoint] = [.leftKnee, .rightKnee, .leftElbow, .rightElbow]
-
     static func issue(visible: [PoseJoint: CGPoint], subject: CGRect, coverage: BodyCoverage) -> CutIssue? {
         if subject.minY < Tuning.edgeBand { return .headClipped }
         if coverage == .fullBody {
             return subject.maxY > 1 - Tuning.edgeBand ? .feetClipped : nil
         }
-        let slicedJoint = jointsToAvoid.contains { joint in
-            visible[joint].map { $0.y >= 1 - Tuning.jointBand } ?? false
-        }
+        let limit = 1 - Tuning.jointBand
+        let slicedJoint = (visible[.leftKnee]?.y ?? 0) >= limit || (visible[.rightKnee]?.y ?? 0) >= limit
+            || (visible[.leftElbow]?.y ?? 0) >= limit || (visible[.rightElbow]?.y ?? 0) >= limit
         return slicedJoint ? .jointAtBottomEdge : nil
     }
 }
