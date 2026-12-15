@@ -44,6 +44,10 @@ struct ModeCarousel<Value: Hashable, Item: View>: View {
     @State private var visible = VisibleMiddle()
     /// The first centering is done; until then the strip is hidden so it doesn't jump.
     @State private var isPlaced = false
+    /// The selection really is in the middle. A jump made before the content had its edge
+    /// padding is clamped to 0, so until this is true every change of the content's size
+    /// tries again.
+    @State private var isCentered = false
     @State private var position = ScrollPosition()
 
     private var horizontal: Bool { axis == .horizontal }
@@ -67,11 +71,12 @@ struct ModeCarousel<Value: Hashable, Item: View>: View {
         } action: { length in
             viewport = length
         }
-        .onScrollGeometryChange(for: CGRect.self) { geometry in
-            geometry.visibleRect
-        } action: { _, rect in
-            visible.value = middle(of: rect)
+        .onScrollGeometryChange(for: ScrollInfo.self) { geometry in
+            ScrollInfo(rect: geometry.visibleRect, content: geometry.contentSize)
+        } action: { _, info in
+            visible.value = middle(of: info.rect)
             follow()
+            converge()
         }
         .onScrollPhaseChange { _, phase, context in
             isScrolling = phase != .idle
@@ -84,8 +89,7 @@ struct ModeCarousel<Value: Hashable, Item: View>: View {
         // Measured, or the viewport changed (first layout, rotation): put the selection back in the middle.
         .onChange(of: Layout(viewport: viewport, spans: orderedSpans)) { _, layout in
             guard layout.spans != nil, !isScrolling else { return }
-            scroll(to: selection, animated: false)
-            isPlaced = true
+            place()
         }
         // Changed elsewhere (group toast, restored mode, the other orientation): follow it.
         .onChange(of: selection) { _, value in
@@ -167,6 +171,33 @@ struct ModeCarousel<Value: Hashable, Item: View>: View {
         if highlighted != value { highlighted = value }
     }
 
+    /// After a (re)layout: until the selection is in the middle, jump to it again whenever the
+    /// content changes size, since the first jump may have gone out of range.
+    private func converge() {
+        guard !isCentered, !isScrolling, let span = spans[selection], viewport > 0 else { return }
+        if abs(visible.value - span.mid) < 1 {
+            isCentered = true
+        } else {
+            scroll(to: selection, animated: false)
+        }
+    }
+
+    /// Puts the selection in the middle without animation. The scroll view ignores a jump made
+    /// while its content is still being laid out (the edge padding arrives a pass after the
+    /// first measurement), so the jump is repeated until the scroll position confirms it.
+    private func place() {
+        isCentered = false
+        scroll(to: selection, animated: false)
+        isPlaced = true
+        Task { @MainActor in
+            for _ in 0..<10 {
+                try? await Task.sleep(for: .milliseconds(50))
+                if isCentered || isScrolling { return }
+                scroll(to: selection, animated: false)
+            }
+        }
+    }
+
     /// A tap: select now and bring the item to the middle.
     private func choose(_ value: Value) {
         guard !isLocked || value == selection else { return }
@@ -196,7 +227,7 @@ struct ModeCarousel<Value: Hashable, Item: View>: View {
 
     private func scroll(to value: Value, animated: Bool) {
         guard let span = spans[value], viewport > 0 else { return }
-        let origin = ModeCarouselGeometry.origin(centering: span, viewport: viewport)
+        let origin = max(0, ModeCarouselGeometry.origin(centering: span, viewport: viewport))
         let move = { if horizontal { position.scrollTo(x: origin) } else { position.scrollTo(y: origin) } }
         if animated, isPlaced {
             target = value
@@ -212,6 +243,12 @@ struct ModeCarousel<Value: Hashable, Item: View>: View {
     private struct Layout: Equatable {
         var viewport: CGFloat
         var spans: [Span]?
+    }
+
+    /// What the scroll view reports: where it looks and how big its content is.
+    private struct ScrollInfo: Equatable {
+        var rect: CGRect
+        var content: CGSize
     }
 
     /// A box that can change without redrawing the carousel.

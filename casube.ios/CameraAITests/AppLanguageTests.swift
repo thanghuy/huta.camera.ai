@@ -77,11 +77,16 @@ final class AppLanguageTests: XCTestCase {
     func testSystemRemovesTheOverrideAndTakesTheDevicesRow() {
         AppLanguage.en.applyToBundle(defaults: defaults)
         AppLanguage.system.applyToBundle(defaults: defaults)
-        XCTAssertNil(defaults.stringArray(forKey: "AppleLanguages"))
+        // Look at the suite's own domain: `stringArray(forKey:)` would also see the
+        // device's global AppleLanguages (e.g. "en-VN" on a simulator).
+        XCTAssertNil(defaults.persistentDomain(forName: suite)?["AppleLanguages"])
 
+        // `system.info` reads UserDefaults.standard, so resolve against the test suite.
         defaults.set(["en-GB"], forKey: "AppleLanguages")
-        XCTAssertEqual(AppLanguage.system.info, AppLanguage.en.info)
-        XCTAssertEqual(AppLanguage.system.languageCode, "en")
+        let resolved = AppLanguage.systemResolved(defaults: defaults)
+        XCTAssertEqual(resolved, .en)
+        XCTAssertEqual(resolved.info, AppLanguage.en.info)
+        XCTAssertEqual(resolved.languageCode, "en")
     }
 
     func testUnsupportedDeviceLanguageFallsBackToTheSource() {

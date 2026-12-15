@@ -12,10 +12,14 @@ struct ReviewActions: View {
     var body: some View {
         VStack(spacing: AppLayout.Review.actionsGap) {
             pair
-            Text(photo.isSaved ? L10n.Review.savedNote : L10n.Review.saveNote)
+            // The "Saved to Photos" pill on the photo already says it is saved, so the note
+            // only shows before saving; it keeps its room so the buttons don't move.
+            Text(L10n.Review.saveNote)
                 .textStyle(.caption)
                 .foregroundStyle(AppColor.Text.tertiary)
                 .multilineTextAlignment(.center)
+                .opacity(photo.isSaved ? 0 : 1)
+                .accessibilityHidden(photo.isSaved)
         }
         .padding(.horizontal, AppLayout.Screen.gutter)
         .padding(.top, AppLayout.Review.actionsTop)

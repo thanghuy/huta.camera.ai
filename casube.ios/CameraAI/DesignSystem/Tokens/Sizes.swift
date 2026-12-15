@@ -54,7 +54,7 @@ enum Sizes {
     static let demoCard = CGSize(width: 236, height: 296)
 
     /// Countdown ring around the digits.
-    static let countdownRing: CGFloat = 132
+    static let countdownRing: CGFloat = 56
     /// Illustration circle on the permission screens.
     static let permissionBadge: CGFloat = 120
     /// Review screen header (close · title · share).

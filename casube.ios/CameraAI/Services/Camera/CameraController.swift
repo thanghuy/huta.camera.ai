@@ -68,7 +68,8 @@ final class CameraController: NSObject {
         videoOutput.setSampleBufferDelegate(self, queue: videoQueue)
         if session.canAddOutput(videoOutput) { session.addOutput(videoOutput) }
         session.commitConfiguration()
-        applyZoom(currentZoom)
+        enableLargestPhotoDimensions()
+        applyZoom(currentZoom, animated: false)
         publishCapabilities()
     }
 
@@ -113,13 +114,14 @@ final class CameraController: NSObject {
             self.session.beginConfiguration()
             self.attachInput(position: next)
             self.session.commitConfiguration()
-            self.applyZoom(self.currentZoom)
+            self.enableLargestPhotoDimensions()
+            self.applyZoom(self.currentZoom, animated: false)
             self.publishCapabilities()
         }
     }
 
     func setZoom(_ zoom: Zoom) {
-        sessionQueue.async { self.applyZoom(zoom) }
+        sessionQueue.async { self.applyZoom(zoom, animated: true) }
     }
 
     /// How the phone is held: Vision reads the frames and the next photo is taken upright
@@ -134,21 +136,40 @@ final class CameraController: NSObject {
     }
 
     /// `Zoom.displayFactor` is the user-facing multiplier where 1× = the main wide lens.
-    /// On virtual devices videoZoomFactor is relative to the widest lens, so the wide lens
-    /// sits at the first switch-over factor (e.g. 2.0 when an ultra-wide is present).
-    private func applyZoom(_ zoom: Zoom) {
+    /// On virtual devices videoZoomFactor is relative to the widest lens (see `ZoomBaseline`).
+    /// Only a chip tap ramps; configuring and flipping set the factor at once.
+    private func applyZoom(_ zoom: Zoom, animated: Bool) {
         currentZoom = zoom
         guard let device = currentDevice else { return }
-        let wideBaseline = device.virtualDeviceSwitchOverVideoZoomFactors.first.map { CGFloat(truncating: $0) } ?? 1
-        let target = zoom.displayFactor * wideBaseline
-        let clamped = min(max(target, device.minAvailableVideoZoomFactor), device.maxAvailableVideoZoomFactor)
+        let baseline = ZoomBaseline.wide(
+            firstLensIsUltraWide: device.constituentDevices.first?.deviceType == .builtInUltraWideCamera,
+            firstSwitchOver: device.virtualDeviceSwitchOverVideoZoomFactors.first?.doubleValue
+        )
+        let factor = ZoomBaseline.videoZoomFactor(
+            displayFactor: zoom.displayFactor, baseline: baseline,
+            minimum: device.minAvailableVideoZoomFactor, maximum: device.maxAvailableVideoZoomFactor
+        )
         do {
             try device.lockForConfiguration()
-            device.ramp(toVideoZoomFactor: clamped, withRate: 8)
+            if animated {
+                device.ramp(toVideoZoomFactor: factor, withRate: 8)
+            } else {
+                device.cancelVideoZoomRamp()
+                device.videoZoomFactor = factor
+            }
             device.unlockForConfiguration()
         } catch {
             // Zoom is cosmetic; ignore configuration failures.
         }
+    }
+
+    /// Lets photos use the biggest size the current camera's format offers.
+    private func enableLargestPhotoDimensions() {
+        guard let device = currentDevice,
+              let largest = device.activeFormat.supportedMaxPhotoDimensions
+                  .max(by: { Int($0.width) * Int($0.height) < Int($1.width) * Int($1.height) })
+        else { return }
+        photoOutput.maxPhotoDimensions = largest
     }
 
     // MARK: Capture
@@ -168,6 +189,7 @@ final class CameraController: NSObject {
                 connection.videoRotationAngle = angle
             }
             let settings = AVCapturePhotoSettings()
+            settings.maxPhotoDimensions = self.photoOutput.maxPhotoDimensions
             if self.flashEnabled, self.photoOutput.supportedFlashModes.contains(.on) {
                 settings.flashMode = .on
             }

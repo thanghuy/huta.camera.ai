@@ -34,7 +34,6 @@ enum L10n {
         static let skip: LocalizedStringKey = "Bỏ qua"
         static let next: LocalizedStringKey = "TIẾP TỤC"
         static let later: LocalizedStringKey = "Để sau"
-        static let retry: LocalizedStringKey = "THỬ LẠI"
         static let openSettings: LocalizedStringKey = "MỞ CÀI ĐẶT"
         /// VoiceOver label of round close (×) buttons.
         static let close: LocalizedStringKey = "Đóng"
@@ -230,7 +229,6 @@ enum L10n {
         static let saved: LocalizedStringKey = "Đã lưu vào Ảnh"
         static let share: LocalizedStringKey = "CHIA SẺ"
         static let takeAnother: LocalizedStringKey = "CHỤP TIẾP"
-        static let savedNote: LocalizedStringKey = "Ảnh đã nằm trong thư viện Ảnh của máy"
 
         enum A11y {
             static let close: LocalizedStringKey = "Đóng, quay lại camera"
@@ -244,9 +242,10 @@ enum L10n {
         static let storageBody: LocalizedStringKey = "Máy không còn đủ dung lượng. Xoá bớt ảnh hoặc video rồi thử lại. Ảnh này vẫn được giữ ở đây."
         static let authTitle: LocalizedStringKey = "Chưa có quyền lưu ảnh"
         static let authBody: LocalizedStringKey = "Cho phép Camera.AI thêm ảnh vào thư viện trong Cài đặt rồi thử lại."
-        static let retry = Common.retry
+        /// Alert buttons are sentence case, like the system's own ("Để sau").
+        static let retry: LocalizedStringKey = "Thử lại"
         static let later = Common.later
-        static let openSettings = Common.openSettings
+        static let openSettings = PermissionDenied.stepOpenSettings
     }
 
     enum Settings {
