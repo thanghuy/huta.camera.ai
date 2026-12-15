@@ -110,6 +110,8 @@ thì token là nguồn sự thật.
    không thêm token chỉ để giữ một con số lẻ. Thiếu token → thêm vào `DesignSystem/Tokens/` trước rồi mới dùng.
 2. **Chuỗi nằm trong enum hằng số** (`L10n`, kiểu `LocalizedStringKey`), không viết literal trong view/model.
    Thêm chuỗi mới → thêm bản dịch tiếng Anh vào `Resources/Localizable.xcstrings`.
+   Ngoại lệ có chủ đích: tên và mô tả kiểu chụp nằm trong dòng `ShotSpec.all` (khoá catalog = câu tiếng Việt,
+   `"extractionState": "manual"`), giống `SpokenText`.
 3. **`MatchState` là nguồn duy nhất** cho mọi hiển thị theo độ khớp (khung căn, pill trạng thái,
    mũi tên, hint, vòng + lõi nút chụp, giọng nói). Đổi một chỗ → giữ đồng bộ tất cả. View đọc
    `store.displayMatchState` (đã gộp thiếu sáng + DEBUG override), không đọc kết quả AI trực tiếp.
@@ -155,6 +157,10 @@ thì token là nguồn sự thật.
   cho menu "…" dọc và sheet ngang), `MatchStateStyle` (mỗi trạng thái khớp một giá trị, `switch` vẫn đầy đủ). Test thuần +
   benchmark pass trên Linux; **chưa build Xcode** (phần SwiftUI và `MoreOptionTests`, `MatchStateStyleTests` chỉ chạy được
   trên Mac), chưa thử máy thật (tinh chỉnh số khung căn).
+- **Thêm kiểu chụp = thêm dòng `ShotSpec.all`:** tên, mô tả, số người, điểm cắt, bố cục khung theo tỉ lệ và hình
+  thumbnail đều ở một dòng; thứ tự mảng là thứ tự trên dải. Thêm kiểu: một `case` trong `ShotMode` (định danh để lưu,
+  không đổi tên) + một dòng trong `ShotSpec.all` + bản dịch tiếng Anh của tên và mô tả. `ShotSpecTests` kiểm dòng
+  đủ trường, không trùng, có bản dịch. Thêm kiểu vẫn là mở rộng phạm vi "6 kiểu chụp" → cần duyệt.
 - **Dải kiểu chụp cuộn (`docs/plan-mode-carousel.md`, cùng nhánh):** `ModeStrip` (dọc) và `ModeList` (ngang) dùng chung
   `ModeCarousel`: cuộn, tự dừng giữa, **chỉ chọn khi dừng hẳn** (`ModeCarouselPolicy` thuần), khoá khi đang chụp / Xem lại
   (`store.isModeLocked`). Thay quyết định cũ "dải 6 kiểu cố định". Test thuần pass trên Linux; **chưa build Xcode**,

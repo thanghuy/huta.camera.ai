@@ -2,6 +2,8 @@ import SwiftUI
 
 /// The silhouettes of one shot mode, laid out in the shape's rect. Geometry is part of
 /// the drawing (like `SilhouetteShape`'s path), expressed as fractions of the rect.
+/// What to draw comes from the mode's `ShotSpec` row: the figure is cut where the mode
+/// cuts, drawn once per required person, at the row's thumbnail size.
 struct ModeFiguresShape: Shape {
     let mode: ShotMode
 
@@ -22,13 +24,21 @@ struct ModeFiguresShape: Shape {
     private static let step: CGFloat = 0.7
 
     private var arrangement: Arrangement {
-        switch mode {
-        case .free: Arrangement(crop: Self.wholeBody, count: 0, height: 0, bottomGap: 0)
-        case .fullBody: Arrangement(crop: Self.wholeBody, count: 1, height: 0.84, bottomGap: 0.06)
-        case .halfBody: Arrangement(crop: Self.toWaist, count: 1, height: 0.86, bottomGap: 0)
-        case .closeUp: Arrangement(crop: Self.headAndShoulders, count: 1, height: 0.9, bottomGap: 0)
-        case .couple: Arrangement(crop: Self.toWaist, count: 2, height: 0.62, bottomGap: 0)
-        case .group: Arrangement(crop: Self.toWaist, count: 3, height: 0.46, bottomGap: 0)
+        let spec = mode.spec
+        return Arrangement(
+            crop: Self.crop(for: spec.cropPoint),
+            count: spec.requiredPeople,
+            height: spec.thumbnail.height,
+            bottomGap: spec.thumbnail.bottomGap
+        )
+    }
+
+    /// Part of the silhouette that matches a cut-off point.
+    private static func crop(for point: CropPoint?) -> CGRect {
+        switch point {
+        case .belowFeet, nil: wholeBody
+        case .waist: toWaist
+        case .shoulders: headAndShoulders
         }
     }
 

@@ -1,16 +1,20 @@
 import CoreGraphics
 
 // PURE — no UIKit / SwiftUI / AVFoundation / Vision imports (unit-tested).
-// Display strings and thumbnails live in `ShotMode+Style` (UI layer).
+// Everything about a mode is its row in `ShotSpec.all`; `ShotMode+Style` shows its strings.
 
-/// What the user is shooting. Each mode has its own guide frame per aspect ratio,
-/// its own set of body parts that must be visible, and a number of people.
+/// What the user is shooting. The case is the mode's stable identity (saved across launches:
+/// never rename one); what the mode is lives in its `ShotSpec` row, and the order of
+/// `ShotSpec.all` (not of these cases) is the order of the mode strip.
 enum ShotMode: String, CaseIterable, Identifiable, Codable {
     /// Objects, scenery, anything: no guide frame and no scoring — a plain camera.
     case free
     case fullBody, halfBody, closeUp, couple, group
 
     var id: String { rawValue }
+
+    /// The modes in mode-strip order (`ShotSpec.all`).
+    static var ordered: [ShotMode] { ShotSpec.modes }
 
     /// The mode's description: people, cut-off point and guide-frame layout (`ShotSpec`).
     var spec: ShotSpec { ShotSpec.spec(for: self) }
@@ -19,7 +23,7 @@ enum ShotMode: String, CaseIterable, Identifiable, Codable {
     var requiredPeople: Int { spec.requiredPeople }
 
     /// Whether this mode has a guide frame and scores the people in it.
-    var isGuided: Bool { self != .free }
+    var isGuided: Bool { spec.isGuided }
 
     /// Whether every detected person is scored (group), or only the `requiredPeople`
     /// largest ones (bystanders in the background are ignored).

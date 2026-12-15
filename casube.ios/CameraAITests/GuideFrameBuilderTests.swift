@@ -129,9 +129,6 @@ final class GuideFrameBuilderTests: XCTestCase {
 
     // MARK: The table itself
 
-    func testEveryModeHasOneSpecInStripOrder() {
-        XCTAssertEqual(ShotSpec.all.map(\.mode), ShotMode.allCases)
-    }
 
     func testCropPointAndCoverageAgree() {
         XCTAssertEqual(ShotMode.fullBody.coverage, .fullBody)

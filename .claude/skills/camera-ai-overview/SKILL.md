@@ -179,8 +179,10 @@ safe area được xoay tay. Công cụ dùng chung với thanh dọc qua `Camer
 
 ## Model khác
 
-- `ShotMode`: 5 kiểu; `requiredPeople`, `scoresEveryone` (nhóm), `coverage: BodyCoverage`, và
-  `guideFrame(for: AspectRatio)` (bảng % ở phụ lục A.2 của plan). Nhãn/mô tả ở `ShotMode+Style`.
+- `ShotMode`: 6 kiểu (gồm Tự do); mọi thông tin của một kiểu nằm ở dòng của nó trong `ShotSpec.all` (tên, mô tả,
+  `requiredPeople`, `scoresEveryone`, `cropPoint` → `coverage`, bố cục khung theo tỉ lệ, hình thumbnail). Thứ tự mảng
+  là thứ tự trên dải (`ShotMode.ordered`). `guideFrame(for:)` do `GuideFrameBuilder` tính từ dòng đó.
+  `ShotMode+Style` chỉ đổi khoá tên/mô tả thành `LocalizedStringKey`.
   Khung animate `Motion.frame` khi đổi kiểu/tỉ lệ.
 - `TimerOption`: off / 3s / 10s, `next` cho nút hẹn giờ. `MoveDirection`: up/down/left/right/closer/back
   (toạ độ màn hình), `isLateral`. `GuideArrows` (none / inward / single) do `MatchState+Style.arrows` trả về.
