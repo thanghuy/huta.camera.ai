@@ -65,7 +65,7 @@ enum Sizes {
     enum Stroke {
         /// Hairline dividers and grid lines.
         static let hairline: CGFloat = 1
-        /// Guide frame, selected-row inset ring, toast ring.
+        /// Guide frame, corner brackets around people, selected-row inset ring, toast ring.
         static let regular: CGFloat = 1.5
         /// Selected shot-mode thumbnail ring.
         static let selected: CGFloat = 2

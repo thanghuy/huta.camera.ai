@@ -16,7 +16,7 @@ struct PeopleOutline: View {
                 CornerBracketsShape()
                     .stroke(
                         person.isSubject ? AppColor.Overlay.personOutline : AppColor.Overlay.personOutlineOther,
-                        style: StrokeStyle(lineWidth: Sizes.Stroke.selected, lineCap: .round)
+                        style: StrokeStyle(lineWidth: Sizes.Stroke.regular, lineCap: .round)
                     )
                     .frame(width: rect.width, height: rect.height)
                     .position(x: rect.midX, y: rect.midY)
