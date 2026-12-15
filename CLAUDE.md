@@ -113,7 +113,7 @@ thì token là nguồn sự thật.
    mũi tên, hint, vòng + lõi nút chụp, giọng nói). Đổi một chỗ → giữ đồng bộ tất cả. View đọc
    `store.displayMatchState` (đã gộp thiếu sáng + DEBUG override), không đọc kết quả AI trực tiếp.
 4. **File THUẦN không import UIKit/AVFoundation/Vision/SwiftUI** để test được không cần thiết bị:
-   `Models/{PoseSnapshot, ShotMode, BodyCoverage, GuideFrame, MatchState, MatchResult, MoveDirection,
+   `Models/{PoseSnapshot, ShotMode, ShotSpec, CropPoint, GuideFrameBuilder, BodyCoverage, GuideFrame, MatchState, MatchResult, MoveDirection,
    TimerOption, AspectRatio, Zoom, CameraPreferences, DeviceOrientation, CameraRotation}`, `DesignSystem/Styles/GuideArrows`, `App/AppPhase`,
    `Features/Camera/{CaptureFlow, CameraLayout}`, `Services/Guidance/{FrameMatcher, PreviewMapping, MatchSmoother,
    LightMeter, SpeechPacer}`, `Services/Camera/SaveErrorClassifier`, `Services/Diagnostics/PerfStats`. Dòng đầu file ghi `// PURE …` (script Linux tìm

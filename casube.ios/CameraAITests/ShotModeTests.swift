@@ -3,10 +3,13 @@ import XCTest
 
 /// Shot modes, the guide-frame table (`docs/plan-new-flow-v2.md` appendix A.2) and small models.
 final class ShotModeTests: XCTestCase {
-    func testGuideFramesMatchTheDesignTable() {
-        XCTAssertEqual(ShotMode.fullBody.guideFrame(for: .r4_3).rect, CGRect(x: 0.22, y: 0.14, width: 0.56, height: 0.72))
-        XCTAssertEqual(ShotMode.closeUp.guideFrame(for: .r16_9).rect, CGRect(x: 0.17, y: 0.20, width: 0.66, height: 0.40))
+    func testGuideFramesAreComputedFromTheSpec() {
+        // Headroom and height are authored; the width follows the person's shape on screen.
+        let fullBody = ShotMode.fullBody.guideFrame(for: .r4_3).rect
+        XCTAssertEqual(fullBody.minY, 0.14, accuracy: 0.0001)
+        XCTAssertEqual(fullBody.height, 0.72, accuracy: 0.0001)
         XCTAssertEqual(ShotMode.group.guideFrame(for: .r1_1).rect, CGRect(x: 0.06, y: 0.22, width: 0.88, height: 0.56))
+        XCTAssertEqual(ShotMode.couple.guideFrame(for: .r4_3).rect, CGRect(x: 0.12, y: 0.16, width: 0.76, height: 0.64))
     }
 
     func testEveryGuideFrameFitsInThePreview() {
