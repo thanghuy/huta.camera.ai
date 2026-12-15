@@ -167,6 +167,8 @@ container bằng `casube.ios/scripts/test-pure-linux.sh` (Docker, Swift 6.0 Linu
 6. **FrameMatcher** ✅ — theo A.3, chi tiết đã chốt trong code:
    - người được đếm (`personCount`) khi có ≥ 4 khớp thấy được; kiểu 1 người chấm người **lớn nhất**, đôi chấm **2 người
      lớn nhất** (bỏ người qua đường), nhóm chấm mọi người;
+   - (2026-12-15, sau thử máy thật) `PersonTracker` giữ id người qua các frame, khoá người đang chấm, chỉ đếm người cao
+     ≥ 60% người cao nhất; nửa người không bắt buộc hông (ước lượng từ vai) và không tính tay — xem skill `camera-ai-overview`;
    - điểm kích thước: dung sai ±12%, về 0 sau thêm 60%; điểm vị trí: dung sai 8% khung, về 0 sau thêm 50%;
    - direction: `sizeRatio > 1.25` → `back`; điểm kích thước kém hơn → `closer`/`back`; còn lại trục lệch lớn nhất.
      far có thể mang mũi tên ngang (người đủ to nhưng lệch xa) — hint "Dịch theo mũi tên" cho trường hợp đó.

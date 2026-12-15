@@ -1,25 +1,30 @@
 import SwiftUI
 
-/// Corner brackets around each person the camera sees, so it is obvious who is being
-/// looked at (the guide frame says where to stand; this says where you are).
-/// `people` are normalized to the preview.
+/// Corner brackets around each prominent person the camera sees, so it is obvious who is
+/// being looked at (the guide frame says where to stand; this says where you are).
+/// The scored person is bright, anyone else is faint. Each bracket set follows one person
+/// by their tracked id, so it never jumps to someone else. Boxes are normalized to the preview.
 struct PeopleOutline: View {
-    let people: [CGRect]
+    let people: [TrackedPerson]
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         GeometryReader { geometry in
-            ForEach(Array(people.enumerated()), id: \.offset) { _, person in
-                let rect = GuideFrame(rect: person).rect(in: geometry.size)
+            ForEach(people) { person in
+                let rect = GuideFrame(rect: person.outline).rect(in: geometry.size)
                 CornerBracketsShape()
-                    .stroke(AppColor.Overlay.personOutline, style: StrokeStyle(lineWidth: Sizes.Stroke.selected, lineCap: .round))
+                    .stroke(
+                        person.isSubject ? AppColor.Overlay.personOutline : AppColor.Overlay.personOutlineOther,
+                        style: StrokeStyle(lineWidth: Sizes.Stroke.selected, lineCap: .round)
+                    )
                     .frame(width: rect.width, height: rect.height)
                     .position(x: rect.midX, y: rect.midY)
                     .elevation(.arrow)
+                    .transition(.opacity)
             }
         }
-        .animation(Motion.resolve(Motion.frame, reduceMotion: reduceMotion), value: people)
+        .animation(Motion.resolve(Motion.track, reduceMotion: reduceMotion), value: people)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }

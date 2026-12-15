@@ -55,7 +55,8 @@ Models/                   ShotMode, BodyCoverage, GuideFrame, AspectRatio, Zoom,
 Services/
   Camera/                 CameraController (session, zoom, flip, flash, chụp, độ sáng) + CameraFrame,
                           CameraCapabilities, CameraPermission, PhotoSaver, SaveErrorClassifier (THUẦN), StorageChecker
-  Guidance/               FrameMatcher, PreviewMapping, MatchSmoother, LightMeter, SpeechPacer (đều THUẦN), VoiceGuide
+  Guidance/               FrameMatcher, PersonTracker, PreviewMapping, MatchSmoother, LightMeter, SpeechPacer (đều THUẦN),
+                          VoiceGuide
   PoseDetection/          PoseDetector (Vision → [PoseSnapshot])
   Diagnostics/            PerfStats (THUẦN), PipelineSignpost (os_signpost)
 DesignSystem/
@@ -113,9 +114,9 @@ thì token là nguồn sự thật.
    mũi tên, hint, vòng + lõi nút chụp, giọng nói). Đổi một chỗ → giữ đồng bộ tất cả. View đọc
    `store.displayMatchState` (đã gộp thiếu sáng + DEBUG override), không đọc kết quả AI trực tiếp.
 4. **File THUẦN không import UIKit/AVFoundation/Vision/SwiftUI** để test được không cần thiết bị:
-   `Models/{PoseSnapshot, ShotMode, ShotSpec, CropPoint, GuideFrameBuilder, BodyCoverage, GuideFrame, MatchState, MatchResult, MoveDirection,
+   `Models/{PoseSnapshot, ShotMode, ShotSpec, CropPoint, GuideFrameBuilder, BodyCoverage, GuideFrame, MatchState, MatchResult, TrackedPerson, MoveDirection,
    TimerOption, AspectRatio, Zoom, CameraPreferences, DeviceOrientation, CameraRotation}`, `Features/Settings/AppLanguage`, `DesignSystem/Styles/GuideArrows`, `App/AppPhase`,
-   `Features/Camera/{CaptureFlow, CameraLayout, ModeCarouselPolicy}`, `Services/Guidance/{FrameMatcher, PreviewMapping, MatchSmoother,
+   `Features/Camera/{CaptureFlow, CameraLayout, ModeCarouselPolicy}`, `Services/Guidance/{FrameMatcher, PersonTracker, PreviewMapping, MatchSmoother,
    LightMeter, SpeechPacer}`, `Services/Camera/SaveErrorClassifier`, `Services/Diagnostics/PerfStats`. Dòng đầu file ghi `// PURE …` (script Linux tìm
    theo dấu này). Thời gian truyền vào dưới dạng tham số (`now`), không gọi `Date()` bên trong.
    Mỗi file thuần phải có unit test.
@@ -140,6 +141,14 @@ thì token là nguồn sự thật.
 - Commit theo từng bước nhỏ, message tiếng Anh dạng mệnh lệnh.
 
 ## Việc đang dở
+
+- **Chống "nhảy" khi có nhiều người (nhánh `claude/jolly-ramanujan-t6m5ja`, 2026-12-15):** sau ảnh thử máy thật ở quán
+  cà phê (khung góc bay qua lại giữa 4 người lạ, toast Nhóm sai). `PersonTracker` (thuần) giữ id từng người qua các frame
+  (ghép theo độ chồng khung), làm mượt khung, giữ người mất 1–2 frame; chỉ người cao ≥ 60% người cao nhất mới được đếm /
+  vẽ / chấm; khoá người đang chấm (người khác phải to hơn 1,5× diện tích trong 0,6 s mới thay). Nửa người: khung không
+  tính tay, thiếu hông thì ước lượng từ vai. Khung góc có đỉnh đầu, người đang chấm sáng, người khác mờ, theo id.
+  `MatchSmoother` giữ mũi tên 0,3 s mới đổi. 188 test thuần + benchmark pass trên Linux; **chưa build Xcode**
+  (`PeopleOutline`, token mới), chưa thử máy thật (ngưỡng trong `PersonTracker.Tuning`).
 
 - **Gom dữ liệu vào bảng (nhánh `feature/chinh-khung-chup`, PR #5):** `ShotSpec` + `GuideFrameBuilder` (khung căn tính từ
   tham số), `AppLanguage` (một dòng mỗi ngôn ngữ, giờ là file thuần và test được trên Linux), `MoreOption` (một danh sách

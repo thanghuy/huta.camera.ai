@@ -3,6 +3,7 @@ import CoreGraphics
 // PURE — no UIKit / SwiftUI / AVFoundation / Vision imports (unit-tested, benchmarked).
 
 /// Scores how well the detected people fit a shot mode's guide frame.
+/// Who is scored is decided by `PersonTracker` (stable across frames, strangers ignored).
 ///
 /// The user doesn't have to strike a pose — only stand in the frame. So for each person
 /// we check the body parts the mode needs are visible, estimate the box the person
@@ -27,6 +28,11 @@ enum FrameMatcher {
         static let sidePadding: CGFloat = 0.15
         /// Head unit when the neck can't be estimated, as a fraction of the shoulder width.
         static let headUnitFromShoulders: CGFloat = 0.5
+        /// Half body with the hips hidden (seated behind a table, arms in front): the hips
+        /// sit this far below the shoulders, the larger of shoulder widths and head units
+        /// (turning sideways narrows the shoulders, looking down shortens the head).
+        static let torsoFromShoulders: CGFloat = 1.4
+        static let torsoFromHead: CGFloat = 3.0
         /// |size ratio − 1| within the tolerance scores 1; the score reaches 0 at tolerance + falloff.
         static let sizeTolerance: CGFloat = 0.12
         static let sizeFalloff: CGFloat = 0.6
@@ -40,32 +46,39 @@ enum FrameMatcher {
         static let tooBig: CGFloat = 1.25
     }
 
+    /// One-shot match of a single frame, with no memory of earlier frames (tests,
+    /// benchmarks). The camera goes through `PersonTracker` instead — see `match(tracked:)`.
     static func match(persons: [PoseSnapshot], mode: ShotMode, frame: GuideFrame) -> MatchResult {
-        var personCount = 0
-        var boxes: [CGRect] = []
-        boxes.reserveCapacity(persons.count)
-        var people: [CGRect] = []
-        for person in persons {
-            let visible = visibleJoints(of: person)
-            if visible.count >= Tuning.minJointsPerPerson {
-                personCount += 1
-                people.append(boundingBox(of: visible.values))
-            }
-            if let box = subjectBox(visible: visible, coverage: mode.coverage) { boxes.append(box) }
-        }
+        var tracker = PersonTracker()
+        let tracked = tracker.update(observations(of: persons, coverage: mode.coverage), for: mode, now: 0)
+        return match(tracked: tracked, mode: mode, frame: frame)
+    }
 
-        guard mode.isGuided, boxes.count >= mode.requiredPeople else {
-            return MatchResult(state: .none, percent: 0, direction: nil, personCount: personCount, people: people)
+    /// Scores the tracked subjects. `personCount` is the number of prominent people.
+    static func match(tracked: PersonTracker.Frame, mode: ShotMode, frame: GuideFrame) -> MatchResult {
+        let personCount = tracked.people.count
+        guard mode.isGuided, tracked.subjects.count >= mode.requiredPeople, let first = tracked.subjects.first else {
+            return MatchResult(state: .none, percent: 0, direction: nil, personCount: personCount, people: tracked.people)
         }
-        if !mode.scoresEveryone, boxes.count > mode.requiredPeople {
-            boxes.sort { $0.area > $1.area }
-            boxes.removeLast(boxes.count - mode.requiredPeople)
-        }
-        let subject = boxes.dropFirst().reduce(boxes[0]) { $0.union($1) }
-
+        let subject = tracked.subjects.dropFirst().reduce(first) { $0.union($1) }
         var result = score(subject: subject, frame: frame.rect, personCount: personCount)
-        result.people = people
+        result.people = tracked.people
         return result
+    }
+
+    /// Every person with enough visible joints to count, with their outline and the box
+    /// the coverage scores.
+    static func observations(of persons: [PoseSnapshot], coverage: BodyCoverage) -> [PersonTracker.Observation] {
+        persons.compactMap { observation(of: $0, coverage: coverage) }
+    }
+
+    static func observation(of person: PoseSnapshot, coverage: BodyCoverage) -> PersonTracker.Observation? {
+        let visible = visibleJoints(of: person)
+        guard visible.count >= Tuning.minJointsPerPerson else { return nil }
+        return PersonTracker.Observation(
+            outline: outlineBox(visible: visible),
+            subject: subjectBox(visible: visible, coverage: coverage)
+        )
     }
 
     /// Compares the subject's box with the guide frame.
@@ -115,22 +128,8 @@ enum FrameMatcher {
         }
         guard minX <= maxX else { return nil }
 
-        let left = visible[.leftShoulder], right = visible[.rightShoulder]
-        let shoulderWidth = left.flatMap { l in right.map { abs(l.x - $0.x) } } ?? 0
-        let shoulderY: CGFloat
-        switch (left, right) {
-        case let (l?, r?): shoulderY = (l.y + r.y) / 2
-        case let (l?, nil): shoulderY = l.y
-        case let (nil, r?): shoulderY = r.y
-        case (nil, nil): shoulderY = minY
-        }
-        let neckY = visible[.neck]?.y ?? (shoulderWidth > 0 ? shoulderY : nil)
-        let noseY = visible[.nose]?.y
-
-        var headUnit = Tuning.headUnitFromShoulders * shoulderWidth
-        if let noseY, let neckY { headUnit = abs(neckY - noseY) }
-        let headY = noseY ?? neckY ?? shoulderY
-        let top = min(minY, headY - Tuning.headTopFactor * headUnit)
+        let body = Body(visible: visible, fallbackY: minY)
+        let top = min(minY, body.headTop)
 
         let bottom: CGFloat
         switch coverage {
@@ -138,13 +137,26 @@ enum FrameMatcher {
             let feet = max(visible[.leftAnkle]?.y ?? -.infinity, visible[.rightAnkle]?.y ?? -.infinity)
             bottom = feet + Tuning.footFactor * (feet - top)
         case .halfBody:
-            bottom = max(visible[.leftHip]?.y ?? -.infinity, visible[.rightHip]?.y ?? -.infinity)
+            let hips = max(visible[.leftHip]?.y ?? -.infinity, visible[.rightHip]?.y ?? -.infinity)
+            bottom = hips.isFinite ? hips : body.shoulderY + body.estimatedTorso
         case .headAndShoulders:
-            bottom = shoulderY + Tuning.chestFactor * headUnit
+            bottom = body.shoulderY + Tuning.chestFactor * body.headUnit
         }
 
-        let padding = Tuning.sidePadding * shoulderWidth
+        let padding = Tuning.sidePadding * body.shoulderWidth
         return CGRect(x: minX - padding, y: top, width: maxX - minX + 2 * padding, height: max(bottom - top, 0))
+    }
+
+    /// Every visible joint, stretched up to the head top and padded at the sides (and
+    /// below the ankles when they show) — the corner brackets drawn around a person.
+    static func outlineBox(visible: [PoseJoint: CGPoint]) -> CGRect {
+        let joints = boundingBox(of: visible.values)
+        let body = Body(visible: visible, fallbackY: joints.minY)
+        let top = min(joints.minY, body.headTop)
+        let hasFeet = visible[.leftAnkle] != nil || visible[.rightAnkle] != nil
+        let bottom = joints.maxY + (hasFeet ? Tuning.footFactor * (joints.maxY - top) : 0)
+        let padding = Tuning.sidePadding * body.shoulderWidth
+        return CGRect(x: joints.minX - padding, y: top, width: joints.width + 2 * padding, height: bottom - top)
     }
 
     private static func boundingBox(of points: Dictionary<PoseJoint, CGPoint>.Values) -> CGRect {
@@ -171,6 +183,35 @@ enum FrameMatcher {
     }
 }
 
-private extension CGRect {
-    var area: CGFloat { width * height }
+/// Head and shoulder measurements shared by the subject and outline boxes.
+private struct Body {
+    let shoulderWidth: CGFloat
+    let shoulderY: CGFloat
+    /// Nose → neck, or a fraction of the shoulder width when that can't be measured.
+    let headUnit: CGFloat
+    let headY: CGFloat
+
+    init(visible: [PoseJoint: CGPoint], fallbackY: CGFloat) {
+        let left = visible[.leftShoulder], right = visible[.rightShoulder]
+        shoulderWidth = left.flatMap { l in right.map { abs(l.x - $0.x) } } ?? 0
+        switch (left, right) {
+        case let (l?, r?): shoulderY = (l.y + r.y) / 2
+        case let (l?, nil): shoulderY = l.y
+        case let (nil, r?): shoulderY = r.y
+        case (nil, nil): shoulderY = fallbackY
+        }
+        let neckY = visible[.neck]?.y ?? (shoulderWidth > 0 ? shoulderY : nil)
+        let noseY = visible[.nose]?.y
+
+        var headUnit = FrameMatcher.Tuning.headUnitFromShoulders * shoulderWidth
+        if let noseY, let neckY { headUnit = abs(neckY - noseY) }
+        self.headUnit = headUnit
+        headY = noseY ?? neckY ?? shoulderY
+    }
+
+    var headTop: CGFloat { headY - FrameMatcher.Tuning.headTopFactor * headUnit }
+
+    var estimatedTorso: CGFloat {
+        max(FrameMatcher.Tuning.torsoFromShoulders * shoulderWidth, FrameMatcher.Tuning.torsoFromHead * headUnit)
+    }
 }

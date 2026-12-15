@@ -32,6 +32,8 @@ final class ShotModeTests: XCTestCase {
     func testBoxJointsMatchCoverage() {
         XCTAssertTrue(BodyCoverage.fullBody.boxJoints.contains(.leftAnkle))
         XCTAssertFalse(BodyCoverage.halfBody.boxJoints.contains(.leftKnee))
+        XCTAssertFalse(BodyCoverage.halfBody.boxJoints.contains(.leftWrist))
+        XCTAssertFalse(BodyCoverage.halfBody.requiredJointGroups.contains { $0.contains(.leftHip) })
         XCTAssertFalse(BodyCoverage.headAndShoulders.boxJoints.contains(.leftWrist))
         // Every required joint also shapes the box.
         for coverage in [BodyCoverage.fullBody, .halfBody, .headAndShoulders] {

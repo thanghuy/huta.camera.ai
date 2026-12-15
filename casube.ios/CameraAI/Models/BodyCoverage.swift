@@ -10,6 +10,8 @@ enum BodyCoverage: Equatable {
     case headAndShoulders
 
     /// Every group must have at least one confidently detected joint.
+    /// Half body doesn't need the hips: a seated person's hips are often hidden behind
+    /// a table or their arms, so the matcher estimates them from the shoulders instead.
     var requiredJointGroups: [Set<PoseJoint>] {
         switch self {
         case .fullBody: Self.fullBodyGroups
@@ -18,8 +20,9 @@ enum BodyCoverage: Equatable {
         }
     }
 
-    /// Joints that shape the person's box for this coverage (others are ignored,
-    /// e.g. knees don't stretch a half-body box).
+    /// Joints that shape the person's box for this coverage (others are ignored:
+    /// knees don't stretch a half-body box, and neither do hands — a hand on the chin or
+    /// holding a phone would make the box jump with every gesture).
     var boxJoints: Set<PoseJoint> {
         switch self {
         case .fullBody: Self.fullBodyBox
@@ -38,12 +41,12 @@ enum BodyCoverage: Equatable {
     private static let eyes: Set<PoseJoint> = [.leftEye, .rightEye]
 
     private static let fullBodyGroups = [head, leftShoulder, rightShoulder, hips, ankles]
-    private static let halfBodyGroups = [head, leftShoulder, rightShoulder, hips]
+    private static let halfBodyGroups = [head, leftShoulder, rightShoulder]
     private static let headAndShouldersGroups = [nose, eyes, leftShoulder, rightShoulder]
 
     private static let fullBodyBox = Set(PoseJoint.allCases)
-    private static let halfBodyBox = fullBodyBox.subtracting([.leftKnee, .rightKnee, .leftAnkle, .rightAnkle])
     private static let headAndShouldersBox: Set<PoseJoint> = [
         .nose, .neck, .leftEye, .rightEye, .leftEar, .rightEar, .leftShoulder, .rightShoulder,
     ]
+    private static let halfBodyBox = headAndShouldersBox.union(hips)
 }

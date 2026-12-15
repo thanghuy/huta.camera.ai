@@ -46,4 +46,21 @@ final class FrameMatcherBenchmarks: XCTestCase {
             Benchmark.consume(FrameMatcher.match(persons: crowds[2], mode: .group, frame: frame))
         }
     }
+
+    /// The camera's path: observations → tracker → match, people drifting between frames.
+    func testBudgetTrackedFivePeople() {
+        let frame = ShotMode.group.guideFrame(for: .r1_1)
+        let steps: [[PoseSnapshot]] = (0..<20).map { step in
+            (0..<5).map { PoseFixtures.person(centerX: 0.15 + 0.15 * CGFloat($0) + CGFloat(step) * 0.002, top: 0.1, height: 0.6) }
+        }
+        var tracker = PersonTracker()
+        var index = 0
+        assertAverage("PersonTracker + match 5 people", under: Self.budget, iterations: 5_000) {
+            index += 1
+            let persons = steps[index % steps.count]
+            let observations = FrameMatcher.observations(of: persons, coverage: .halfBody)
+            let tracked = tracker.update(observations, for: .group, now: Double(index) * 0.12)
+            Benchmark.consume(FrameMatcher.match(tracked: tracked, mode: .group, frame: frame))
+        }
+    }
 }
