@@ -59,7 +59,7 @@ struct FrameKey: Hashable {
 ///
 /// **Adding a shot mode** = a `case` in `ShotMode` + a row in `ShotSpec.all` (its position
 /// is the position in the mode strip) + the English translation of `label` and `detail` in
-/// `Localizable.xcstrings`. Views, thumbnails, guide frames and scoring read the row.
+/// `Localizable.xcstrings` + a `glyph` for its chip. Views, thumbnails, guide frames and scoring read the row.
 struct ShotSpec: Equatable {
     let mode: ShotMode
     /// Name in the mode strip ("TOÀN THÂN"): the catalog key, i.e. the Vietnamese source text.
@@ -85,7 +85,9 @@ struct ShotSpec: Equatable {
     let overrides: [AspectRatio: LayoutOverride]
     /// Frames fixed by hand, with a reason in the table below.
     let manualFrames: [FrameKey: GuideFrame]
-    /// The people drawn in the thumbnail.
+    /// The icon in the mode's chip.
+    let glyph: ModeGlyph
+    /// The people drawn in the thumbnail (onboarding list).
     let thumbnail: ThumbnailFigures
 
     init(
@@ -100,6 +102,7 @@ struct ShotSpec: Equatable {
         base: LayoutParams? = nil,
         overrides: [AspectRatio: LayoutOverride] = [:],
         manualFrames: [FrameKey: GuideFrame] = [:],
+        glyph: ModeGlyph,
         thumbnail: ThumbnailFigures
     ) {
         self.mode = mode
@@ -113,6 +116,7 @@ struct ShotSpec: Equatable {
         self.base = base
         self.overrides = overrides
         self.manualFrames = manualFrames
+        self.glyph = glyph
         self.thumbnail = thumbnail
     }
 
@@ -136,7 +140,7 @@ extension ShotSpec {
     static let all: [ShotSpec] = [
         ShotSpec(
             mode: .free, label: "TỰ DO", detail: "Đồ vật, phong cảnh, không khung căn",
-            requiredPeople: 0, cropPoint: nil, thumbnail: .none
+            requiredPeople: 0, cropPoint: nil, glyph: .landscape, thumbnail: .none
         ),
         // One person, cut below the feet. The frame keeps one shape on screen (0.5) at every ratio.
         ShotSpec(
@@ -147,6 +151,7 @@ extension ShotSpec {
                 .r16_9: LayoutOverride(top: 0.08, height: 0.57), // ends higher to clear the bottom controls
                 .r1_1: LayoutOverride(top: 0.12, height: 0.78),
             ],
+            glyph: .standing,
             thumbnail: ThumbnailFigures(height: 0.84, bottomGap: 0.06)
         ),
         // One person, cut at the waist.
@@ -158,6 +163,7 @@ extension ShotSpec {
                 .r16_9: LayoutOverride(top: 0.15, height: 0.50),
                 .r1_1: LayoutOverride(top: 0.14, height: 0.70),
             ],
+            glyph: .halfBody,
             thumbnail: ThumbnailFigures(height: 0.86)
         ),
         // Face and shoulders; the eyes land near the upper third line.
@@ -169,6 +175,7 @@ extension ShotSpec {
                 .r16_9: LayoutOverride(top: 0.20, height: 0.40),
                 .r1_1: LayoutOverride(top: 0.16, height: 0.56),
             ],
+            glyph: .face,
             thumbnail: ThumbnailFigures(height: 0.9)
         ),
         // Seated, whole body: a lower, wider frame than standing.
@@ -180,6 +187,7 @@ extension ShotSpec {
                 .r16_9: LayoutOverride(top: 0.14, height: 0.48),
                 .r1_1: LayoutOverride(top: 0.16, height: 0.66),
             ],
+            glyph: .seated,
             thumbnail: ThumbnailFigures(height: 0.7, bottomGap: 0.1)
         ),
         // Rule of thirds, cut at the waist: the person on the left third line, room on the right.
@@ -191,6 +199,7 @@ extension ShotSpec {
                 .r16_9: LayoutOverride(top: 0.16, height: 0.44),
                 .r1_1: LayoutOverride(top: 0.14, height: 0.60),
             ],
+            glyph: .leftThird,
             thumbnail: ThumbnailFigures(height: 0.8)
         ),
         // The mirror of the left third.
@@ -202,6 +211,7 @@ extension ShotSpec {
                 .r16_9: LayoutOverride(top: 0.16, height: 0.44),
                 .r1_1: LayoutOverride(top: 0.14, height: 0.60),
             ],
+            glyph: .rightThird,
             thumbnail: ThumbnailFigures(height: 0.8)
         ),
         // Environmental portrait: a small whole-body figure on the left third, lots of scenery.
@@ -213,6 +223,7 @@ extension ShotSpec {
                 .r16_9: LayoutOverride(top: 0.30, height: 0.34),
                 .r1_1: LayoutOverride(top: 0.38, height: 0.48),
             ],
+            glyph: .personInScene,
             thumbnail: ThumbnailFigures(height: 0.5, bottomGap: 0.12)
         ),
         // Two people: wide frame, centered, margin at both sides.
@@ -224,6 +235,7 @@ extension ShotSpec {
                 .r16_9: LayoutOverride(top: 0.13, height: 0.52, sideMargin: 0.08),
                 .r1_1: LayoutOverride(top: 0.14, height: 0.72),
             ],
+            glyph: .pair,
             thumbnail: ThumbnailFigures(height: 0.62)
         ),
         // Three or more, everyone scored. Sideways 16:9 is the design's own frame (design 20).
@@ -238,6 +250,7 @@ extension ShotSpec {
             manualFrames: [
                 FrameKey(ratio: .r16_9, isLandscape: true): GuideFrame(percentLeft: 12, top: 16, width: 76, height: 64),
             ],
+            glyph: .crowd,
             thumbnail: ThumbnailFigures(height: 0.46)
         ),
     ]

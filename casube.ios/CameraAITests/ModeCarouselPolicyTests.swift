@@ -44,13 +44,6 @@ final class ModeCarouselPolicyTests: XCTestCase {
         XCTAssertTrue(ModeCarouselPolicy.isLocked(.reviewing))
     }
 
-    func testEdgeInsetCentersTheEndItems() {
-        XCTAssertEqual(ModeCarouselPolicy.edgeInset(viewport: 393, item: 64), 164.5)
-        XCTAssertEqual(ModeCarouselPolicy.edgeInset(viewport: 280, item: 44), 118)
-        // Never negative, even when an item is wider than the viewport.
-        XCTAssertEqual(ModeCarouselPolicy.edgeInset(viewport: 40, item: 64), 0)
-    }
-
     func testWorksForAnyNumberOfItems() {
         // A long list (future modes): every item can be selected and is stable once selected.
         let items = Array(0..<30)

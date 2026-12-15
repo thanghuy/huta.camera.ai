@@ -37,12 +37,10 @@ enum Sizes {
     }
 
     enum Thumbnail {
-        /// Shot-mode strip above the shutter.
+        /// Default size of a shot-mode thumbnail (previews).
         static let mode: CGFloat = 48
         /// Shot-mode list in onboarding.
         static let list: CGFloat = 52
-        /// Shot-mode list of the landscape camera.
-        static let landscape: CGFloat = 32
     }
 
     enum ProgressDot {

@@ -44,7 +44,7 @@ Features/                 Mỗi màn/tính năng một thư mục: Screen + stat
                           CameraPipeline (nối services ↔ store), CaptureFlow, CameraLayout (THUẦN)
     Components/           CameraTopBar, CameraTool, CameraPill, CameraPillFace, TimerBadge, MoreMenu (Menu chuẩn), MoreSheet (ngang), AspectRatioMenu (Menu + Picker),
                           Viewfinder (ngang), GuideMask, PeopleOutline, GuideFrameOverlay, GridOverlay, MatchArrows, ZoomPill,
-                          ModeCarousel (dải cuộn tự dừng giữa, dùng chung), ModeStrip, ModeList (ngang), MoreOption + MoreOptionControl (danh sách mục "…" dùng chung cho menu và sheet), ShutterRow, ShutterButton, CameraSideButton, CountdownOverlay,
+                          ModeCarousel (dải cuộn tự dừng giữa, dùng chung) + ModeCarouselSnap, ModeChip, ModeStrip, ModeList (ngang), MoreOption + MoreOptionControl (danh sách mục "…" dùng chung cho menu và sheet), ShutterRow, ShutterButton, CameraSideButton, CountdownOverlay,
                           SuggestGroupToast, CameraPreview, MatchStateDevSwitch + PerfOverlay (DEBUG), ...
   Review/                 ReviewScreen (xem lại, lưu, chia sẻ, lỗi lưu), CapturedPhoto (+Transferable, +Sample DEBUG)
     Components/           ReviewHeader, ReviewMatchPill, SavedPill, ReviewActions, PhotoShareLink
@@ -118,9 +118,9 @@ thì token là nguồn sự thật.
    mũi tên, hint, vòng + lõi nút chụp, giọng nói). Đổi một chỗ → giữ đồng bộ tất cả. View đọc
    `store.displayMatchState` (đã gộp thiếu sáng + DEBUG override), không đọc kết quả AI trực tiếp.
 4. **File THUẦN không import UIKit/AVFoundation/Vision/SwiftUI** để test được không cần thiết bị:
-   `Models/{PoseSnapshot, ShotMode, ShotSpec, CropPoint, GuideFrameBuilder, BodyCoverage, GuideFrame, MatchState, MatchResult, TrackedPerson, MoveDirection,
+   `Models/{PoseSnapshot, ShotMode, ShotSpec, ModeGlyph, CropPoint, GuideFrameBuilder, BodyCoverage, GuideFrame, MatchState, MatchResult, TrackedPerson, MoveDirection,
    TimerOption, AspectRatio, Zoom, CameraPreferences, DeviceOrientation, CameraRotation}`, `Features/Settings/AppLanguage`, `DesignSystem/Styles/GuideArrows`, `App/AppPhase`,
-   `Features/Camera/{CaptureFlow, CameraLayout, ModeCarouselPolicy}`, `Services/Guidance/{FrameMatcher, PersonTracker, PreviewMapping, MatchSmoother,
+   `Features/Camera/{CaptureFlow, CameraLayout, ModeCarouselPolicy, ModeCarouselGeometry}`, `Services/Guidance/{FrameMatcher, PersonTracker, PreviewMapping, MatchSmoother,
    LightMeter, SpeechPacer}`, `Services/Camera/SaveErrorClassifier`, `Services/Diagnostics/PerfStats`. Dòng đầu file ghi `// PURE …` (script Linux tìm
    theo dấu này). Thời gian truyền vào dưới dạng tham số (`now`), không gọi `Date()` bên trong.
    Mỗi file thuần phải có unit test.
@@ -165,10 +165,13 @@ thì token là nguồn sự thật.
   đủ trường, không trùng, có bản dịch. Thêm kiểu vẫn là mở rộng phạm vi → cần duyệt. Khung có thể đặt giữa hoặc trên
   đường 1/3 (`HorizontalAnchor`). Đợt 1 (2026-12-15): Ngồi, 1/3 Trái, 1/3 Phải, Người & cảnh — test thuần pass trên Linux,
   **chưa build Xcode**, chưa thử máy thật (Vision với người nhỏ ở Người & cảnh, người ngồi ở Ngồi; số khung là giả thuyết).
-- **Dải kiểu chụp cuộn (`docs/plan-mode-carousel.md`, cùng nhánh):** `ModeStrip` (dọc) và `ModeList` (ngang) dùng chung
-  `ModeCarousel`: cuộn, tự dừng giữa, **chỉ chọn khi dừng hẳn** (`ModeCarouselPolicy` thuần), khoá khi đang chụp / Xem lại
-  (`store.isModeLocked`). Thay quyết định cũ "dải 6 kiểu cố định". Test thuần pass trên Linux; **chưa build Xcode**,
-  chưa thử cảm giác cuộn trên máy thật (checklist mục 6 của plan).
+- **Dải kiểu chụp dạng chip (`docs/plan-mode-carousel.md`, cùng nhánh):** `ModeStrip` (ngang, chip rộng theo chữ) và `ModeList`
+  (dọc, chip rộng bằng nhau) dùng chung `ModeCarousel` + `ModeChip` (icon `ModeGlyph` của dòng `ShotSpec` + tên): cuộn, tự dừng
+  giữa bằng `ModeCarouselSnap` (snap tự viết, tính từ khung đo từng chip, `ModeCarouselGeometry` thuần). Chip ở giữa **sáng vàng
+  ngay khi cuộn qua** (kèm haptic), nhưng kiểu chụp **chỉ đổi khi dừng hẳn** (`ModeCarouselPolicy`); bấm chip = chọn ngay rồi
+  trượt vào giữa. Không còn đọc id từ `scrollPosition(id:)` (nghi là nguyên nhân dải tự quay về kiểu cũ). Khoá khi đang chụp /
+  Xem lại (`store.isModeLocked`). Test thuần pass trên Linux (`swiftc -parse` 0 lỗi); **chưa build Xcode**, chưa thử trên máy
+  thật (checklist mục 6 của plan; chú ý tên SF Symbol của `ModeGlyph` và vị trí cuộn với `onScrollGeometryChange`).
 
 - **Sửa sau lần thử máy thật đầu tiên (2026-12-14):** preview tràn mép, kiểu Tự do, bỏ sheet mất người, tối ngoài
   khung 40%, viền bám người, dải 6 kiểu cố định (nay đã đổi sang dải cuộn), nút menu cùng cỡ, lưới bật mặc định, góc xoay camera lấy từ

@@ -181,7 +181,7 @@ safe area được xoay tay. Công cụ dùng chung với thanh dọc qua `Camer
 
 - `ShotMode`: 10 kiểu (gồm Tự do; Ngồi, 1/3 Trái/Phải, Người & cảnh thêm 2026-12-15); khung đặt giữa hoặc trên đường 1/3
   (`HorizontalAnchor`); mọi thông tin của một kiểu nằm ở dòng của nó trong `ShotSpec.all` (tên, mô tả,
-  `requiredPeople`, `scoresEveryone`, `cropPoint` → `coverage`, bố cục khung theo tỉ lệ, hình thumbnail). Thứ tự mảng
+  `requiredPeople`, `scoresEveryone`, `cropPoint` → `coverage`, bố cục khung theo tỉ lệ, `glyph` cho chip, hình thumbnail của onboarding). Thứ tự mảng
   là thứ tự trên dải (`ShotMode.ordered`). `guideFrame(for:)` do `GuideFrameBuilder` tính từ dòng đó.
   `ShotMode+Style` chỉ đổi khoá tên/mô tả thành `LocalizedStringKey`.
   Khung animate `Motion.frame` khi đổi kiểu/tỉ lệ.

@@ -33,8 +33,8 @@ enum AppLayout {
         /// Shot-mode strip padding (top / bottom).
         static let modeStripTop = Spacing.s8
         static let modeStripBottom = Spacing.s4
-        /// Width of one item of the scrolling shot-mode strip (thumbnail + label).
-        static let modeItemWidth: CGFloat = 72
+        /// Gap between two chips of the scrolling shot-mode strip (on top of their hit margins).
+        static let modeChipGap = Spacing.s4
         /// Shutter row padding (top / bottom); sides use `Screen.wide`.
         static let shutterRowTop = Spacing.s4
         static let shutterRowBottom = Spacing.s16
@@ -59,10 +59,8 @@ enum AppLayout {
         /// Gap between the tools; between mode rows.
         static let toolGap = Spacing.s2
         static let modeRowGap = Spacing.s2
-        /// Mode list side padding; mode row inner padding; thumbnail ↔ label.
+        /// Mode list side padding.
         static let modeColumnPadding = Spacing.s4
-        static let modeRowHorizontal = Spacing.s6
-        static let modeLabelGap = Spacing.s8
         /// Between flip, shutter and gallery (design 26).
         static let shutterGap = Spacing.s28
         /// Preview box margin inside its area.

@@ -1,7 +1,5 @@
 // PURE — no UIKit / SwiftUI / AVFoundation / Vision imports (unit-tested).
 
-import CoreGraphics
-
 /// When the shot-mode carousel (`ModeCarousel`) may change the mode. The carousel only
 /// picks a mode once scrolling has fully stopped, so flicking past several modes does
 /// not reconfigure the pipeline for each of them.
@@ -36,10 +34,5 @@ enum ModeCarouselPolicy {
         case .aiming, .countdown: false
         case .capturing, .reviewing: true
         }
-    }
-
-    /// Space before the first and after the last item so either can sit in the middle.
-    static func edgeInset(viewport: CGFloat, item: CGFloat) -> CGFloat {
-        max(0, (viewport - item) / 2)
     }
 }

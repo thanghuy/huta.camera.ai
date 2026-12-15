@@ -125,3 +125,19 @@ Thêm token layout, chuỗi gợi ý VoiceOver (vi + en). Chưa đổi hành vi.
 - `verify.sh` trên Mac build OK, screenshot dọc và ngang đã xem.
 - Checklist máy thật mục 6 đã chạy.
 - `CLAUDE.md` cập nhật: bỏ "dải 6 kiểu cố định", thêm file thuần mới vào danh sách, ghi trạng thái vào mục "Việc đang dở".
+
+## 10. Cập nhật 2026-12-15: dải chip (thay thumbnail + nhãn)
+
+Quyết định: chip (icon + tên) dạng capsule như `CameraPillFace`, vẫn snap giữa và chọn khi dừng; chữ vàng đổi ngay khi cuộn
+qua giữa; dải dọc dùng chip rộng bằng nhau; mỗi kiểu có `glyph` trong dòng `ShotSpec`.
+
+- **Vì sao đổi cách đo:** `.viewAligned` chỉ căn giữa khi mọi mục dài bằng nhau, và `scrollPosition(id:)` có lúc trả rỗng
+  khi dừng (video 2026-12-15: cuộn tới Nhóm, không chọn, dải quay về). Nay mỗi chip báo khung của nó, `ModeCarouselGeometry`
+  tìm chip gần giữa nhất từ vị trí cuộn (luôn có đáp án), `ModeCarouselSnap` (`ScrollTargetBehavior`) đưa chip đó vào giữa.
+- **Hai trạng thái:** `highlighted` (chip ở giữa lúc cuộn: chỉ đổi màu + haptic) và `selection` (đổi khi dừng hẳn).
+  Bấm chip: `selection` đổi ngay, `target` giữ highlight khỏi quét qua các chip ở giữa đường.
+- **Checklist máy thật thêm:** (a) vuốt mạnh tới Nhóm rồi thả: chọn Nhóm, không quay về; (b) thả giữa hai chip: trượt vào chip gần
+  hơn; (c) chip đầu và cuối căn giữa được; (d) ngón tay đặt lên chip không sáng trắng; (e) cột dọc khi xoay ngang: "NGƯỜI & CẢNH"
+  co chữ vừa chip; (f) mọi icon hiện (tên SF Symbol trong `Icon.glyph*`, `ShotModeStyleTests` kiểm trên Mac).
+- **Rủi ro còn mở:** `onScrollGeometryChange` / `ScrollPosition.scrollTo` có tính contentInsets không (chưa kiểm); chip chưa đo
+  được lúc khởi động nên dải ẩn đến lần căn giữa đầu tiên (`isPlaced`).

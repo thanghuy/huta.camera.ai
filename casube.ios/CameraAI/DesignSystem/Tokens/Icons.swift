@@ -2,6 +2,19 @@
 enum Icon {
     /// Thumbnail of the free (no guide) shot mode.
     static let freeMode = "mountain.2.fill"
+
+    // MARK: Shot-mode chips (`ModeGlyph`)
+    static let glyphLandscape = freeMode
+    static let glyphStanding = "figure.stand"
+    static let glyphHalfBody = "person.fill"
+    static let glyphFace = "person.crop.circle.fill"
+    static let glyphSeated = "figure.seated.side"
+    static let glyphLeftThird = "rectangle.lefthalf.inset.filled"
+    static let glyphRightThird = "rectangle.righthalf.inset.filled"
+    static let glyphPersonInScene = "person.and.background.dotted"
+    static let glyphPair = "person.2.fill"
+    static let glyphCrowd = "person.3.fill"
+
     // MARK: Camera top bar
     static let flashOn = "bolt.fill"
     static let flashOff = "bolt.slash"
