@@ -18,6 +18,8 @@ struct PersonTracker {
         var outline: CGRect
         /// The box the shot mode scores, or nil when the body parts it needs aren't visible.
         var subject: CGRect?
+        /// How the photo's edges cut this person, when they cut them badly.
+        var cut: CutIssue?
     }
 
     /// What the matcher scores and the camera outlines.
@@ -26,6 +28,8 @@ struct PersonTracker {
         var people: [TrackedPerson] = []
         /// The subject box of every person being scored.
         var subjects: [CGRect] = []
+        /// The bad cut of every scored person who has one, in id order.
+        var cuts: [CutIssue] = []
     }
 
     /// Starting values — tune on a real device.
@@ -50,6 +54,7 @@ struct PersonTracker {
         let id: Int
         var outline: CGRect
         var subject: CGRect?
+        var cut: CutIssue?
         var subjectSeenAt: TimeInterval
         var lastSeen: TimeInterval
     }
@@ -65,6 +70,7 @@ struct PersonTracker {
         tracks.removeAll { now - $0.lastSeen > Tuning.keepAlive }
         for index in tracks.indices where now - tracks[index].subjectSeenAt > Tuning.subjectGrace {
             tracks[index].subject = nil
+            tracks[index].cut = nil
         }
 
         let tallest = tracks.map(\.outline.height).max() ?? 0
@@ -76,6 +82,7 @@ struct PersonTracker {
             frame.people.append(TrackedPerson(id: track.id, outline: track.outline, isSubject: subjects.contains(track.id)))
         }
         frame.subjects = subjects.compactMap { id in tracks.first { $0.id == id }?.subject }
+        frame.cuts = subjects.compactMap { id in tracks.first { $0.id == id }?.cut }
         return frame
     }
 
@@ -108,6 +115,7 @@ struct PersonTracker {
             tracks[pair.track].outline = tracks[pair.track].outline.blended(toward: observation.outline, by: Tuning.smoothing)
             if let subject = observation.subject {
                 tracks[pair.track].subject = tracks[pair.track].subject?.blended(toward: subject, by: Tuning.smoothing) ?? subject
+                tracks[pair.track].cut = observation.cut
                 tracks[pair.track].subjectSeenAt = now
             }
             tracks[pair.track].lastSeen = now
@@ -118,6 +126,7 @@ struct PersonTracker {
                 id: nextID,
                 outline: observation.outline,
                 subject: observation.subject,
+                cut: observation.cut,
                 subjectSeenAt: observation.subject == nil ? -.infinity : now,
                 lastSeen: now
             ))
